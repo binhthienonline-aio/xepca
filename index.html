@@ -27,7 +27,7 @@
         <h1 class="text-lg font-extrabold text-[#fbbf24] tracking-wide">
           <i class="fa-solid fa-calendar-check mr-1.5"></i>XẾP CA ĐMX 7266
         </h1>
-        <p class="text-xs text-gray-400">Hòa Hiệp Trung • Chuẩn Rule Vận Hành</p>
+        <p class="text-xs text-gray-400">Hòa Hiệp Trung • Chuẩn Rule & Cân Bằng Giờ Công</p>
       </div>
       <div class="flex items-center gap-2">
         <span id="adminBadge" class="hidden text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-2.5 py-1 rounded-full font-semibold">
@@ -50,7 +50,7 @@
         <i class="fa-solid fa-table-cells block text-sm mb-0.5"></i>2. Kết Quả & Sheet
       </button>
       <button onclick="switchTab('tab3')" id="nav-tab3" class="tab-btn py-2.5 rounded-lg text-xs font-bold text-gray-300">
-        <i class="fa-solid fa-sliders block text-sm mb-0.5"></i>3. Rule & Định Biên
+        <i class="fa-solid fa-sliders block text-sm mb-0.5"></i>3. Nhân Sự & Rule
       </button>
     </div>
   </nav>
@@ -76,6 +76,18 @@
         <p id="modeDesc" class="text-xs text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 rounded-lg p-2.5">
           <i class="fa-solid fa-circle-info mr-1"></i>Đang áp dụng Rule 6: Tối đa 2 ngày Ca Gãy hoặc Ca Full liên tiếp, ngày thứ 3 dãn ca nghỉ ngơi.
         </p>
+      </div>
+
+      <!-- Chọn nhanh nhân sự tham gia xếp lịch tuần này -->
+      <div class="card-dark rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-[#fbbf24]">
+            <i class="fa-solid fa-users-gear mr-1.5"></i>Nhân Sự Tính Vào Lịch Tuần Này
+          </h2>
+          <span id="activeStaffCount" class="text-xs font-bold text-emerald-400">8/10 người</span>
+        </div>
+        <p class="text-[11px] text-gray-400">Chạm vào tên để bật/tắt người tham gia (tắt nhân viên mới học việc hoặc nghỉ phép cả tuần để không bị hụt người bán hàng).</p>
+        <div id="staffQuickChips" class="flex flex-wrap gap-1.5 pt-1"></div>
       </div>
 
       <!-- Upload ảnh lịch bận -->
@@ -123,7 +135,6 @@
 
     <!-- ==================== TAB 2: KẾT QUẢ XẾP CA & XUẤT GOOGLE SHEET ==================== -->
     <section id="tab2" class="hidden space-y-4">
-      <!-- Nút xuất Google Sheets đặt trên cùng -->
       <div class="grid grid-cols-2 gap-2">
         <button onclick="exportToSheets()" class="py-3 rounded-xl btn-emerald text-xs shadow-lg flex items-center justify-center gap-1.5">
           <i class="fa-solid fa-file-excel text-sm"></i>Xuất Google Sheet
@@ -133,8 +144,8 @@
         </button>
       </div>
 
-      <!-- Cảnh báo kiểm tra Rule -->
-      <div id="ruleAuditBox" class="card-dark rounded-2xl p-3.5 space-y-1.5"></div>
+      <!-- Cảnh báo kiểm tra Rule & Thống kê cân bằng giờ công -->
+      <div id="ruleAuditBox" class="card-dark rounded-2xl p-3.5 space-y-2"></div>
 
       <!-- Bảng kết quả chi tiết -->
       <div class="card-dark rounded-2xl p-3 space-y-2">
@@ -145,10 +156,9 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: QUẢN TRỊ RULE & ĐỊNH BIÊN ==================== -->
+    <!-- ==================== TAB 3: QUẢN TRỊ NHÂN SỰ, RULE & ĐỊNH BIÊN ==================== -->
     <section id="tab3" class="hidden space-y-4">
 
-      <!-- Cấu hình Link Apps Script -->
       <div class="card-dark rounded-2xl p-4 space-y-2">
         <label class="text-xs font-bold text-[#fbbf24] block">URL Web App Google Apps Script (XepCa.gs)</label>
         <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
@@ -156,10 +166,33 @@
           onchange="saveGasUrl()">
       </div>
 
+      <!-- Quản lý danh sách nhân sự (Bật/Tắt/Thêm/Xóa) -->
+      <div class="card-dark rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-[#fbbf24]">1. Quản Lý Nhân Sự Cửa Hàng</h3>
+          <span class="text-[11px] text-gray-400">Admin thêm/xóa</span>
+        </div>
+        
+        <!-- Form thêm nhân sự mới -->
+        <div class="grid grid-cols-12 gap-1.5 bg-[#111917] p-2.5 rounded-xl border border-[#2a3b36]">
+          <input type="text" id="newEmpId" placeholder="Mã NV" class="col-span-3 bg-[#192421] border border-[#2a3b36] rounded-lg px-2 py-2 text-xs text-white">
+          <input type="text" id="newEmpName" placeholder="Tên (VD: Tiến)" class="col-span-4 bg-[#192421] border border-[#2a3b36] rounded-lg px-2 py-2 text-xs text-white">
+          <select id="newEmpRole" class="col-span-3 bg-[#192421] border border-[#2a3b36] rounded-lg px-1.5 py-2 text-xs text-gray-200">
+            <option value="KHO_BH">Kho+BH</option>
+            <option value="THU_NGAN">Thu Ngân</option>
+          </select>
+          <button onclick="addNewStaff()" class="col-span-2 btn-emerald rounded-lg text-xs flex items-center justify-center">
+            <i class="fa-solid fa-user-plus"></i>
+          </button>
+        </div>
+
+        <div id="staffManageList" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+
       <!-- Bảng định biên nhân sự 7 ngày x 5 ca -->
       <div class="card-dark rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-[#fbbf24]">1. Định Biên Nhân Sự Tối Thiểu Từng Ca</h3>
+          <h3 class="text-sm font-bold text-[#fbbf24]">2. Định Biên Nhân Sự Tối Thiểu Từng Ca</h3>
           <span class="text-[11px] text-gray-400">Rule 1 & Rule 9</span>
         </div>
         <div class="overflow-x-auto">
@@ -179,9 +212,9 @@
         </div>
       </div>
 
-      <!-- Ô nhập thêm Rule phát sinh (Rule 7) -->
+      <!-- Ô nhập thêm Rule phát sinh -->
       <div class="card-dark rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-bold text-[#fbbf24]">2. Thêm Rule Mới Phát Sinh (Tự Động Lưu)</h3>
+        <h3 class="text-sm font-bold text-[#fbbf24]">3. Thêm Rule Mới Phát Sinh (Tự Động Lưu)</h3>
         <input type="text" id="newRuleTitle" placeholder="Tên quy tắc (VD: Ưu tiên Toàn nghỉ chiều CN)"
           class="w-full bg-[#111917] border border-[#2a3b36] rounded-xl px-3 py-2.5 text-xs text-white">
         <textarea id="newRuleDesc" rows="2" placeholder="Mô tả chi tiết điều kiện áp dụng..."
@@ -191,10 +224,10 @@
         </button>
       </div>
 
-      <!-- Danh sách từng Rule để Admin bật/tắt/sửa tay (Rule 8) -->
+      <!-- Danh sách từng Rule -->
       <div class="card-dark rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-[#fbbf24]">3. Danh Sách Toàn Bộ Rule Đang Áp Dụng</h3>
+          <h3 class="text-sm font-bold text-[#fbbf24]">4. Danh Sách Toàn Bộ Rule Đang Áp Dụng</h3>
           <button onclick="syncConfigToCloud()" class="text-xs bg-[#fbbf24] text-[#111917] font-bold px-3 py-1.5 rounded-lg">
             Lưu Lên Sheet
           </button>
@@ -206,7 +239,6 @@
   </main>
 
   <script>
-    // ================= DỮ LIỆU KHỞI TẠO CHUẨN 7266 =================
     const DAYS = [
       { code: "T2", label: "T2 (14/12)" },
       { code: "T3", label: "T3 (15/12)" },
@@ -219,7 +251,6 @@
 
     const SHIFT_HOURS = [1, 3, 3, 3, 2.5];
 
-    // 5 mẫu ca chuẩn theo Rule 3
     const SHIFT_PATTERNS = [
       { name: "Sáng", mask: [1, 1, 1, 0, 0], heavy: false },
       { name: "Chiều", mask: [0, 0, 0, 1, 1], heavy: false },
@@ -233,7 +264,20 @@
     let adminAuth = { email: "", pin: "" };
     let isHoliday = false;
 
-    let config = JSON.parse(localStorage.getItem("dmx7266_xepca_config")) || {
+    const DEFAULT_RULES = [
+      { id: "R1", title: "Định biên tối thiểu từng ca", desc: "Đảm bảo đủ số lượng nhân sự tối thiểu mỗi ca theo bảng cấu hình.", active: true },
+      { id: "R2", title: "Thu ngân trực 100% ca", desc: "Lượng, Nhi, Hiền luôn có ít nhất 1 bạn/ca (ưu tiên Nhi & Hiền trái ca nhau).", active: true },
+      { id: "R3", title: "Ưu tiên 5 khung ca chuẩn", desc: "Sáng (123), Chiều (45), Gãy (1245), Gãy ít (245), Full (12345).", active: true },
+      { id: "R4", title: "Tuyệt đối tránh ô bận", desc: "Không xếp ca vào ô nhân viên đã đăng ký bận (ô tô cam).", active: true },
+      { id: "R5", title: "Xoay vòng ca liên tục", desc: "Luân phiên Sáng - Chiều - Gãy - Full để đảm bảo sức khỏe.", active: true },
+      { id: "R6", title: "Giới hạn Gãy/Full liên tiếp", desc: "Ngày thường tối đa 2 ngày liên tiếp; Ngày Lễ cho phép 3-4 ngày.", active: true },
+      { id: "R9", title: "Tăng cường cuối tuần (T6-CN)", desc: "T6 Ca 3 (5 người); T7 (6-6-4-6-6); CN (6-7-5-7-7).", active: true },
+      { id: "R10", title: "Cân bằng giờ công tuần (Lệch ≤3h / Max-Min ≤6h)", desc: "Các bạn liền kề không lệch quá 3h; cao nhất & thấp nhất không quá 6h (trừ người bận off ≥2 ngày). Tân, Cường, Toàn, Quyền thuộc nhóm giờ công cao.", active: true },
+      { id: "R17", title: "Ưu tiên Nhi và Hiền làm ít hơn vì 2 bạn là nữ có con nhỏ", desc: "Ưu tiên Nữ có con nhỏ", active: true }
+    ];
+
+    // Mặc định Huy & Nhất đặt active: false vì là nhân viên mới chưa tính vào định biên bán hàng
+    let config = JSON.parse(localStorage.getItem("dmx7266_xepca_config_v2")) || {
       staff: [
         { id: "137501", name: "Lượng", role: "THU_NGAN", active: true },
         { id: "137502", name: "Tân", role: "KHO_BH", active: true },
@@ -243,8 +287,8 @@
         { id: "269200", name: "Cường", role: "KHO_BH", active: true },
         { id: "281296", name: "Toàn", role: "KHO_BH", active: true },
         { id: "82654", name: "Quyền", role: "KHO_BH", active: true },
-        { id: "318303", name: "Huy", role: "KHO_BH", active: true },
-        { id: "318467", name: "Nhất", role: "KHO_BH", active: true }
+        { id: "318303", name: "Huy", role: "KHO_BH", active: false, note: "NV mới" },
+        { id: "318467", name: "Nhất", role: "KHO_BH", active: false, note: "NV mới" }
       ],
       minStaffMatrix: {
         "T2": [5, 6, 4, 5, 5],
@@ -255,60 +299,62 @@
         "T7": [6, 6, 4, 6, 6],
         "CN": [6, 7, 5, 7, 7]
       },
-      rules: [
-        { id: "R1", title: "Định biên tối thiểu từng ca", desc: "Đảm bảo đủ số lượng nhân sự tối thiểu mỗi ca theo bảng cấu hình.", active: true },
-        { id: "R2", title: "Thu ngân trực 100% ca", desc: "Lượng, Nhi, Hiền luôn có ít nhất 1 bạn/ca (ưu tiên Nhi & Hiền trái ca nhau).", active: true },
-        { id: "R3", title: "Ưu tiên 5 khung ca chuẩn", desc: "Sáng (123), Chiều (45), Gãy (1245), Gãy ít (245), Full (12345).", active: true },
-        { id: "R4", title: "Tuyệt đối tránh ô bận", desc: "Không xếp ca vào ô nhân viên đã đăng ký bận (ô tô cam).", active: true },
-        { id: "R5", title: "Xoay vòng ca liên tục", desc: "Luân phiên Sáng - Chiều - Gãy - Full để đảm bảo sức khỏe.", active: true },
-        { id: "R6", title: "Giới hạn Gãy/Full liên tiếp", desc: "Ngày thường tối đa 2 ngày liên tiếp; Ngày Lễ cho phép 3-4 ngày.", active: true },
-        { id: "R9", title: "Tăng cường cuối tuần (T6-CN)", desc: "T6 Ca 3 (5 người); T7 (6-6-4-6-6); CN (6-7-5-7-7).", active: true }
-      ]
+      rules: DEFAULT_RULES
     };
 
     let busyMatrix = {};
     let generatedSchedule = [];
+    let randSeed = 0;
+
+    function saveConfigLocal() {
+      localStorage.setItem("dmx7266_xepca_config_v2", JSON.stringify(config));
+    }
 
     function init() {
       document.getElementById("gasUrlInput").value = localStorage.getItem("dmx7266_xepca_gas") || "";
       initEmptyBusy();
       loadSampleFromImage(false);
+      renderStaffQuickChips();
       renderBusyGrid();
+      renderStaffManageList();
       renderMinStaffTable();
       renderRulesList();
     }
 
     function initEmptyBusy() {
       config.staff.forEach(s => {
-        busyMatrix[s.id] = {};
+        if (!busyMatrix[s.id]) busyMatrix[s.id] = {};
         DAYS.forEach(d => {
           busyMatrix[s.id][d.code] = [0, 0, 0, 0, 0];
         });
       });
     }
 
-    // Nạp đúng dữ liệu ô cam từ ảnh Lịch Xếp Ca 13.112.jpg
     function loadSampleFromImage(notify = true) {
       initEmptyBusy();
-      busyMatrix["137501"]["T2"] = [1, 1, 1, 0, 0]; // Lượng
-      busyMatrix["137501"]["T5"] = [0, 0, 0, 1, 1];
-      busyMatrix["137501"]["CN"] = [0, 0, 0, 1, 1];
-
-      busyMatrix["137502"]["T5"] = [0, 0, 0, 1, 1]; // Tân
-
-      busyMatrix["170206"]["T2"] = [0, 0, 1, 1, 1]; // Hiền
-      busyMatrix["170206"]["T3"] = [1, 1, 1, 1, 0];
-
-      busyMatrix["181846"]["T3"] = [1, 1, 1, 1, 1]; // Nhật
-
-      busyMatrix["269200"]["T2"] = [0, 0, 0, 1, 1]; // Cường
-      busyMatrix["269200"]["T3"] = [1, 1, 0, 0, 0];
-
-      busyMatrix["281296"]["T3"] = [0, 0, 1, 1, 1]; // Toàn
-      busyMatrix["281296"]["T5"] = [0, 0, 0, 1, 1];
-
-      busyMatrix["82654"]["T3"]  = [1, 1, 1, 1, 1]; // Quyền
-      busyMatrix["82654"]["T5"]  = [1, 1, 1, 0, 0];
+      if (busyMatrix["137501"]) {
+        busyMatrix["137501"]["T2"] = [1, 1, 1, 0, 0];
+        busyMatrix["137501"]["T5"] = [0, 0, 0, 1, 1];
+        busyMatrix["137501"]["CN"] = [0, 0, 0, 1, 1];
+      }
+      if (busyMatrix["137502"]) busyMatrix["137502"]["T5"] = [0, 0, 0, 1, 1];
+      if (busyMatrix["170206"]) {
+        busyMatrix["170206"]["T2"] = [0, 0, 1, 1, 1];
+        busyMatrix["170206"]["T3"] = [1, 1, 1, 1, 0];
+      }
+      if (busyMatrix["181846"]) busyMatrix["181846"]["T3"] = [1, 1, 1, 1, 1];
+      if (busyMatrix["269200"]) {
+        busyMatrix["269200"]["T2"] = [0, 0, 0, 1, 1];
+        busyMatrix["269200"]["T3"] = [1, 1, 0, 0, 0];
+      }
+      if (busyMatrix["281296"]) {
+        busyMatrix["281296"]["T3"] = [0, 0, 1, 1, 1];
+        busyMatrix["281296"]["T5"] = [0, 0, 0, 1, 1];
+      }
+      if (busyMatrix["82654"]) {
+        busyMatrix["82654"]["T3"]  = [1, 1, 1, 1, 1];
+        busyMatrix["82654"]["T5"]  = [1, 1, 1, 0, 0];
+      }
 
       renderBusyGrid();
       if (notify) {
@@ -351,8 +397,37 @@
       }
     }
 
-    // Vẽ lưới lịch bận để Admin chạm bật/tắt
+    // Hiển thị các nút chip bật/tắt nhân viên tham gia tuần này ngay ở Tab 1
+    function renderStaffQuickChips() {
+      const box = document.getElementById("staffQuickChips");
+      const activeCnt = config.staff.filter(s => s.active).length;
+      document.getElementById("activeStaffCount").innerText = `${activeCnt}/${config.staff.length} người tính ca`;
+
+      box.innerHTML = config.staff.map((emp, idx) => `
+        <button onclick="toggleStaffActive(${idx})"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+            emp.active
+              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+              : 'bg-[#111917] text-gray-500 border-[#2a3b36] line-through'
+          }">
+          <i class="fa-solid ${emp.active ? 'fa-check-circle text-emerald-400' : 'fa-ban text-gray-500'}"></i>
+          <span>${emp.name}</span>
+          ${emp.note ? `<span class="text-[9px] px-1 rounded bg-amber-500/20 text-amber-300 no-underline">${emp.note}</span>` : ''}
+        </button>
+      `).join("");
+    }
+
+    function toggleStaffActive(idx) {
+      config.staff[idx].active = !config.staff[idx].active;
+      saveConfigLocal();
+      renderStaffQuickChips();
+      renderBusyGrid();
+      renderStaffManageList();
+    }
+
+    // Vẽ lưới lịch bận (chỉ hiện những nhân sự đang bật tham gia xếp ca)
     function renderBusyGrid() {
+      const activeStaff = config.staff.filter(s => s.active);
       let html = `<table class="w-full text-[11px] border-collapse">
         <thead>
           <tr class="bg-[#111917] text-[#fbbf24]">
@@ -366,14 +441,14 @@
       });
       html += `</tr></thead><tbody>`;
 
-      config.staff.forEach(emp => {
+      activeStaff.forEach(emp => {
         html += `<tr>
           <td class="p-1.5 border border-[#2a3b36] sticky left-0 bg-[#192421] z-10 font-bold whitespace-nowrap">
             ${emp.name} ${emp.role === "THU_NGAN" ? '<span class="text-[9px] text-[#fbbf24]">(TN)</span>' : ''}
           </td>`;
         DAYS.forEach(d => {
           for (let c = 0; c < 5; c++) {
-            const isB = busyMatrix[emp.id][d.code][c] === 1;
+            const isB = busyMatrix[emp.id] && busyMatrix[emp.id][d.code][c] === 1;
             html += `<td onclick="toggleBusy('${emp.id}','${d.code}',${c})"
               class="border border-[#2a3b36] text-center cursor-pointer h-7 ${isB ? 'busy-cell' : 'bg-[#111917]'}">
               ${isB ? 'B' : ''}
@@ -391,7 +466,6 @@
       renderBusyGrid();
     }
 
-    // Xử lý upload ảnh & quét màu cam tự động
     function handleImageUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -411,7 +485,6 @@
       canvas.height = img.naturalHeight;
       ctx.drawImage(img, 0, 0);
 
-      // Phân tích mật độ điểm ảnh màu cam đào (R > 225, G trong [180..220], B < 185)
       const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
       let orangePixels = 0;
       for (let i = 0; i < imgData.length; i += 16) {
@@ -439,49 +512,108 @@
       }
     }
 
-    // ================= THUẬT TOÁN XẾP CA THÔNG MINH 9 RULE =================
+    function calcEmpHours(emp) {
+      let sum = 0;
+      DAYS.forEach(d => {
+        for (let c = 0; c < 5; c++) {
+          if (emp.shifts[d.code] && emp.shifts[d.code][c] === 1) sum += SHIFT_HOURS[c];
+        }
+      });
+      emp.totalHours = sum;
+      return sum;
+    }
+
+    // ================= THUẬT TOÁN XẾP CA (CHỈ TÍNH NHÂN SỰ ACTIVE) =================
     function runAutoSchedule() {
-      const maxHeavyStreak = isHoliday ? 4 : 2; // Rule 6
-      const staffState = config.staff.map(emp => ({
-        ...emp,
-        shifts: {},
-        heavyStreak: 0,
-        lastPattern: "",
-        totalHours: 0
-      }));
+      randSeed++;
+      const maxHeavyStreak = isHoliday ? 4 : 2;
+      const activeRules = config.rules.filter(r => r.active);
+      const activeStaffList = config.staff.filter(s => s.active);
+
+      if (activeStaffList.length === 0) {
+        Swal.fire({ icon: "warning", title: "Chưa có nhân viên nào được bật!", background: "#192421", color: "#fff" });
+        return;
+      }
+
+      const reducedLoadIds = [];
+      activeRules.forEach(r => {
+        const text = (r.title + " " + r.desc).toLowerCase();
+        if (text.includes("ít hơn") || text.includes("con nhỏ") || text.includes("giảm ca")) {
+          activeStaffList.forEach(s => {
+            if (text.includes(s.name.toLowerCase())) reducedLoadIds.push(s.id);
+          });
+        }
+      });
+
+      const highHourIds = ["137502", "269200", "281296", "82654"];
+      activeRules.forEach(r => {
+        const text = (r.title + " " + r.desc).toLowerCase();
+        if (text.includes("giờ công cao")) {
+          activeStaffList.forEach(s => {
+            if (text.includes(s.name.toLowerCase()) && !highHourIds.includes(s.id)) {
+              highHourIds.push(s.id);
+            }
+          });
+        }
+      });
+
+      const staffState = activeStaffList.map(emp => {
+        let busyShiftsCount = 0;
+        let busyFullDaysCount = 0;
+        DAYS.forEach(d => {
+          const dayBusy = busyMatrix[emp.id][d.code].reduce((a, b) => a + b, 0);
+          busyShiftsCount += dayBusy;
+          if (dayBusy >= 4) busyFullDaysCount++;
+        });
+
+        return {
+          ...emp,
+          shifts: {},
+          heavyStreak: 0,
+          lastPattern: "",
+          totalHours: 0,
+          isReducedLoad: reducedLoadIds.includes(emp.id),
+          isHighHourGroup: highHourIds.includes(emp.id),
+          isExemptBalance: busyShiftsCount >= 10 || busyFullDaysCount >= 2
+        };
+      });
 
       const auditWarnings = [];
 
       DAYS.forEach((day, dIdx) => {
         const dayCode = day.code;
-        const required = [...config.minStaffMatrix[dayCode]]; // [c1, c2, c3, c4, c5]
+        const required = [...config.minStaffMatrix[dayCode]];
         const currentCount = [0, 0, 0, 0, 0];
 
-        // 1. Xếp bộ phận Thu Ngân trước (Rule 2: Lượng, Nhi, Hiền trực 100% ca, ưu tiên Nhi & Hiền trái ca nhau)
+        // A. Thu ngân
         const cashiers = staffState.filter(s => s.role === "THU_NGAN");
+        const luong = cashiers.find(c => c.id === "137501");
         const nhi = cashiers.find(c => c.id === "137506");
         const hien = cashiers.find(c => c.id === "170206");
-        const luong = cashiers.find(c => c.id === "137501");
 
-        // Xoay trái ca Nhi & Hiền theo ngày chẵn/lẻ
-        const nhiFirst = dIdx % 2 === 0;
-        const cashierOrder = nhiFirst ? [nhi, hien, luong] : [hien, nhi, luong];
+        const hasReducedCashier = (nhi && nhi.isReducedLoad) || (hien && hien.isReducedLoad);
+        const nhiFirst = (dIdx + randSeed) % 2 === 0;
+        let cashierOrder = hasReducedCashier
+          ? (nhiFirst ? [luong, nhi, hien] : [luong, hien, nhi])
+          : (nhiFirst ? [nhi, hien, luong] : [hien, nhi, luong]);
+        cashierOrder = cashierOrder.filter(Boolean);
+        // Bổ sung nếu có thu ngân mới thêm sau này
+        cashiers.forEach(c => { if (!cashierOrder.includes(c)) cashierOrder.push(c); });
 
         const cashierCovered = [0, 0, 0, 0, 0];
-        cashierOrder.forEach((emp, idx) => {
-          if (!emp) return;
+        cashierOrder.forEach(emp => {
           const busy = busyMatrix[emp.id][dayCode];
-          // Chọn mẫu ca hợp lệ không đụng ô bận & ưu tiên phủ kín 5 ca
           const validPatterns = SHIFT_PATTERNS.filter(p => {
             if (p.heavy && emp.heavyStreak >= maxHeavyStreak) return false;
             return p.mask.every((m, c) => !(m === 1 && busy[c] === 1));
           });
 
-          // Ưu tiên mẫu ca lấp được các ca thu ngân đang thiếu
           validPatterns.sort((a, b) => {
-            const scoreA = a.mask.reduce((acc, m, c) => acc + (m && !cashierCovered[c] ? 10 : 0), 0) - (a.name === emp.lastPattern ? 3 : 0);
-            const scoreB = b.mask.reduce((acc, m, c) => acc + (m && !cashierCovered[c] ? 10 : 0), 0) - (b.name === emp.lastPattern ? 3 : 0);
-            return scoreB - scoreA;
+            const coverA = a.mask.reduce((acc, m, c) => acc + (m && !cashierCovered[c] ? 10 : 0), 0);
+            const coverB = b.mask.reduce((acc, m, c) => acc + (m && !cashierCovered[c] ? 10 : 0), 0);
+            const penaltyA = (emp.isReducedLoad && a.heavy ? 18 : 0) + (a.name === emp.lastPattern ? 3 : 0);
+            const penaltyB = (emp.isReducedLoad && b.heavy ? 18 : 0) + (b.name === emp.lastPattern ? 3 : 0);
+            return (coverB - penaltyB) - (coverA - penaltyA);
           });
 
           const chosen = validPatterns[0] || SHIFT_PATTERNS[5];
@@ -497,7 +629,6 @@
           });
         });
 
-        // Kiểm tra ca nào chưa có thu ngân -> bù linh hoạt từ thu ngân rảnh
         for (let c = 0; c < 5; c++) {
           if (cashierCovered[c] === 0) {
             const availC = cashierOrder.find(e => e && busyMatrix[e.id][dayCode][c] === 0);
@@ -507,15 +638,18 @@
               cashierCovered[c]++;
               availC.totalHours += SHIFT_HOURS[c];
             } else {
-              auditWarnings.push(`⚠️ ${day.label} Ca ${c + 1}: Toàn bộ Thu ngân đều báo bận!`);
+              auditWarnings.push(`⚠️ ${day.label} Ca ${c + 1}: Toàn bộ Thu ngân đang hoạt động đều báo bận!`);
             }
           }
         }
 
-        // 2. Xếp bộ phận Kho + Bán hàng để đạt đủ định biên từng ca (Rule 1, 3, 4, 5, 6, 9)
+        // B. Kho + Bán hàng
         const salesStaff = staffState.filter(s => s.role !== "THU_NGAN");
-        // Sắp xếp ưu tiên người ít giờ công tuần hơn & ít chuỗi gãy/full hơn
-        salesStaff.sort((a, b) => (a.totalHours - b.totalHours) || (a.heavyStreak - b.heavyStreak));
+        salesStaff.sort((a, b) => {
+          const effA = a.totalHours - (a.isHighHourGroup ? 1.5 : 0);
+          const effB = b.totalHours - (b.isHighHourGroup ? 1.5 : 0);
+          return effA - effB;
+        });
 
         salesStaff.forEach(emp => {
           const busy = busyMatrix[emp.id][dayCode];
@@ -524,16 +658,16 @@
             return p.mask.every((m, c) => !(m === 1 && busy[c] === 1));
           });
 
-          // Chấm điểm mẫu ca dựa trên mức độ thiếu nhân sự của từng ca & tính xoay vòng ca
           validPatterns.sort((a, b) => {
-            const needA = a.mask.reduce((sum, m, c) => sum + (m && currentCount[c] < required[c] ? (required[c] - currentCount[c]) * 5 : 0), 0);
-            const needB = b.mask.reduce((sum, m, c) => sum + (m && currentCount[c] < required[c] ? (required[c] - currentCount[c]) * 5 : 0), 0);
+            const needA = a.mask.reduce((sum, m, c) => sum + (m && currentCount[c] < required[c] ? (required[c] - currentCount[c]) * 6 : 0), 0);
+            const needB = b.mask.reduce((sum, m, c) => sum + (m && currentCount[c] < required[c] ? (required[c] - currentCount[c]) * 6 : 0), 0);
             const rotA = a.name !== emp.lastPattern ? 4 : 0;
             const rotB = b.name !== emp.lastPattern ? 4 : 0;
-            return (needB + rotB) - (needA + rotA);
+            const redPenaltyA = emp.isReducedLoad && a.heavy ? 15 : 0;
+            const redPenaltyB = emp.isReducedLoad && b.heavy ? 15 : 0;
+            return (needB + rotB - redPenaltyB) - (needA + rotA - redPenaltyA);
           });
 
-          // Nếu tất cả các ca đều đã đủ định biên tối thiểu, chỉ xếp ca nhẹ (Sáng/Chiều) hoặc cho nghỉ xoay tua
           const stillNeed = currentCount.some((cnt, c) => cnt < required[c]);
           let chosen = validPatterns[0] || SHIFT_PATTERNS[5];
           if (!stillNeed && chosen.heavy) {
@@ -552,14 +686,18 @@
           });
         });
 
-        // 3. Bù đắp từng ca nếu vẫn còn thiếu định biên do nhiều người bận chéo ca
+        // C. Bù định biên còn thiếu
         for (let c = 0; c < 5; c++) {
           while (currentCount[c] < required[c]) {
             const candidate = staffState
               .filter(e => busyMatrix[e.id][dayCode][c] === 0 && e.shifts[dayCode][c] === 0)
-              .sort((a, b) => a.totalHours - b.totalHours)[0];
+              .sort((a, b) => {
+                const scoreA = a.totalHours + (a.isReducedLoad ? 50 : 0) - (a.isHighHourGroup ? 2 : 0);
+                const scoreB = b.totalHours + (b.isReducedLoad ? 50 : 0) - (b.isHighHourGroup ? 2 : 0);
+                return scoreA - scoreB;
+              })[0];
             if (!candidate) {
-              auditWarnings.push(`⚠️ ${day.label} Ca ${c + 1}: Đạt ${currentCount[c]}/${required[c]} người (không đủ nhân sự rảnh).`);
+              auditWarnings.push(`⚠️ ${day.label} Ca ${c + 1}: Đạt ${currentCount[c]}/${required[c]} người (không đủ nhân sự chính thức rảnh).`);
               break;
             }
             candidate.shifts[dayCode][c] = 1;
@@ -569,6 +707,72 @@
         }
       });
 
+      // Vòng lặp cân bằng giờ công R10
+      if (activeRules.some(r => r.id === "R10")) {
+        for (let iter = 0; iter < 30; iter++) {
+          staffState.forEach(calcEmpHours);
+          const regularGroup = staffState.filter(e => !e.isExemptBalance);
+          regularGroup.sort((a, b) => b.totalHours - a.totalHours);
+
+          if (regularGroup.length < 2) break;
+          const highest = regularGroup[0];
+          const lowest = regularGroup[regularGroup.length - 1];
+          const maxSpread = highest.totalHours - lowest.totalHours;
+
+          let adjDiffIdx = -1;
+          for (let i = 0; i < regularGroup.length - 1; i++) {
+            if (regularGroup[i].totalHours - regularGroup[i + 1].totalHours > 3) {
+              adjDiffIdx = i;
+              break;
+            }
+          }
+
+          if (maxSpread <= 6 && adjDiffIdx === -1) break;
+
+          const donor = adjDiffIdx !== -1 ? regularGroup[adjDiffIdx] : highest;
+          const receiver = adjDiffIdx !== -1 ? regularGroup[adjDiffIdx + 1] : lowest;
+
+          let moved = false;
+          for (const d of DAYS) {
+            for (let c = 0; c < 5; c++) {
+              if (donor.shifts[d.code][c] === 1 && receiver.shifts[d.code][c] === 0 && busyMatrix[receiver.id][d.code][c] === 0) {
+                if (donor.role === "THU_NGAN") {
+                  const otherCashierCount = staffState.filter(s => s.role === "THU_NGAN" && s.id !== donor.id && s.shifts[d.code][c] === 1).length;
+                  if (otherCashierCount === 0 && receiver.role !== "THU_NGAN") continue;
+                }
+                donor.shifts[d.code][c] = 0;
+                receiver.shifts[d.code][c] = 1;
+                moved = true;
+                break;
+              }
+            }
+            if (moved) break;
+          }
+
+          if (!moved && maxSpread > 6) {
+            for (const d of DAYS) {
+              for (let c = 0; c < 5; c++) {
+                const countInShift = staffState.reduce((acc, e) => acc + e.shifts[d.code][c], 0);
+                const minReq = config.minStaffMatrix[d.code][c];
+                if (highest.shifts[d.code][c] === 1 && countInShift > minReq) {
+                  if (highest.role === "THU_NGAN") {
+                    const otherCashier = staffState.filter(s => s.role === "THU_NGAN" && s.id !== highest.id && s.shifts[d.code][c] === 1).length;
+                    if (otherCashier === 0) continue;
+                  }
+                  highest.shifts[d.code][c] = 0;
+                  moved = true;
+                  break;
+                }
+              }
+              if (moved) break;
+            }
+          }
+
+          if (!moved) break;
+        }
+      }
+
+      staffState.forEach(calcEmpHours);
       generatedSchedule = staffState;
       renderResultGrid(auditWarnings);
       switchTab("tab2");
@@ -576,14 +780,38 @@
 
     function renderResultGrid(warnings) {
       const auditBox = document.getElementById("ruleAuditBox");
+      const excludedNames = config.staff.filter(s => !s.active).map(s => s.name);
+
+      const regularStaff = generatedSchedule.filter(e => !e.isExemptBalance).sort((a, b) => b.totalHours - a.totalHours);
+      const maxH = regularStaff.length ? regularStaff[0].totalHours : 0;
+      const minH = regularStaff.length ? regularStaff[regularStaff.length - 1].totalHours : 0;
+      const spread = maxH - minH;
+      let maxAdj = 0;
+      for (let i = 0; i < regularStaff.length - 1; i++) {
+        const diff = regularStaff[i].totalHours - regularStaff[i + 1].totalHours;
+        if (diff > maxAdj) maxAdj = diff;
+      }
+
+      let excludedNote = excludedNames.length > 0
+        ? `<div class="text-[11px] text-gray-400"><i class="fa-solid fa-user-slash text-amber-400 mr-1"></i>Đang tạm ẩn (chưa tính vào định biên bán hàng): <strong class="text-gray-200">${excludedNames.join(", ")}</strong></div>`
+        : "";
+
+      let balanceHtml = `<div class="bg-[#111917] border border-[#2a3b36] rounded-xl p-2.5 text-[11px] space-y-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-gray-300"><i class="fa-solid fa-scale-balanced text-[#fbbf24] mr-1"></i>Chênh lệch liền kề tối đa: <strong class="${maxAdj <= 3 ? 'text-emerald-400' : 'text-amber-400'}">${maxAdj}h</strong> (Rule ≤3h)</span>
+          <span class="text-gray-300">Biên độ Cao - Thấp: <strong class="${spread <= 6 ? 'text-emerald-400' : 'text-amber-400'}">${spread}h</strong> (${maxH}h / ${minH}h)</span>
+        </div>
+        ${excludedNote}
+      </div>`;
+
       if (warnings.length === 0) {
         auditBox.innerHTML = `<div class="text-xs text-emerald-400 font-bold flex items-center gap-2">
           <i class="fa-solid fa-circle-check text-base"></i>
-          <span>Hoàn hảo! Đáp ứng 100% định biên từng ca, 100% ca có Thu ngân trực và không phạm bất kỳ ô bận nào.</span>
-        </div>`;
+          <span>Hoàn hảo! Đáp ứng 100% định biên bán hàng, 100% ca có Thu ngân trực và không phạm ô bận.</span>
+        </div>` + balanceHtml;
       } else {
         auditBox.innerHTML = `<div class="text-xs text-amber-400 font-bold mb-1">Lưu ý cân đối nhân sự thực tế:</div>` +
-          warnings.map(w => `<div class="text-[11px] text-gray-300">${w}</div>`).join("");
+          warnings.map(w => `<div class="text-[11px] text-gray-300">${w}</div>`).join("") + balanceHtml;
       }
 
       let html = `<table class="w-full text-[11px] border-collapse">
@@ -602,7 +830,6 @@
       });
       html += `</tr></thead><tbody>`;
 
-      // Dòng tổng nhân sự từng ca
       html += `<tr class="bg-amber-500/10 text-[#fbbf24] font-bold">
         <td colspan="2" class="p-1.5 border border-[#2a3b36] sticky left-0 bg-[#192421] z-10">Tổng NV / Ca</td>`;
       DAYS.forEach(d => {
@@ -615,9 +842,12 @@
       html += `</tr>`;
 
       generatedSchedule.forEach(emp => {
+        const badge = emp.role === "THU_NGAN"
+          ? '<span class="text-[9px] text-[#fbbf24]">(TN)</span>'
+          : (emp.isHighHourGroup ? '<span class="text-[9px] text-emerald-400">(Cao)</span>' : '');
         html += `<tr>
           <td class="p-1.5 border border-[#2a3b36] sticky left-0 bg-[#192421] z-10 font-bold whitespace-nowrap">
-            ${emp.name} ${emp.role === "THU_NGAN" ? '<span class="text-[9px] text-[#fbbf24]">(TN)</span>' : ''}
+            ${emp.name} ${badge}
           </td>
           <td class="p-1 border border-[#2a3b36] text-center font-bold text-[#fbbf24]">${emp.totalHours}h</td>`;
         DAYS.forEach(d => {
@@ -636,14 +866,13 @@
       document.getElementById("resultGridContainer").innerHTML = html;
     }
 
-    // ================= XUẤT RA GOOGLE SHEETS =================
     async function exportToSheets() {
       const gasUrl = document.getElementById("gasUrlInput").value.trim();
       if (!gasUrl) {
         Swal.fire({
           icon: "info",
           title: "Chưa gắn link Apps Script",
-          text: "Ông Chủ vào Tab 3 (Rule & Định Biên) để dán URL Web App XepCa.gs trước khi xuất nhé!",
+          text: "Ông Chủ vào Tab 3 để dán URL Web App XepCa.gs trước khi xuất nhé!",
           background: "#192421", color: "#fff", confirmButtonColor: "#fbbf24"
         });
         switchTab("tab3");
@@ -682,7 +911,7 @@
       }
     }
 
-    // ================= QUẢN TRỊ ADMIN & RULE =================
+    // ================= QUẢN TRỊ ADMIN, NHÂN SỰ & RULE =================
     async function openAdminModal() {
       const { value: formValues } = await Swal.fire({
         title: "Đăng Nhập Quản Trị 7266",
@@ -705,13 +934,86 @@
           adminAuth = { email: formValues[0].trim(), pin: formValues[1].trim() };
           document.getElementById("adminBadge").classList.remove("hidden");
           document.getElementById("btnAdminLogin").classList.add("hidden");
+          renderStaffManageList();
           renderMinStaffTable();
           renderRulesList();
-          Swal.fire({ toast: true, position: "top", icon: "success", title: "Chào Ông Chủ! Đã mở khóa quyền chỉnh sửa Rule.", showConfirmButton: false, timer: 2000 });
+          Swal.fire({ toast: true, position: "top", icon: "success", title: "Chào Ông Chủ! Đã mở khóa quyền quản trị.", showConfirmButton: false, timer: 2000 });
         } else {
           Swal.fire({ icon: "error", title: "Sai Gmail hoặc mã PIN!", background: "#192421", color: "#fff" });
         }
       }
+    }
+
+    function renderStaffManageList() {
+      const box = document.getElementById("staffManageList");
+      box.innerHTML = config.staff.map((emp, idx) => `
+        <div class="bg-[#111917] border border-[#2a3b36] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <div class="text-xs">
+            <span class="font-bold ${emp.active ? 'text-gray-100' : 'text-gray-500'}">${emp.id} - ${emp.name}</span>
+            <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded ${emp.role === 'THU_NGAN' ? 'bg-amber-500/20 text-[#fbbf24]' : 'bg-emerald-500/20 text-emerald-400'}">
+              ${emp.role === 'THU_NGAN' ? 'Thu Ngân' : 'Kho + BH'}
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleStaffActive(${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${emp.active ? 'bg-emerald-500/20 text-emerald-400' : 'bg-gray-800 text-gray-400'}">
+              ${emp.active ? 'Tính ca' : 'Tạm ẩn'}
+            </button>
+            ${isAdmin ? `<button onclick="deleteStaff(${idx})" title="Xóa vĩnh viễn" class="p-1.5 text-red-400 hover:bg-red-950 rounded-lg"><i class="fa-solid fa-trash text-xs"></i></button>` : ''}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addNewStaff() {
+      if (!isAdmin) {
+        openAdminModal();
+        return;
+      }
+      const id = document.getElementById("newEmpId").value.trim();
+      const name = document.getElementById("newEmpName").value.trim();
+      const role = document.getElementById("newEmpRole").value;
+      if (!id || !name) {
+        Swal.fire({ icon: "warning", title: "Nhập đủ Mã NV và Tên nhân viên!", background: "#192421", color: "#fff" });
+        return;
+      }
+      if (config.staff.some(s => s.id === id)) {
+        Swal.fire({ icon: "warning", title: "Mã NV này đã tồn tại!", background: "#192421", color: "#fff" });
+        return;
+      }
+      config.staff.push({ id, name, role, active: true });
+      busyMatrix[id] = {};
+      DAYS.forEach(d => { busyMatrix[id][d.code] = [0, 0, 0, 0, 0]; });
+      saveConfigLocal();
+
+      document.getElementById("newEmpId").value = "";
+      document.getElementById("newEmpName").value = "";
+      renderStaffQuickChips();
+      renderBusyGrid();
+      renderStaffManageList();
+      Swal.fire({ toast: true, position: "top", icon: "success", title: `Đã thêm ${name} vào danh sách!`, showConfirmButton: false, timer: 1800 });
+    }
+
+    function deleteStaff(idx) {
+      const emp = config.staff[idx];
+      Swal.fire({
+        title: `Xóa ${emp.name} khỏi hệ thống?`,
+        text: "Nếu chỉ tạm nghỉ tuần này hoặc học việc, Ông Chủ chỉ cần bấm nút 'Tạm ẩn' là được.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#ef4444",
+        cancelButtonColor: "#374151",
+        confirmButtonText: "Xóa luôn",
+        cancelButtonText: "Hủy",
+        background: "#192421", color: "#fff"
+      }).then((result) => {
+        if (result.isConfirmed) {
+          config.staff.splice(idx, 1);
+          saveConfigLocal();
+          renderStaffQuickChips();
+          renderBusyGrid();
+          renderStaffManageList();
+        }
+      });
     }
 
     function renderMinStaffTable() {
@@ -733,7 +1035,7 @@
 
     function updateMinStaff(dayCode, shiftIdx, val) {
       config.minStaffMatrix[dayCode][shiftIdx] = parseInt(val) || 0;
-      localStorage.setItem("dmx7266_xepca_config", JSON.stringify(config));
+      saveConfigLocal();
     }
 
     function renderRulesList() {
@@ -762,13 +1064,13 @@
         return;
       }
       config.rules[idx].active = !config.rules[idx].active;
-      localStorage.setItem("dmx7266_xepca_config", JSON.stringify(config));
+      saveConfigLocal();
       renderRulesList();
     }
 
     function deleteRule(idx) {
       config.rules.splice(idx, 1);
-      localStorage.setItem("dmx7266_xepca_config", JSON.stringify(config));
+      saveConfigLocal();
       renderRulesList();
     }
 
@@ -785,7 +1087,7 @@
       }
       const nextId = "R" + (config.rules.length + 10);
       config.rules.push({ id: nextId, title, desc, active: true });
-      localStorage.setItem("dmx7266_xepca_config", JSON.stringify(config));
+      saveConfigLocal();
       document.getElementById("newRuleTitle").value = "";
       document.getElementById("newRuleDesc").value = "";
       renderRulesList();
@@ -803,7 +1105,7 @@
       }
       const gasUrl = document.getElementById("gasUrlInput").value.trim();
       if (!gasUrl) {
-        Swal.fire({ toast: true, position: "top", icon: "success", title: "Đã lưu Rule trên trình duyệt!", showConfirmButton: false, timer: 2000 });
+        Swal.fire({ toast: true, position: "top", icon: "success", title: "Đã lưu cấu hình trên trình duyệt!", showConfirmButton: false, timer: 2000 });
         return;
       }
       const res = await fetch(gasUrl, {
