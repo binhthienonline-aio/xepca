@@ -27,7 +27,7 @@
         <h1 class="text-lg font-extrabold text-[#fbbf24] tracking-wide">
           <i class="fa-solid fa-calendar-check mr-1.5"></i>XẾP CA ĐMX 7266
         </h1>
-        <p class="text-xs text-gray-400">Hòa Hiệp Trung • Khóa Khuôn Ca & Cân Bằng Giờ Công</p>
+        <p class="text-xs text-gray-400">Hòa Hiệp Trung • AI Hiểu Rule Admin & Đa Phương Án</p>
       </div>
       <div class="flex items-center gap-2">
         <span id="adminBadge" class="hidden text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-2.5 py-1 rounded-full font-semibold">
@@ -116,7 +116,7 @@
       </div>
 
       <!-- Nút tính toán chính -->
-      <button onclick="runAutoSchedule()" class="w-full py-3.5 rounded-2xl btn-amber text-sm shadow-lg flex items-center justify-center gap-2 active:scale-[0.99] transition">
+      <button onclick="runAutoSchedule(false)" class="w-full py-3.5 rounded-2xl btn-amber text-sm shadow-lg flex items-center justify-center gap-2 active:scale-[0.99] transition">
         <i class="fa-solid fa-gears text-base"></i>TÍNH TOÁN & CHIA LỊCH CHUẨN RULE
       </button>
 
@@ -138,15 +138,18 @@
         <button onclick="exportToSheets()" class="py-3 rounded-xl btn-emerald text-xs shadow-lg flex items-center justify-center gap-1.5">
           <i class="fa-solid fa-file-excel text-sm"></i>Xuất Google Sheet
         </button>
-        <button onclick="runAutoSchedule()" class="py-3 rounded-xl bg-[#24332f] text-[#fbbf24] border border-[#fbbf24]/40 text-xs font-bold flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-rotate"></i>Xếp Phương Án Khác
+        <button onclick="runAutoSchedule(true)" class="py-3 rounded-xl bg-[#24332f] hover:bg-[#2f423d] text-[#fbbf24] border border-[#fbbf24]/40 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <i class="fa-solid fa-rotate"></i>Xếp Phương Án Khác (<span id="variantCounter">#1</span>)
         </button>
       </div>
 
       <div id="ruleAuditBox" class="card-dark rounded-2xl p-3.5 space-y-2"></div>
 
       <div class="card-dark rounded-2xl p-3 space-y-2">
-        <h3 class="text-sm font-bold text-[#fbbf24]">Bảng Lịch Dự Kiến 7 Ngày (T2 - CN)</h3>
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-[#fbbf24]">Bảng Lịch Dự Kiến 7 Ngày (T2 - CN)</h3>
+          <span id="variantBadge" class="text-[11px] bg-amber-500/20 text-[#fbbf24] px-2 py-0.5 rounded-md font-bold">Phương án #1</span>
+        </div>
         <div class="overflow-x-auto">
           <div id="resultGridContainer" class="min-w-[760px]"></div>
         </div>
@@ -207,11 +210,12 @@
       </div>
 
       <div class="card-dark rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-bold text-[#fbbf24]">3. Thêm Rule Mới Phát Sinh (Tự Động Hiểu & Áp Dụng)</h3>
-        <input type="text" id="newRuleTitle" placeholder="Tên quy tắc (VD: Ca gãy ưu tiên hơn ca full)"
+        <h3 class="text-sm font-bold text-[#fbbf24]">3. Thêm Rule Mới Phát Sinh (AI Đọc Hiểu Tự Động)</h3>
+        <input type="text" id="newRuleTitle" oninput="previewRuleParsing()" placeholder="Tên quy tắc (VD: TÂN MUỐN TĂNG CƯỜNG T7, CHỦ NHẬT)"
           class="w-full bg-[#111917] border border-[#2a3b36] rounded-xl px-3 py-2.5 text-xs text-white">
-        <textarea id="newRuleDesc" rows="2" placeholder="Mô tả điều kiện (Hệ thống tự đọc từ khóa & con số giờ công)..."
+        <textarea id="newRuleDesc" rows="2" oninput="previewRuleParsing()" placeholder="Mô tả điều kiện (VD: Thứ 7 và Chủ Nhật luôn xếp Tân làm ca gãy hoặc full)..."
           class="w-full bg-[#111917] border border-[#2a3b36] rounded-xl px-3 py-2 text-xs text-white"></textarea>
+        <div id="ruleParsePreview" class="hidden text-[11px] bg-emerald-950/50 border border-emerald-700/50 text-emerald-300 rounded-lg px-3 py-2"></div>
         <button onclick="addNewRule()" class="w-full py-2.5 rounded-xl btn-emerald text-xs">
           <i class="fa-solid fa-plus mr-1"></i>Cập Nhật Rule Vào Hệ Thống
         </button>
@@ -268,10 +272,11 @@
       { id: "R10", title: "Cân bằng giờ công tuần (Lệch ≤3h / Max-Min ≤5h)", desc: "Tổng giờ công giữa từng người liền kề không lệch quá 3h; cao nhất và thấp nhất không quá 5h (trừ người bận off ≥2 ngày). Tân, Cường, Toàn, Quyền thuộc nhóm giờ công cao.", active: true },
       { id: "R11", title: "Lấp kín toàn bộ ca trống trong ngày có báo bận", desc: "Nếu ngày có ca bận thì xếp toàn bộ các ca trống còn lại cho bạn đó (VD: bận ca 45 thì làm đủ ca 123).", active: true },
       { id: "R17", title: "Ưu tiên Nhi và Hiền làm ít hơn vì 2 bạn là nữ có con nhỏ", desc: "Ưu tiên Nữ có con nhỏ (giảm nhẹ giờ công nhưng vẫn giữ biên độ cân bằng).", active: true },
-      { id: "R19", title: "Ca gãy ưu tiên hơn ca full", desc: "Nếu xếp được ca gãy thì ưu tiên hơn ca full để giảm mệt mỏi cho nhân viên.", active: true }
+      { id: "R19", title: "Ca gãy ưu tiên hơn ca full", desc: "Nếu xếp được ca gãy thì ưu tiên hơn ca full để giảm mệt mỏi cho nhân viên.", active: true },
+      { id: "R21", title: "TÂN MUỐN TĂNG CƯỜNG T7, CHỦ NHẬT", desc: "Thứ 7 và Chủ Nhật luôn xếp Tân làm ca gãy hoặc full.", active: true }
     ];
 
-    let config = JSON.parse(localStorage.getItem("dmx7266_xepca_config_v4")) || {
+    let config = JSON.parse(localStorage.getItem("dmx7266_xepca_config_v5")) || {
       staff: [
         { id: "137501", name: "Lượng", role: "THU_NGAN", active: true },
         { id: "137502", name: "Tân", role: "KHO_BH", active: true },
@@ -298,10 +303,10 @@
 
     let busyMatrix = {};
     let generatedSchedule = [];
-    let randSeed = 0;
+    let variantIndex = 0;
 
     function saveConfigLocal() {
-      localStorage.setItem("dmx7266_xepca_config_v4", JSON.stringify(config));
+      localStorage.setItem("dmx7266_xepca_config_v5", JSON.stringify(config));
     }
 
     function init() {
@@ -572,11 +577,72 @@
       return mask.reduce((sum, m, c) => sum + (m ? SHIFT_HOURS[c] : 0), 0);
     }
 
-    function hasBusyInDay(empId, dayCode) {
-      return busyMatrix[empId][dayCode].some(b => b === 1);
+    // ================= BỘ DỊCH RULE ADMIN AI (ĐỌC HIỂU TÊN NV + NGÀY + LOẠI CA BẮT BUỘC) =================
+    function extractSingleRuleConstraint(textRaw) {
+      const text = textRaw.toLowerCase();
+
+      // Dò tìm tên nhân viên xuất hiện trong câu
+      const matchedStaff = config.staff.filter(s => {
+        const nameLower = s.name.toLowerCase();
+        const regex = new RegExp(`(?:^|\\s|,|\\.|\\(|\\[)${nameLower}(?:$|\\s|,|\\.|\\)|\\])`, "i");
+        return regex.test(text);
+      });
+
+      // Dò tìm các ngày trong tuần xuất hiện trong câu
+      const matchedDays = [];
+      if (text.includes("t2") || text.includes("thứ 2") || text.includes("thứ hai")) matchedDays.push("T2");
+      if (text.includes("t3") || text.includes("thứ 3") || text.includes("thứ ba")) matchedDays.push("T3");
+      if (text.includes("t4") || text.includes("thứ 4") || text.includes("thứ tư")) matchedDays.push("T4");
+      if (text.includes("t5") || text.includes("thứ 5") || text.includes("thứ năm")) matchedDays.push("T5");
+      if (text.includes("t6") || text.includes("thứ 6") || text.includes("thứ sáu")) matchedDays.push("T6");
+      if (text.includes("t7") || text.includes("thứ 7") || text.includes("thứ bảy")) matchedDays.push("T7");
+      if (text.includes("cn") || text.includes("chủ nhật")) matchedDays.push("CN");
+      if (text.includes("cuối tuần")) {
+        if (!matchedDays.includes("T7")) matchedDays.push("T7");
+        if (!matchedDays.includes("CN")) matchedDays.push("CN");
+      }
+
+      // Dò tìm khuôn ca yêu cầu
+      const allowedPatterns = [];
+      if (text.includes("ca gãy") || text.includes("gãy")) {
+        allowedPatterns.push("Gãy", "Gãy ít");
+      }
+      if (text.includes("ca full") || text.includes("full")) {
+        allowedPatterns.push("Full");
+      }
+      if (text.includes("ca sáng") || text.includes("sáng")) {
+        allowedPatterns.push("Sáng");
+      }
+      if (text.includes("ca chiều") || text.includes("chiều")) {
+        allowedPatterns.push("Chiều");
+      }
+      if (text.includes("nghỉ") || text.includes("off")) {
+        allowedPatterns.push("Nghỉ");
+      }
+
+      if (matchedStaff.length > 0 && matchedDays.length > 0 && allowedPatterns.length > 0) {
+        return {
+          staffIds: matchedStaff.map(s => s.id),
+          staffNames: matchedStaff.map(s => s.name),
+          days: matchedDays,
+          allowedPatterns: [...new Set(allowedPatterns)]
+        };
+      }
+      return null;
     }
 
-    // ================= BỘ DỊCH RULE ADMIN TỰ ĐỘNG =================
+    function previewRuleParsing() {
+      const t = document.getElementById("newRuleTitle").value + " " + document.getElementById("newRuleDesc").value;
+      const box = document.getElementById("ruleParsePreview");
+      const parsed = extractSingleRuleConstraint(t);
+      if (parsed) {
+        box.classList.remove("hidden");
+        box.innerHTML = `<i class="fa-solid fa-robot mr-1"></i>Hệ thống đã hiểu: Khóa cứng <strong>${parsed.staffNames.join(", ")}</strong> vào ngày <strong>${parsed.days.join(", ")}</strong> chỉ xếp nhóm <strong>[${parsed.allowedPatterns.join(" / ")}]</strong>.`;
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
     function parseDynamicRules() {
       const activeRules = config.rules.filter(r => r.active);
       const policy = {
@@ -586,13 +652,20 @@
         maxAdjDiff: 3,
         maxSpreadDiff: 5,
         reducedLoadIds: [],
-        highHourIds: ["137502", "269200", "281296", "82654"]
+        highHourIds: ["137502", "269200", "281296", "82654"],
+        specificConstraints: [] // Lưu toàn bộ rule khóa người + ngày + ca (như R21)
       };
 
       activeRules.forEach(r => {
         const text = (r.title + " " + r.desc).toLowerCase();
 
-        if (text.includes("ca gãy") && (text.includes("ưu tiên") || text.includes("ca full"))) {
+        // Nhận diện Rule khóa người + ngày + ca (VD: R21 Tân T7 & CN ca gãy hoặc full)
+        const specific = extractSingleRuleConstraint(r.title + " " + r.desc);
+        if (specific) {
+          policy.specificConstraints.push(specific);
+        }
+
+        if (text.includes("ca gãy") && (text.includes("ưu tiên") || text.includes("hơn ca full"))) {
           policy.preferSplitOverFull = true;
         }
 
@@ -617,9 +690,47 @@
       return policy;
     }
 
-    // ================= THUẬT TOÁN XẾP CA KHÓA KHUÔN CHUẨN & LẤP KÍN NGÀY BẬN =================
-    function runAutoSchedule() {
-      randSeed++;
+    // Lấy danh sách khuôn ca hợp lệ cho 1 nhân viên vào 1 ngày (có xét các Rule khóa riêng như R21)
+    function getAllowedPatternsForEmpDay(empId, dayCode, policy) {
+      const matched = policy.specificConstraints.filter(
+        c => c.staffIds.includes(empId) && c.days.includes(dayCode)
+      );
+      if (matched.length === 0) return SHIFT_PATTERNS;
+
+      // Giao hợp các khuôn ca được phép theo Rule khóa
+      const allowedNames = matched[matched.length - 1].allowedPatterns;
+      const filtered = SHIFT_PATTERNS.filter(p => allowedNames.includes(p.name));
+      return filtered.length > 0 ? filtered : SHIFT_PATTERNS;
+    }
+
+    function isDayRestrictedByRule(empId, dayCode, policy) {
+      return policy.specificConstraints.some(
+        c => c.staffIds.includes(empId) && c.days.includes(dayCode)
+      );
+    }
+
+    // Hàm tạo độ biến thiên có kiểm soát giữa các lần bấm "Xếp Phương Án Khác"
+    function deterministicJitter(empId, dayIdx, patternIdx, variant) {
+      if (variant <= 1) return 0;
+      let hash = variant * 131 + dayIdx * 37 + patternIdx * 17;
+      for (let i = 0; i < empId.length; i++) {
+        hash = (hash * 31 + empId.charCodeAt(i)) % 997;
+      }
+      // Trả về điểm biến thiên từ -7 đến +7 để đảo phương án nhưng không phá vỡ Rule cứng
+      return ((hash % 15) - 7);
+    }
+
+    // ================= THUẬT TOÁN XẾP CA KHÓA KHUÔN CHUẨN & ĐA PHƯƠNG ÁN =================
+    function runAutoSchedule(isNextVariant = false) {
+      if (isNextVariant) {
+        variantIndex++;
+      } else {
+        variantIndex = 1;
+      }
+
+      document.getElementById("variantCounter").innerText = `#${variantIndex}`;
+      document.getElementById("variantBadge").innerText = `Phương án #${variantIndex}`;
+
       const maxHeavyStreak = isHoliday ? 4 : 2;
       const activeStaffList = config.staff.filter(s => s.active);
       const policy = parseDynamicRules();
@@ -641,7 +752,7 @@
         return {
           ...emp,
           shifts: {},
-          lockedDays: {}, // Khóa cứng các ngày có báo bận (đã lấp toàn bộ ca trống còn lại)
+          lockedDays: {},
           heavyStreak: 0,
           lastPattern: "",
           totalHours: 0,
@@ -659,7 +770,6 @@
         staffState.forEach(emp => {
           const busy = busyMatrix[emp.id][dayCode];
           if (busy.some(b => b === 1)) {
-            // Lấp kín toàn bộ các ca trống (busy[c] === 0 -> shifts[c] = 1)
             const filledMask = busy.map(b => (b === 1 ? 0 : 1));
             emp.shifts[dayCode] = filledMask;
             emp.lockedDays[dayCode] = true;
@@ -668,22 +778,21 @@
         });
       });
 
-      // GIAI ĐOẠN 1: CHIA CA CHO CÁC NGÀY KHÔNG CÓ BẬN (CHỈ DÙNG ĐÚNG 5 KHUÔN CA CHUẨN)
+      // GIAI ĐOẠN 1: CHIA CA CHO CÁC NGÀY KHÔNG CÓ BẬN (TÔN TRỌNG RULE KHÓA RIÊNG NHƯ R21 & KHÓA 5 KHUÔN CA)
       DAYS.forEach((day, dIdx) => {
         const dayCode = day.code;
         const required = [...config.minStaffMatrix[dayCode]];
         const currentCount = [0, 0, 0, 0, 0];
 
-        // Cộng trước nhân sự đã được khóa từ Bước 0 (ngày có bận)
         staffState.forEach(emp => {
           if (emp.lockedDays[dayCode]) {
             emp.shifts[dayCode].forEach((m, c) => { if (m) currentCount[c]++; });
           }
         });
 
-        // A. Thu ngân chưa bị khóa trong ngày
+        // A. Thu ngân
         const cashiers = staffState.filter(s => s.role === "THU_NGAN" && !s.lockedDays[dayCode]);
-        cashiers.sort((a, b) => a.totalHours - b.totalHours);
+        cashiers.sort((a, b) => (a.totalHours - b.totalHours) || ((variantIndex % 2 === 0 ? 1 : -1) * a.id.localeCompare(b.id)));
 
         const cashierCovered = [0, 0, 0, 0, 0];
         staffState.filter(s => s.role === "THU_NGAN" && s.lockedDays[dayCode]).forEach(emp => {
@@ -691,7 +800,11 @@
         });
 
         cashiers.forEach(emp => {
-          const validPatterns = SHIFT_PATTERNS.filter(p => !(p.heavy && emp.heavyStreak >= maxHeavyStreak));
+          const pool = getAllowedPatternsForEmpDay(emp.id, dayCode, policy);
+          const forcedByRule = isDayRestrictedByRule(emp.id, dayCode, policy);
+          let validPatterns = pool.filter(p => forcedByRule || !(p.heavy && emp.heavyStreak >= maxHeavyStreak));
+          if (validPatterns.length === 0) validPatterns = pool;
+
           validPatterns.sort((a, b) => {
             const coverA = a.mask.reduce((acc, m, c) => acc + (m && !cashierCovered[c] ? 14 : 0), 0);
             const coverB = b.mask.reduce((acc, m, c) => acc + (m && !cashierCovered[c] ? 14 : 0), 0);
@@ -699,7 +812,9 @@
             const splitBonusB = (policy.preferSplitOverFull && b.isSplit) ? 8 : (policy.preferSplitOverFull && b.isFull ? -6 : 0);
             const penaltyA = (emp.isReducedLoad && a.isFull ? 7 : 0) + (a.name === emp.lastPattern ? 3 : 0);
             const penaltyB = (emp.isReducedLoad && b.isFull ? 7 : 0) + (b.name === emp.lastPattern ? 3 : 0);
-            return (coverB + splitBonusB - penaltyB) - (coverA + splitBonusA - penaltyA);
+            const jitterA = deterministicJitter(emp.id, dIdx, SHIFT_PATTERNS.indexOf(a), variantIndex);
+            const jitterB = deterministicJitter(emp.id, dIdx, SHIFT_PATTERNS.indexOf(b), variantIndex);
+            return (coverB + splitBonusB - penaltyB + jitterB) - (coverA + splitBonusA - penaltyA + jitterA);
           });
 
           const chosen = validPatterns[0] || SHIFT_PATTERNS[0];
@@ -715,18 +830,19 @@
           });
         });
 
-        // Kiểm tra nếu còn ca nào chưa có Thu ngân trực -> nâng cấp khuôn ca chuẩn cho 1 Thu ngân trong ngày
+        // Bảo đảm Thu ngân trực 100% ca
         for (let c = 0; c < 5; c++) {
           if (cashierCovered[c] === 0) {
             const availC = cashiers
               .filter(e => {
-                // Tìm khuôn ca chuẩn bao phủ được cả ca hiện tại lẫn ca c
-                return SHIFT_PATTERNS.some(p => p.mask[c] === 1 && e.shifts[dayCode].every((m, idx) => !m || p.mask[idx] === 1));
+                const pool = getAllowedPatternsForEmpDay(e.id, dayCode, policy);
+                return pool.some(p => p.mask[c] === 1 && e.shifts[dayCode].every((m, idx) => !m || p.mask[idx] === 1));
               })
               .sort((a, b) => a.totalHours - b.totalHours)[0];
 
             if (availC) {
-              const upgrade = SHIFT_PATTERNS
+              const pool = getAllowedPatternsForEmpDay(availC.id, dayCode, policy);
+              const upgrade = pool
                 .filter(p => p.mask[c] === 1 && availC.shifts[dayCode].every((m, idx) => !m || p.mask[idx] === 1))
                 .sort((a, b) => maskHours(a.mask) - maskHours(b.mask))[0];
               if (upgrade) {
@@ -740,12 +856,23 @@
           }
         }
 
-        // B. Bộ phận Kho + Bán hàng chưa bị khóa trong ngày
+        // B. Bộ phận Kho + Bán hàng
         const salesStaff = staffState.filter(s => s.role !== "THU_NGAN" && !s.lockedDays[dayCode]);
-        salesStaff.sort((a, b) => (a.totalHours - (a.isHighHourGroup ? 1 : 0)) - (b.totalHours - (b.isHighHourGroup ? 1 : 0)));
+        salesStaff.sort((a, b) => {
+          // Ưu tiên người có Rule khóa riêng (như Tân T7/CN) xếp trước để giữ chắc suất ca
+          const rA = isDayRestrictedByRule(a.id, dayCode, policy) ? -20 : 0;
+          const rB = isDayRestrictedByRule(b.id, dayCode, policy) ? -20 : 0;
+          const hA = a.totalHours - (a.isHighHourGroup ? 1 : 0);
+          const hB = b.totalHours - (b.isHighHourGroup ? 1 : 0);
+          return (rA + hA) - (rB + hB);
+        });
 
         salesStaff.forEach(emp => {
-          const validPatterns = SHIFT_PATTERNS.filter(p => !(p.heavy && emp.heavyStreak >= maxHeavyStreak));
+          const pool = getAllowedPatternsForEmpDay(emp.id, dayCode, policy);
+          const forcedByRule = isDayRestrictedByRule(emp.id, dayCode, policy);
+          let validPatterns = pool.filter(p => forcedByRule || !(p.heavy && emp.heavyStreak >= maxHeavyStreak));
+          if (validPatterns.length === 0) validPatterns = pool;
+
           validPatterns.sort((a, b) => {
             const needA = a.mask.reduce((sum, m, c) => sum + (m && currentCount[c] < required[c] ? (required[c] - currentCount[c]) * 7 : 0), 0);
             const needB = b.mask.reduce((sum, m, c) => sum + (m && currentCount[c] < required[c] ? (required[c] - currentCount[c]) * 7 : 0), 0);
@@ -753,12 +880,14 @@
             const splitBonusB = (policy.preferSplitOverFull && b.isSplit) ? 8 : (policy.preferSplitOverFull && b.isFull ? -5 : 0);
             const rotA = a.name !== emp.lastPattern ? 4 : 0;
             const rotB = b.name !== emp.lastPattern ? 4 : 0;
-            return (needB + splitBonusB + rotB) - (needA + splitBonusA + rotA);
+            const jitterA = deterministicJitter(emp.id, dIdx, SHIFT_PATTERNS.indexOf(a), variantIndex);
+            const jitterB = deterministicJitter(emp.id, dIdx, SHIFT_PATTERNS.indexOf(b), variantIndex);
+            return (needB + splitBonusB + rotB + jitterB) - (needA + splitBonusA + rotA + jitterA);
           });
 
           const stillNeed = currentCount.some((cnt, c) => cnt < required[c]);
           let chosen = validPatterns[0] || SHIFT_PATTERNS[0];
-          if (!stillNeed && chosen.heavy) {
+          if (!forcedByRule && !stillNeed && chosen.heavy) {
             const lightOpt = validPatterns.find(p => !p.heavy && p.name !== "Nghỉ");
             if (lightOpt) chosen = lightOpt;
           }
@@ -774,7 +903,7 @@
           });
         });
 
-        // C. Bù định biên còn thiếu BẰNG CÁCH NÂNG CẤP NGUYÊN KHUÔN CA CHUẨN (TUYỆT ĐỐI KHÔNG CHÈN LẺ GÂY CA 1235)
+        // C. Bù định biên còn thiếu bằng nâng cấp nguyên khuôn ca chuẩn (tôn trọng Rule riêng)
         for (let c = 0; c < 5; c++) {
           while (currentCount[c] < required[c]) {
             let bestUpgrade = null;
@@ -783,11 +912,10 @@
               .sort((a, b) => a.totalHours - b.totalHours)
               .forEach(emp => {
                 if (bestUpgrade) return;
-                // Tìm khuôn ca chuẩn bao phủ toàn bộ ca đang làm của emp + thêm ca c đang thiếu
-                const targetPattern = SHIFT_PATTERNS
+                const pool = getAllowedPatternsForEmpDay(emp.id, dayCode, policy);
+                const targetPattern = pool
                   .filter(p => p.mask[c] === 1 && emp.shifts[dayCode].every((m, idx) => !m || p.mask[idx] === 1))
                   .sort((a, b) => {
-                    // Ưu tiên Ca Gãy (1245 / 245) hơn Ca Full (12345) nếu thỏa mãn
                     if (policy.preferSplitOverFull && a.isSplit !== b.isSplit) return a.isSplit ? -1 : 1;
                     return maskHours(a.mask) - maskHours(b.mask);
                   })[0];
@@ -810,7 +938,7 @@
         }
       });
 
-      // GIAI ĐOẠN 2: VÒNG LẶP CÂN BẰNG GIỜ CÔNG BẰNG HOÁN ĐỔI NGUYÊN KHUÔN CA CHUẨN (KHÔNG ĐỤNG NGÀY CÓ BẬN)
+      // GIAI ĐOẠN 2: VÒNG LẶP CÂN BẰNG GIỜ CÔNG (KHÔNG ĐỤNG NGÀY CÓ BẬN VÀ KHÔNG VI PHẠM RULE KHÓA NHƯ R21)
       if (policy.balanceEnabled) {
         for (let iter = 0; iter < 50; iter++) {
           staffState.forEach(calcEmpHours);
@@ -837,7 +965,7 @@
 
           let swapped = false;
 
-          // Tìm 1 ngày mà cả donor và receiver đều KHÔNG bị khóa (không có bận) để đổi nguyên khuôn ca cho nhau
+          // Thử hoán đổi nguyên khuôn ca chuẩn giữa donor và receiver trong 1 ngày
           for (const d of DAYS) {
             const dc = d.code;
             if (donor.lockedDays[dc] || receiver.lockedDays[dc]) continue;
@@ -847,7 +975,12 @@
             const diffHours = maskHours(donorMask) - maskHours(recvMask);
 
             if (diffHours > 0 && diffHours <= (donor.totalHours - receiver.totalHours)) {
-              // Kiểm tra điều kiện Thu ngân trực 100% ca sau khi hoán đổi
+              // Kiểm tra xem khuôn ca mới sau khi đổi có nằm trong danh sách được phép của cả 2 người không (VD: R21 của Tân)
+              const donorAllowed = getAllowedPatternsForEmpDay(donor.id, dc, policy).some(p => p.mask.every((v, idx) => v === recvMask[idx]));
+              const recvAllowed = getAllowedPatternsForEmpDay(receiver.id, dc, policy).some(p => p.mask.every((v, idx) => v === donorMask[idx]));
+              if (!donorAllowed || !recvAllowed) continue;
+
+              // Kiểm tra Thu ngân trực 100% ca
               let cashierOk = true;
               for (let c = 0; c < 5; c++) {
                 const cashierCountAfter = staffState.reduce((acc, s) => {
@@ -868,13 +1001,14 @@
             }
           }
 
-          // Nếu không đổi ngang được, thử nâng/hạ 1 bậc khuôn ca chuẩn (VD: Full -> Gãy cho donor, Sáng -> Gãy cho receiver)
+          // Nếu không đổi ngang được, nâng 1 bậc khuôn ca chuẩn cho receiver (vẫn tôn trọng Rule khóa riêng)
           if (!swapped) {
             for (const d of DAYS) {
               const dc = d.code;
               if (!receiver.lockedDays[dc]) {
                 const curH = maskHours(receiver.shifts[dc]);
-                const bigger = SHIFT_PATTERNS
+                const pool = getAllowedPatternsForEmpDay(receiver.id, dc, policy);
+                const bigger = pool
                   .filter(p => maskHours(p.mask) > curH && receiver.shifts[dc].every((m, idx) => !m || p.mask[idx] === 1))
                   .sort((a, b) => maskHours(a.mask) - maskHours(b.mask))[0];
                 if (bigger && (receiver.totalHours + (maskHours(bigger.mask) - curH) <= highest.totalHours)) {
@@ -894,6 +1028,14 @@
       generatedSchedule = staffState;
       renderResultGrid(auditWarnings, policy);
       switchTab("tab2");
+
+      if (isNextVariant) {
+        Swal.fire({
+          toast: true, position: "top", icon: "info",
+          title: `Đã tạo Phương án #${variantIndex} (giữ nguyên toàn bộ Rule)`,
+          showConfirmButton: false, timer: 1800
+        });
+      }
     }
 
     function renderResultGrid(warnings, policy) {
@@ -913,6 +1055,12 @@
       const adjLimit = policy ? policy.maxAdjDiff : 3;
       const spreadLimit = policy ? policy.maxSpreadDiff : 5;
 
+      let customRuleSummary = "";
+      if (policy && policy.specificConstraints.length > 0) {
+        const tags = policy.specificConstraints.map(c => `${c.staffNames.join(", ")} (${c.days.join(",")}: ${c.allowedPatterns.join("/")})`);
+        customRuleSummary = `<div class="text-[11px] text-emerald-300"><i class="fa-solid fa-robot mr-1"></i>Đang khóa Rule riêng: <strong>${tags.join(" | ")}</strong></div>`;
+      }
+
       let excludedNote = excludedNames.length > 0
         ? `<div class="text-[11px] text-gray-400"><i class="fa-solid fa-user-slash text-amber-400 mr-1"></i>Đang tạm ẩn: <strong class="text-gray-200">${excludedNames.join(", ")}</strong></div>`
         : "";
@@ -922,13 +1070,14 @@
           <span class="text-gray-300"><i class="fa-solid fa-scale-balanced text-[#fbbf24] mr-1"></i>Lệch liền kề tối đa: <strong class="${maxAdj <= adjLimit ? 'text-emerald-400' : 'text-amber-400'}">${maxAdj}h</strong> (Rule ≤${adjLimit}h)</span>
           <span class="text-gray-300">Biên độ Cao - Thấp: <strong class="${spread <= spreadLimit ? 'text-emerald-400' : 'text-amber-400'}">${spread}h</strong> (${maxH}h / ${minH}h, Rule ≤${spreadLimit}h)</span>
         </div>
+        ${customRuleSummary}
         ${excludedNote}
       </div>`;
 
       if (warnings.length === 0) {
         auditBox.innerHTML = `<div class="text-xs text-emerald-400 font-bold flex items-center gap-2">
           <i class="fa-solid fa-circle-check text-base"></i>
-          <span>Hoàn hảo! Khóa chuẩn 5 khuôn ca (cấm 1235), lấp kín ca trống ngày có bận và đủ 100% định biên.</span>
+          <span>Hoàn hảo! Khóa chuẩn 5 khuôn ca, lấp kín ngày có bận và tuân thủ 100% Rule Admin.</span>
         </div>` + balanceHtml;
       } else {
         auditBox.innerHTML = `<div class="text-xs text-amber-400 font-bold mb-1">Lưu ý cân đối nhân sự thực tế:</div>` +
@@ -1160,13 +1309,21 @@
 
     function renderRulesList() {
       const box = document.getElementById("rulesListContainer");
-      box.innerHTML = config.rules.map((r, idx) => `
+      box.innerHTML = config.rules.map((r, idx) => {
+        const parsed = extractSingleRuleConstraint(r.title + " " + r.desc);
+        const tagHtml = parsed
+          ? `<div class="mt-1 inline-block text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded">
+               <i class="fa-solid fa-robot mr-1"></i>Khóa: ${parsed.staffNames.join(", ")} | ${parsed.days.join(", ")} → ${parsed.allowedPatterns.join(" / ")}
+             </div>`
+          : "";
+        return `
         <div class="bg-[#111917] border border-[#2a3b36] rounded-xl p-3 flex items-start justify-between gap-2">
           <div class="space-y-1">
             <div class="text-xs font-bold text-gray-100">
               <span class="text-[#fbbf24] mr-1">[${r.id}]</span>${r.title}
             </div>
             <p class="text-[11px] text-gray-400">${r.desc}</p>
+            ${tagHtml}
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="toggleRule(${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${r.active ? 'bg-emerald-500/20 text-emerald-400' : 'bg-gray-700 text-gray-400'}">
@@ -1174,8 +1331,8 @@
             </button>
             ${isAdmin ? `<button onclick="deleteRule(${idx})" class="p-1.5 text-red-400 hover:bg-red-950 rounded-lg"><i class="fa-solid fa-trash text-xs"></i></button>` : ''}
           </div>
-        </div>
-      `).join("");
+        </div>`;
+      }).join("");
     }
 
     function toggleRule(idx) {
@@ -1205,11 +1362,12 @@
         Swal.fire({ icon: "warning", title: "Vui lòng nhập đủ tên và nội dung Rule!", background: "#192421", color: "#fff" });
         return;
       }
-      const nextId = "R" + (config.rules.length + 10);
+      const nextId = "R" + (config.rules.length + 12);
       config.rules.push({ id: nextId, title, desc, active: true });
       saveConfigLocal();
       document.getElementById("newRuleTitle").value = "";
       document.getElementById("newRuleDesc").value = "";
+      document.getElementById("ruleParsePreview").classList.add("hidden");
       renderRulesList();
       syncConfigToCloud();
     }
