@@ -401,7 +401,7 @@
       { id: "R22", title: "MASTER RULE Giao Hàng & Admin Truyền Thông VAR", desc: "Ca sáng = đi làm ca 123; Ca chiều = đi làm ca 45. Không trùng buổi GH và Trực Page. Thu Ngân lead TT T7-CN.", active: true }
     ];
 
-    let config = JSON.parse(localStorage.getItem("dmx7266_xepca_config_v8")) || {
+    let config = JSON.parse(localStorage.getItem("dmx7266_xepca_config_v9")) || {
       staff: [
         { id: "137501", name: "Lượng", role: "THU_NGAN", active: true },
         { id: "137502", name: "Tân", role: "KHO_BH", active: true },
@@ -434,7 +434,7 @@
     let selectedLightLoadPeople = ["Quyền"];
 
     function saveConfigLocal() {
-      localStorage.setItem("dmx7266_xepca_config_v8", JSON.stringify(config));
+      localStorage.setItem("dmx7266_xepca_config_v9", JSON.stringify(config));
     }
 
     function init() {
@@ -713,7 +713,7 @@
 
       const matchedStaff = config.staff.filter(s => {
         const nameLower = s.name.toLowerCase();
-        const regex = new RegExp(`(?:^|\\s|,|\\.|\\(|\\[)${nameLower}(?:$|\\s|,|\\.|\\)|\\])`, "i");
+        const regex = new RegExp(`(?:^|\s|,|\.|\(|\[)${nameLower}(?:$|\s|,|\.|\)|\])`, "i");
         return regex.test(text);
       });
 
@@ -1455,7 +1455,6 @@
       renderLightLoadChips();
     }
 
-    // Ca sáng = có đi làm ca 1, 2 hoặc 3; Ca chiều = có đi làm ca 4 hoặc 5
     function checkStaffAvailableSession(empName, dayCode, session) {
       const emp = config.staff.find(s => s.name === empName);
       if (!emp) return false;
@@ -1473,7 +1472,6 @@
       return `${pad(start.getDate())}/${pad(start.getMonth() + 1)} - ${pad(end.getDate())}/${pad(end.getMonth() + 1)}`;
     }
 
-    // ================= XẾP THÔNG MINH GIAO HÀNG + ADMIN & XUẤT MẪU DÁN LINE =================
     function smartGenerateLineSchedule() {
       const weekVal = document.getElementById("weekSelector").value;
       const shortRange = getWeekShortRangeText(weekVal);
@@ -1514,7 +1512,6 @@
       const assignedGH = {};
       deliveryPool.forEach(n => { assignedGH[n] = 0; });
 
-      // Bước 1: Ưu tiên xếp trọn ngày (Sáng + Chiều cùng 1 người nếu làm cả 2 buổi) cho các ngày khan hiếm trước
       const dayOrder = [...DAYS].sort((a, b) => {
         const cntA = deliveryPool.filter(n => checkStaffAvailableSession(n, a.code, "sang") && checkStaffAvailableSession(n, a.code, "chieu")).length;
         const cntB = deliveryPool.filter(n => checkStaffAvailableSession(n, b.code, "sang") && checkStaffAvailableSession(n, b.code, "chieu")).length;
@@ -1538,7 +1535,6 @@
         }
       });
 
-      // Bước 2: Lấp các buổi Sáng/Chiều lẻ còn trống cho đủ 14 buổi giao hàng (bắt buộc phải đi làm buổi đó)
       DAYS.forEach(d => {
         const dc = d.code;
         ["sang", "chieu"].forEach(sess => {
@@ -1555,9 +1551,6 @@
         });
       });
 
-      // Bước 3: Xếp Admin Truyền thông (Fanpage / Zalo OA)
-      // - T7 & CN: Thu Ngân mặc định lead (chỉ xếp buổi Thu Ngân có đi làm)
-      // - T2 - T6: Nhóm Kho trực chéo ca (bắt buộc có đi làm buổi đó và KHÔNG trùng người giao hàng cùng buổi)
       const adminCounts = {};
       config.staff.filter(s => s.active).forEach(s => { adminCounts[s.name] = 0; });
 
@@ -1569,7 +1562,6 @@
           const busyDelivPerson = delivPlan[dc][sess];
 
           if (isWeekend && cashierPool.length > 0) {
-            // Ưu tiên giữ 1 Thu ngân làm cả ngày nếu đi làm cả ngày
             if (sess === "chieu" && adminPlan[dc].sang && cashierPool.includes(adminPlan[dc].sang) &&
                 adminPlan[dc].sang !== busyDelivPerson && checkStaffAvailableSession(adminPlan[dc].sang, dc, "chieu")) {
               adminPlan[dc].chieu = adminPlan[dc].sang;
@@ -1610,7 +1602,6 @@
       document.getElementById("rawDeliveryInput").value = delivLines;
       document.getElementById("rawAdminInput").value = adminLines;
 
-      // Xuất bản tin dán Line y hệt mẫu của Ông Chủ
       const arrowRange = shortRange.replace(" - ", " -> ");
       const lineMessage =
 `🚗Lịch GIAO HÀNG từ ngày ${shortRange}
@@ -1625,9 +1616,555 @@ ${adminLines}`;
       document.getElementById("lineReadyText").value = lineMessage;
       document.getElementById("lineOutputCard").classList.remove("hidden");
 
-      // Chạy kiểm duyệt VAR 14 vị trí để xác nhận 0 lỗi
       runVarAudit();
     }
 
     function copyLineMessage() {
-      const txt = document
+      const txt = document.getElementById("lineReadyText").value;
+      navigator.clipboard.writeText(txt).then(() => {
+        Swal.fire({
+          toast: true, position: "top", icon: "success",
+          title: "Đã sao chép bản tin chuẩn! Ông Chủ dán thẳng vào nhóm Line nhé.",
+          showConfirmButton: false, timer: 2200
+        });
+      });
+    }
+
+    function parseScheduleLines(rawText) {
+      const map = {};
+      DAYS.forEach(d => { map[d.code] = { sang: [], chieu: [] }; });
+      const unknownNames = new Set();
+      const knownNames = config.staff.map(s => s.name);
+
+      function matchKnownName(token) {
+        const clean = token.trim().replace(/^[-–•:]+|[-–•:]+$/g, "").trim();
+        if (!clean) return null;
+        const found = knownNames.find(n => n.toLowerCase() === clean.toLowerCase());
+        if (found) return found;
+        const partial = knownNames.find(n => new RegExp(`(?:^|\s)${n}(?:$|\s)`, "i").test(clean));
+        if (partial) return partial;
+        if (clean.length >= 2 && !["nghỉ", "off", "trống"].includes(clean.toLowerCase())) {
+          unknownNames.add(clean);
+        }
+        return clean;
+      }
+
+      const lines = rawText.split(/\r?\n/);
+      lines.forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+
+        const dayMatch = trimmed.match(/^(T[2-7]|CN|Thứ\s*[2-7]|Chủ\s*Nhật)\s*[:\-–]?\s*(.*)$/i);
+        if (!dayMatch) return;
+
+        let dayRaw = dayMatch[1].toUpperCase().replace(/\s+/g, "");
+        if (dayRaw.startsWith("THỨ")) dayRaw = "T" + dayRaw.replace("THỨ", "");
+        if (dayRaw.includes("CHỦNHẬT")) dayRaw = "CN";
+        if (!map[dayRaw]) return;
+
+        const content = dayMatch[2].trim();
+        if (!content) return;
+
+        const parts = content.split(/[-–\/,;]+/).map(p => p.trim()).filter(Boolean);
+        parts.forEach(part => {
+          const lower = part.toLowerCase();
+          if (lower.startsWith("sáng ") || lower.startsWith("sáng:")) {
+            const name = matchKnownName(part.replace(/^sáng\s*:?\s*/i, ""));
+            if (name) map[dayRaw].sang.push(name);
+          } else if (lower.startsWith("chiều ") || lower.startsWith("chiều:")) {
+            const name = matchKnownName(part.replace(/^chiều\s*:?\s*/i, ""));
+            if (name) map[dayRaw].chieu.push(name);
+          } else {
+            const name = matchKnownName(part);
+            if (name) {
+              map[dayRaw].sang.push(name);
+              map[dayRaw].chieu.push(name);
+            }
+          }
+        });
+      });
+
+      return { map, unknownNames: Array.from(unknownNames) };
+    }
+
+    function runVarAudit() {
+      const weekVal = document.getElementById("weekSelector").value;
+      const weekLabel = document.getElementById("weekSelector").selectedOptions[0].text;
+      const expectedLightPerson = getLightLoadPersonForWeek(weekVal);
+
+      const delivParsed = parseScheduleLines(document.getElementById("rawDeliveryInput").value);
+      const adminParsed = parseScheduleLines(document.getElementById("rawAdminInput").value);
+
+      const errors = [];
+      const suggestions = [];
+
+      const delivCounts = { "Quyền": 0, "Tân": 0, "Cường": 0, "Toàn": 0, "Nhật": 0 };
+      let totalDelivSessions = 0;
+
+      DAYS.forEach(d => {
+        const dc = d.code;
+        ["sang", "chieu"].forEach(sess => {
+          const arr = delivParsed.map[dc][sess];
+          if (arr.length === 0) {
+            errors.push(`Thiếu nhân sự Giao hàng vào ${dc} buổi ${sess === "sang" ? "Sáng" : "Chiều"}.`);
+          }
+          arr.forEach(name => {
+            totalDelivSessions++;
+            if (delivCounts.hasOwnProperty(name)) {
+              delivCounts[name]++;
+            } else {
+              errors.push(`Nhân sự "${name}" trong lịch Giao hàng (${dc}) không thuộc danh sách 5 nhân sự Kho cố định.`);
+            }
+            if (!checkStaffAvailableSession(name, dc, sess)) {
+              errors.push(`LỆCH CA LÀM VIỆC: <strong>${name}</strong> không có ca làm buổi ${sess === "sang" ? "Sáng (Ca 1-3)" : "Chiều (Ca 4-5)"} ngày <strong>${dc}</strong> nhưng lại xếp Giao hàng.`);
+            }
+          });
+        });
+      });
+
+      let rotationValid = true;
+      if (totalDelivSessions !== 14) {
+        rotationValid = false;
+        errors.push(`Tổng số buổi Giao hàng đang là ${totalDelivSessions}/14 buổi.`);
+      }
+
+      if (selectedLightLoadPeople.length <= 1) {
+        const activeLight = selectedLightLoadPeople[0] || expectedLightPerson;
+        FIXED_DELIVERY_ROTATION.forEach(name => {
+          const expected = (name === activeLight) ? 2 : 3;
+          const actual = delivCounts[name];
+          if (actual !== expected) {
+            rotationValid = false;
+            errors.push(`Sai định mức Giao hàng của <strong>${name}</strong>: Cần ${expected} buổi, thực tế đang xếp <strong>${actual} buổi</strong>.`);
+          }
+        });
+      }
+
+      const varRows = [];
+      DAYS.forEach(d => {
+        const dc = d.code;
+        const dSang = delivParsed.map[dc].sang;
+        const dChieu = delivParsed.map[dc].chieu;
+        const aSang = adminParsed.map[dc].sang;
+        const aChieu = adminParsed.map[dc].chieu;
+
+        const clashSang = dSang.filter(n => aSang.includes(n));
+        const clashChieu = dChieu.filter(n => aChieu.includes(n));
+
+        if (clashSang.length > 0) {
+          const person = clashSang[0];
+          errors.push(`TRÙNG CA — <strong>${dc} Buổi Sáng</strong>: <strong>${person}</strong> vừa Giao hàng vừa trực Fanpage/Zalo OA.`);
+        }
+        if (clashChieu.length > 0) {
+          const person = clashChieu[0];
+          errors.push(`TRÙNG CA — <strong>${dc} Buổi Chiều</strong>: <strong>${person}</strong> vừa Giao hàng vừa trực Fanpage/Zalo OA.`);
+        }
+
+        [...aSang].forEach(n => {
+          if (!checkStaffAvailableSession(n, dc, "sang")) {
+            errors.push(`LỆCH CA LÀM VIỆC: <strong>${n}</strong> không có ca làm Sáng (Ca 1-3) ngày <strong>${dc}</strong> nhưng xếp trực Fanpage.`);
+          }
+        });
+        [...aChieu].forEach(n => {
+          if (!checkStaffAvailableSession(n, dc, "chieu")) {
+            errors.push(`LỆCH CA LÀM VIỆC: <strong>${n}</strong> không có ca làm Chiều (Ca 4-5) ngày <strong>${dc}</strong> nhưng xếp trực Fanpage.`);
+          }
+        });
+
+        varRows.push({
+          day: dc,
+          dSang: dSang.join(", ") || "—",
+          dChieu: dChieu.join(", ") || "—",
+          aSang: aSang.join(", ") || "—",
+          aChieu: aChieu.join(", ") || "—",
+          okSang: clashSang.length === 0 && dSang.length > 0 && aSang.length > 0,
+          okChieu: clashChieu.length === 0 && dChieu.length > 0 && aChieu.length > 0
+        });
+      });
+
+      const adminCounts = {};
+      let totalAdminSessions = 0;
+      DAYS.forEach(d => {
+        ["sang", "chieu"].forEach(sess => {
+          adminParsed.map[d.code][sess].forEach(name => {
+            adminCounts[name] = (adminCounts[name] || 0) + 1;
+            totalAdminSessions++;
+          });
+        });
+      });
+
+      const isPassed = errors.length === 0;
+      const box = document.getElementById("varReportContainer");
+      box.classList.remove("hidden");
+
+      box.innerHTML = `
+        <div class="card-dark rounded-2xl p-4 border-2 ${isPassed ? 'border-emerald-500/60' : 'border-red-500/60'} space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider ${isPassed ? 'text-emerald-400' : 'text-red-400'}">
+              4. KẾT LUẬN KIỂM DUYỆT VAR: ${isPassed ? 'ĐẠT (100% HỢP LỆ)' : 'CHƯA ĐẠT'}
+            </span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isPassed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">
+              Tổng số lỗi: ${errors.length}
+            </span>
+          </div>
+          ${errors.length > 0 ? `
+            <div class="bg-red-950/40 border border-red-800/50 rounded-xl p-2.5 space-y-1 text-xs text-red-200">
+              ${errors.map((e, i) => `<div>${i + 1}. ${e}</div>`).join("")}
+            </div>
+          ` : `<p class="text-xs text-emerald-300">Tuần ${weekLabel} chuẩn định mức Giao hàng (${totalDelivSessions}/14 buổi), khớp 100% ca làm việc Sáng/Chiều và 0 lỗi trùng ca VAR.</p>`}
+        </div>
+
+        <div class="card-dark rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold text-[#fbbf24]">1. THỐNG KÊ SỐ BUỔI GIAO HÀNG</h4>
+            <span class="text-[11px] font-bold text-emerald-400">Tổng: ${totalDelivSessions}/14 buổi</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5 text-center">
+            ${FIXED_DELIVERY_ROTATION.map(name => {
+              const isLight = selectedLightLoadPeople.includes(name);
+              const act = delivCounts[name];
+              return `<div class="bg-[#111917] border ${isLight ? 'border-amber-500/60' : 'border-emerald-600/40'} rounded-xl p-2">
+                <div class="text-xs font-bold text-gray-100">${name}</div>
+                <div class="text-sm font-extrabold text-emerald-400">${act} buổi</div>
+                <div class="text-[9px] ${isLight ? 'text-[#fbbf24]' : 'text-gray-400'}">${isLight ? 'Giảm tải' : 'Chuẩn'}</div>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="card-dark rounded-2xl p-4 space-y-2.5">
+          <h4 class="text-xs font-extrabold text-[#fbbf24]">2. KIỂM TRA CHÉO VAR (7 NGÀY × 2 BUỔI = 14 CA)</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-[11px] border-collapse text-center">
+              <thead>
+                <tr class="bg-[#111917] text-[#fbbf24]">
+                  <th class="p-1.5 border border-[#2a3b36]">Ngày</th>
+                  <th class="p-1.5 border border-[#2a3b36]">GH Sáng</th>
+                  <th class="p-1.5 border border-[#2a3b36]">Page Sáng</th>
+                  <th class="p-1.5 border border-[#2a3b36]">VAR</th>
+                  <th class="p-1.5 border border-[#2a3b36]">GH Chiều</th>
+                  <th class="p-1.5 border border-[#2a3b36]">Page Chiều</th>
+                  <th class="p-1.5 border border-[#2a3b36]">VAR</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${varRows.map(r => `
+                  <tr class="bg-[#111917]/60">
+                    <td class="p-1.5 border border-[#2a3b36] font-bold text-[#fbbf24]">${r.day}</td>
+                    <td class="p-1.5 border border-[#2a3b36]">${r.dSang}</td>
+                    <td class="p-1.5 border border-[#2a3b36]">${r.aSang}</td>
+                    <td class="p-1.5 border border-[#2a3b36] font-bold ${r.okSang ? 'text-emerald-400' : 'text-red-400'}">${r.okSang ? 'OK' : 'LỖI'}</td>
+                    <td class="p-1.5 border border-[#2a3b36]">${r.dChieu}</td>
+                    <td class="p-1.5 border border-[#2a3b36]">${r.aChieu}</td>
+                    <td class="p-1.5 border border-[#2a3b36] font-bold ${r.okChieu ? 'text-emerald-400' : 'text-red-400'}">${r.okChieu ? 'OK' : 'LỖI'}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-dark rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold text-[#fbbf24]">3. THỐNG KÊ FANPAGE / ZALO OA</h4>
+            <span class="text-[11px] text-gray-400">Tổng: <strong>${totalAdminSessions} buổi</strong></span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${Object.entries(adminCounts).map(([name, cnt]) => `
+              <span class="px-2.5 py-1 rounded-lg bg-[#111917] border border-[#2a3b36] text-xs">
+                <strong class="text-gray-200">${name}:</strong> <span class="text-emerald-400 font-bold">${cnt} buổi</span>
+              </span>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    async function exportToSheets() {
+      const gasUrl = document.getElementById("gasUrlInput").value.trim();
+      if (!gasUrl) {
+        Swal.fire({
+          icon: "info",
+          title: "Chưa gắn link Apps Script",
+          text: "Ông Chủ vào Tab 4 để dán URL Web App XepCa.gs trước khi xuất nhé!",
+          background: "#192421", color: "#fff", confirmButtonColor: "#fbbf24"
+        });
+        switchTab("tab3");
+        return;
+      }
+
+      Swal.fire({ title: "Đang xuất ra Google Sheets...", allowOutsideClick: false, didOpen: () => Swal.showLoading(), background: "#192421", color: "#fff" });
+
+      try {
+        const res = await fetch(gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "exportSchedule",
+            payload: {
+              days: DAYS,
+              isHoliday: isHoliday,
+              schedule: generatedSchedule,
+              busyMatrix: busyMatrix
+            }
+          })
+        });
+        const data = await res.json();
+        if (data.status === "OK") {
+          Swal.fire({
+            icon: "success",
+            title: "Xuất Google Sheet Thành Công!",
+            html: `<a href="${data.sheetUrl}" target="_blank" class="inline-block mt-2 px-4 py-2 bg-[#10b981] text-[#111917] font-bold rounded-xl">Mở File Google Sheet Ngay</a>`,
+            background: "#192421", color: "#fff", showConfirmButton: false
+          });
+        } else {
+          throw new Error(data.message);
+        }
+      } catch (err) {
+        Swal.fire({ icon: "error", title: "Lỗi kết nối Sheet", text: err.message, background: "#192421", color: "#fff" });
+      }
+    }
+
+    async function openAdminModal() {
+      const { value: formValues } = await Swal.fire({
+        title: "Đăng Nhập Quản Trị 7266",
+        background: "#192421", color: "#fff",
+        html: `
+          <input id="swal-email" class="swal2-input text-sm bg-[#111917] text-white" value="binhthien.online@gmail.com">
+          <input id="swal-pin" type="password" class="swal2-input text-sm bg-[#111917] text-white" placeholder="Nhập mã PIN Admin">
+        `,
+        focusConfirm: false,
+        confirmButtonColor: "#fbbf24",
+        preConfirm: () => [
+          document.getElementById("swal-email").value,
+          document.getElementById("swal-pin").value
+        ]
+      });
+
+      if (formValues) {
+        if (formValues[0].trim().toLowerCase() === "binhthien.online@gmail.com" && formValues[1].trim() === "726699") {
+          isAdmin = true;
+          adminAuth = { email: formValues[0].trim(), pin: formValues[1].trim() };
+          document.getElementById("adminBadge").classList.remove("hidden");
+          document.getElementById("btnAdminLogin").classList.add("hidden");
+          renderStaffManageList();
+          renderMinStaffTable();
+          renderRulesList();
+          Swal.fire({ toast: true, position: "top", icon: "success", title: "Chào Ông Chủ! Đã mở khóa quyền quản trị.", showConfirmButton: false, timer: 2000 });
+        } else {
+          Swal.fire({ icon: "error", title: "Sai Gmail hoặc mã PIN!", background: "#192421", color: "#fff" });
+        }
+      }
+    }
+
+    function renderStaffManageList() {
+      const box = document.getElementById("staffManageList");
+      box.innerHTML = config.staff.map((emp, idx) => `
+        <div class="bg-[#111917] border border-[#2a3b36] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <div class="text-xs flex items-center gap-1.5 flex-wrap">
+            <span class="font-bold ${emp.active ? 'text-gray-100' : 'text-gray-500'}">${emp.id} - ${emp.name}</span>
+            ${isAdmin ? `
+              <select onchange="changeStaffRole(${idx}, this.value)" class="bg-[#192421] border border-[#2a3b36] rounded px-1.5 py-0.5 text-[10px] font-bold ${emp.role === 'THU_NGAN' ? 'text-[#fbbf24]' : 'text-emerald-400'}">
+                <option value="KHO_BH" ${emp.role === 'KHO_BH' ? 'selected' : ''}>Kho (Giao hàng)</option>
+                <option value="THU_NGAN" ${emp.role === 'THU_NGAN' ? 'selected' : ''}>Thu Ngân (Lead TT T7-CN)</option>
+              </select>
+            ` : `
+              <span class="text-[10px] px-1.5 py-0.5 rounded ${emp.role === 'THU_NGAN' ? 'bg-amber-500/20 text-[#fbbf24]' : 'bg-emerald-500/20 text-emerald-400'}">
+                ${emp.role === 'THU_NGAN' ? 'Thu Ngân (Lead TT T7-CN)' : 'Kho (Giao hàng)'}
+              </span>
+            `}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleStaffActive(${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${emp.active ? 'bg-emerald-500/20 text-emerald-400' : 'bg-gray-800 text-gray-400'}">
+              ${emp.active ? 'Tính ca' : 'Tạm ẩn'}
+            </button>
+            ${isAdmin ? `<button onclick="deleteStaff(${idx})" title="Xóa vĩnh viễn" class="p-1.5 text-red-400 hover:bg-red-950 rounded-lg"><i class="fa-solid fa-trash text-xs"></i></button>` : ''}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function changeStaffRole(idx, newRole) {
+      if (!isAdmin) return;
+      config.staff[idx].role = newRole;
+      saveConfigLocal();
+      renderStaffQuickChips();
+      renderBusyGrid();
+      renderStaffManageList();
+      renderLightLoadChips();
+      Swal.fire({ toast: true, position: "top", icon: "success", title: `Đã đổi chức danh ${config.staff[idx].name} thành ${newRole === 'THU_NGAN' ? 'Thu Ngân' : 'Kho'}!`, showConfirmButton: false, timer: 1800 });
+    }
+
+    function addNewStaff() {
+      if (!isAdmin) {
+        openAdminModal();
+        return;
+      }
+      const id = document.getElementById("newEmpId").value.trim();
+      const name = document.getElementById("newEmpName").value.trim();
+      const role = document.getElementById("newEmpRole").value;
+      if (!id || !name) {
+        Swal.fire({ icon: "warning", title: "Nhập đủ Mã NV và Tên nhân viên!", background: "#192421", color: "#fff" });
+        return;
+      }
+      if (config.staff.some(s => s.id === id)) {
+        Swal.fire({ icon: "warning", title: "Mã NV này đã tồn tại!", background: "#192421", color: "#fff" });
+        return;
+      }
+      config.staff.push({ id, name, role, active: true });
+      busyMatrix[id] = {};
+      DAYS.forEach(d => { busyMatrix[id][d.code] = [0, 0, 0, 0, 0]; });
+      saveConfigLocal();
+
+      document.getElementById("newEmpId").value = "";
+      document.getElementById("newEmpName").value = "";
+      renderStaffQuickChips();
+      renderBusyGrid();
+      renderStaffManageList();
+      renderLightLoadChips();
+      Swal.fire({ toast: true, position: "top", icon: "success", title: `Đã thêm ${name} vào danh sách!`, showConfirmButton: false, timer: 1800 });
+    }
+
+    function deleteStaff(idx) {
+      const emp = config.staff[idx];
+      Swal.fire({
+        title: `Xóa ${emp.name} khỏi hệ thống?`,
+        text: "Nếu chỉ tạm nghỉ tuần này hoặc học việc, Ông Chủ chỉ cần bấm nút 'Tạm ẩn' là được.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#ef4444",
+        cancelButtonColor: "#374151",
+        confirmButtonText: "Xóa luôn",
+        cancelButtonText: "Hủy",
+        background: "#192421", color: "#fff"
+      }).then((result) => {
+        if (result.isConfirmed) {
+          config.staff.splice(idx, 1);
+          saveConfigLocal();
+          renderStaffQuickChips();
+          renderBusyGrid();
+          renderStaffManageList();
+          renderLightLoadChips();
+        }
+      });
+    }
+
+    function renderMinStaffTable() {
+      const tbody = document.getElementById("minStaffTableBody");
+      tbody.innerHTML = DAYS.map(d => {
+        const arr = config.minStaffMatrix[d.code];
+        return `<tr>
+          <td class="p-2 border border-[#2a3b36] font-bold ${d.code === 'T7' || d.code === 'CN' ? 'text-[#fbbf24]' : ''}">${d.code}</td>
+          ${arr.map((val, idx) => `
+            <td class="p-1 border border-[#2a3b36]">
+              <input type="number" value="${val}" ${isAdmin ? '' : 'disabled'}
+                onchange="updateMinStaff('${d.code}', ${idx}, this.value)"
+                class="w-10 text-center bg-[#111917] border border-[#2a3b36] rounded py-1 text-xs font-bold text-emerald-400">
+            </td>
+          `).join("")}
+        </tr>`;
+      }).join("");
+    }
+
+    function updateMinStaff(dayCode, shiftIdx, val) {
+      config.minStaffMatrix[dayCode][shiftIdx] = parseInt(val) || 0;
+      saveConfigLocal();
+    }
+
+    function renderRulesList() {
+      const box = document.getElementById("rulesListContainer");
+      box.innerHTML = config.rules.map((r, idx) => {
+        const parsed = extractSingleRuleConstraint(r.title + " " + r.desc);
+        const tagHtml = parsed
+          ? `<div class="mt-1 inline-block text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded">
+               <i class="fa-solid fa-robot mr-1"></i>Khóa: ${parsed.staffNames.join(", ")} | ${parsed.days.join(", ")} → ${parsed.allowedPatterns.join(" / ")}
+             </div>`
+          : "";
+        return `
+        <div class="bg-[#111917] border border-[#2a3b36] rounded-xl p-3 flex items-start justify-between gap-2">
+          <div class="space-y-1">
+            <div class="text-xs font-bold text-gray-100">
+              <span class="text-[#fbbf24] mr-1">[${r.id}]</span>${r.title}
+            </div>
+            <p class="text-[11px] text-gray-400">${r.desc}</p>
+            ${tagHtml}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleRule(${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${r.active ? 'bg-emerald-500/20 text-emerald-400' : 'bg-gray-700 text-gray-400'}">
+              ${r.active ? 'Bật' : 'Tắt'}
+            </button>
+            ${isAdmin ? `<button onclick="deleteRule(${idx})" class="p-1.5 text-red-400 hover:bg-red-950 rounded-lg"><i class="fa-solid fa-trash text-xs"></i></button>` : ''}
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function toggleRule(idx) {
+      if (!isAdmin) {
+        openAdminModal();
+        return;
+      }
+      config.rules[idx].active = !config.rules[idx].active;
+      saveConfigLocal();
+      renderRulesList();
+    }
+
+    function deleteRule(idx) {
+      config.rules.splice(idx, 1);
+      saveConfigLocal();
+      renderRulesList();
+    }
+
+    function addNewRule() {
+      if (!isAdmin) {
+        openAdminModal();
+        return;
+      }
+      const title = document.getElementById("newRuleTitle").value.trim();
+      const desc = document.getElementById("newRuleDesc").value.trim();
+      if (!title || !desc) {
+        Swal.fire({ icon: "warning", title: "Vui lòng nhập đủ tên và nội dung Rule!", background: "#192421", color: "#fff" });
+        return;
+      }
+      const nextId = "R" + (config.rules.length + 12);
+      config.rules.push({ id: nextId, title, desc, active: true });
+      saveConfigLocal();
+      document.getElementById("newRuleTitle").value = "";
+      document.getElementById("newRuleDesc").value = "";
+      document.getElementById("ruleParsePreview").classList.add("hidden");
+      renderRulesList();
+      syncConfigToCloud();
+    }
+
+    function saveGasUrl() {
+      localStorage.setItem("dmx7266_xepca_gas", document.getElementById("gasUrlInput").value.trim());
+    }
+
+    async function syncConfigToCloud() {
+      if (!isAdmin) {
+        openAdminModal();
+        return;
+      }
+      const gasUrl = document.getElementById("gasUrlInput").value.trim();
+      if (!gasUrl) {
+        Swal.fire({ toast: true, position: "top", icon: "success", title: "Đã lưu cấu hình trên trình duyệt!", showConfirmButton: false, timer: 2000 });
+        return;
+      }
+      const res = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "saveConfig",
+          email: adminAuth.email,
+          pin: adminAuth.pin,
+          config: config
+        })
+      });
+      const data = await res.json();
+      Swal.fire({ icon: data.status === "OK" ? "success" : "error", title: data.message, background: "#192421", color: "#fff" });
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
