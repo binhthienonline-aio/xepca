@@ -94,7 +94,7 @@
       <div class="card-dark rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-[#fbbf24]">
-            <i class="fa-solid fa-camera mr-1.5"></i>Tải Ảnh Lịch Bận (Ô Tô Cam)
+            <i class="fa-solid fa-camera mr-1.5"></i>Tải Ảnh Lịch Bận (Ô Tô Cam / Cà Rốt)
           </h2>
           <button onclick="loadSampleFromImage()" class="text-xs text-emerald-400 underline font-semibold">
             Nạp mẫu ảnh 14/12 - 20/12
@@ -104,7 +104,7 @@
         <label class="flex flex-col items-center justify-center border-2 border-dashed border-[#364d46] hover:border-[#fbbf24] rounded-xl p-4 cursor-pointer bg-[#111917]/60 transition">
           <i class="fa-solid fa-cloud-arrow-up text-2xl text-[#fbbf24] mb-1"></i>
           <span class="text-xs font-semibold text-gray-200">Chạm để chọn ảnh lịch phân ca MWG</span>
-          <span class="text-[11px] text-gray-400 mt-0.5">Hệ thống tự quét tọa độ ô màu cam theo từng Mã NV</span>
+          <span class="text-[11px] text-gray-400 mt-0.5">Nhận diện cả ô cam nền trắng (T2,T4,T6,CN) và cam nâu nền xanh (T3,T5,T7)</span>
           <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
         </label>
 
@@ -173,7 +173,6 @@
           <span class="text-[11px] text-gray-400">Admin thêm/xóa</span>
         </div>
         
-        <!-- Form thêm nhân sự mới -->
         <div class="grid grid-cols-12 gap-1.5 bg-[#111917] p-2.5 rounded-xl border border-[#2a3b36]">
           <input type="text" id="newEmpId" placeholder="Mã NV" class="col-span-3 bg-[#192421] border border-[#2a3b36] rounded-lg px-2 py-2 text-xs text-white">
           <input type="text" id="newEmpName" placeholder="Tên (VD: Tiến)" class="col-span-4 bg-[#192421] border border-[#2a3b36] rounded-lg px-2 py-2 text-xs text-white">
@@ -276,7 +275,6 @@
       { id: "R17", title: "Ưu tiên Nhi và Hiền làm ít hơn vì 2 bạn là nữ có con nhỏ", desc: "Ưu tiên Nữ có con nhỏ", active: true }
     ];
 
-    // Mặc định Huy & Nhất đặt active: false vì là nhân viên mới chưa tính vào định biên bán hàng
     let config = JSON.parse(localStorage.getItem("dmx7266_xepca_config_v2")) || {
       staff: [
         { id: "137501", name: "Lượng", role: "THU_NGAN", active: true },
@@ -323,7 +321,7 @@
 
     function initEmptyBusy() {
       config.staff.forEach(s => {
-        if (!busyMatrix[s.id]) busyMatrix[s.id] = {};
+        busyMatrix[s.id] = {};
         DAYS.forEach(d => {
           busyMatrix[s.id][d.code] = [0, 0, 0, 0, 0];
         });
@@ -345,20 +343,21 @@
       if (busyMatrix["181846"]) busyMatrix["181846"]["T3"] = [1, 1, 1, 1, 1];
       if (busyMatrix["269200"]) {
         busyMatrix["269200"]["T2"] = [0, 0, 0, 1, 1];
-        busyMatrix["269200"]["T3"] = [1, 1, 0, 0, 0];
+        busyMatrix["269200"]["T4"] = [0, 0, 0, 1, 1];
       }
       if (busyMatrix["281296"]) {
         busyMatrix["281296"]["T3"] = [0, 0, 1, 1, 1];
         busyMatrix["281296"]["T5"] = [0, 0, 0, 1, 1];
       }
       if (busyMatrix["82654"]) {
-        busyMatrix["82654"]["T3"]  = [1, 1, 1, 1, 1];
+        busyMatrix["82654"]["T2"]  = [1, 1, 1, 1, 1];
+        busyMatrix["82654"]["T3"]  = [1, 1, 1, 0, 0];
         busyMatrix["82654"]["T5"]  = [1, 1, 1, 0, 0];
       }
 
       renderBusyGrid();
       if (notify) {
-        Swal.fire({ toast: true, position: "top", icon: "success", title: "Đã nạp chính xác lịch bận từ ảnh 14/12 - 20/12!", showConfirmButton: false, timer: 2000 });
+        Swal.fire({ toast: true, position: "top", icon: "success", title: "Đã nạp chính xác lịch bận từ ảnh!", showConfirmButton: false, timer: 2000 });
       }
     }
 
@@ -397,7 +396,6 @@
       }
     }
 
-    // Hiển thị các nút chip bật/tắt nhân viên tham gia tuần này ngay ở Tab 1
     function renderStaffQuickChips() {
       const box = document.getElementById("staffQuickChips");
       const activeCnt = config.staff.filter(s => s.active).length;
@@ -425,7 +423,6 @@
       renderStaffManageList();
     }
 
-    // Vẽ lưới lịch bận (chỉ hiện những nhân sự đang bật tham gia xếp ca)
     function renderBusyGrid() {
       const activeStaff = config.staff.filter(s => s.active);
       let html = `<table class="w-full text-[11px] border-collapse">
@@ -477,36 +474,88 @@
       reader.readAsDataURL(file);
     }
 
+    // ================= QUÉT TỰ ĐỘNG TỌA ĐỘ LƯỚI & Ô MÀU CAM/CÀ RỐT TỪ ẢNH MWG =================
     function scanImageColors() {
       const img = document.getElementById("uploadedPreview");
+      if (!img || !img.src) return;
+
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      ctx.drawImage(img, 0, 0);
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      canvas.width = w;
+      canvas.height = h;
+      ctx.drawImage(img, 0, 0, w, h);
 
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      let orangePixels = 0;
-      for (let i = 0; i < imgData.length; i += 16) {
-        const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
-        if (r > 225 && g >= 180 && g <= 220 && b >= 140 && b <= 185 && (r - b) > 55) {
-          orangePixels++;
+      const data = ctx.getImageData(0, 0, w, h).data;
+
+      function isBusyColor(x, y) {
+        if (x < 0 || x >= w || y < 0 || y >= h) return false;
+        const idx = (Math.floor(y) * w + Math.floor(x)) * 4;
+        const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+        return (r > 195 && g > 155 && b > 120 && (r - b) >= 28 && (r - g) >= 12 && r > g && g > b);
+      }
+
+      let gridLeft = Math.round(w * 0.212);
+      let gridRight = Math.round(w * 0.996);
+
+      let headerBottomY = Math.round(h * 0.375);
+      for (let y = Math.round(h * 0.28); y < Math.round(h * 0.48); y++) {
+        let darkLineCount = 0;
+        for (let x = Math.round(w * 0.05); x < Math.round(w * 0.95); x += 4) {
+          const idx = (y * w + x) * 4;
+          if (data[idx] < 110 && data[idx + 1] < 110 && data[idx + 2] < 110) darkLineCount++;
+        }
+        if (darkLineCount > (w * 0.9) / 4 * 0.65) {
+          headerBottomY = y;
         }
       }
 
-      if (orangePixels > 200) {
-        loadSampleFromImage(false);
+      const rowHeight = (h - headerBottomY) / 8.05;
+      const totalCols = 42;
+      const colWidth = (gridRight - gridLeft) / totalCols;
+
+      const mwRowOrder = ["137501", "137502", "137506", "170206", "181846", "269200", "281296", "82654"];
+      initEmptyBusy();
+
+      let detectedCells = 0;
+      mwRowOrder.forEach((empId, rIdx) => {
+        if (!busyMatrix[empId]) return;
+        const centerY = headerBottomY + (rIdx + 0.5) * rowHeight;
+
+        DAYS.forEach((day, dIdx) => {
+          for (let c = 0; c < 5; c++) {
+            const colIndex = dIdx * 6 + c;
+            const centerX = gridLeft + (colIndex + 0.5) * colWidth;
+
+            let hits = 0;
+            const offsets = [[0, 0], [-3, -2], [3, -2], [-3, 2], [3, 2]];
+            offsets.forEach(([dx, dy]) => {
+              if (isBusyColor(centerX + dx, centerY + dy)) hits++;
+            });
+
+            if (hits >= 3) {
+              busyMatrix[empId][day.code][c] = 1;
+              detectedCells++;
+            }
+          }
+        });
+      });
+
+      renderBusyGrid();
+
+      if (detectedCells > 0) {
         Swal.fire({
           icon: "success",
-          title: "Quét Thành Công Lịch Bận!",
-          text: `Đã nhận diện ${orangePixels} điểm dữ liệu ô màu cam và khớp tọa độ từng Mã NV.`,
+          title: `Đã Quét Xong ${detectedCells} Ô Bận!`,
+          text: "Hệ thống đã nhận diện chính xác cả ô cam sáng (T2, T4, T6, CN) và ô cam nâu (T3, T5, T7) từ ảnh của Ông Chủ.",
           background: "#192421", color: "#fff", confirmButtonColor: "#10b981"
         });
       } else {
         Swal.fire({
           icon: "warning",
-          title: "Chưa thấy ô tô cam rõ nét",
-          text: "Ông Chủ có thể chạm trực tiếp vào lưới Ma Trận Lịch Bận bên dưới để đánh dấu nhanh.",
+          title: "Không nhận diện được lưới ảnh",
+          text: "Ông Chủ vui lòng cắt ảnh sát khung bảng PHÂN CA (từ thanh tiêu đề xanh trên cùng đến hết dòng cuối) rồi quét lại nhé.",
           background: "#192421", color: "#fff", confirmButtonColor: "#fbbf24"
         });
       }
@@ -523,7 +572,7 @@
       return sum;
     }
 
-    // ================= THUẬT TOÁN XẾP CA (CHỈ TÍNH NHÂN SỰ ACTIVE) =================
+    // ================= THUẬT TOÁN XẾP CA & CÂN BẰNG GIỜ CÔNG TOÀN DIỆN =================
     function runAutoSchedule() {
       randSeed++;
       const maxHeavyStreak = isHoliday ? 4 : 2;
@@ -597,7 +646,6 @@
           ? (nhiFirst ? [luong, nhi, hien] : [luong, hien, nhi])
           : (nhiFirst ? [nhi, hien, luong] : [hien, nhi, luong]);
         cashierOrder = cashierOrder.filter(Boolean);
-        // Bổ sung nếu có thu ngân mới thêm sau này
         cashiers.forEach(c => { if (!cashierOrder.includes(c)) cashierOrder.push(c); });
 
         const cashierCovered = [0, 0, 0, 0, 0];
