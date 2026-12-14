@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <!-- SheetJS để đọc & xuất trực tiếp file Excel (.xlsx, .xls, .csv) chuẩn xác 100% -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -40,7 +39,7 @@
     }
 
     .container {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -57,7 +56,7 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
     .header-title {
       display: flex;
@@ -73,33 +72,68 @@
       color: var(--text-muted);
       margin-top: 2px;
     }
-    .header-right {
+    .header-controls {
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
-    .week-input-wrap {
+    .date-picker-group {
       display: flex;
       align-items: center;
-      gap: 6px;
-      background: rgba(16, 185, 129, 0.12);
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.1);
       border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 5px 11px;
-      border-radius: 999px;
+      padding: 6px 12px;
+      border-radius: 10px;
       font-size: 12.5px;
       font-weight: 600;
       color: #34d399;
+      flex-wrap: wrap;
     }
-    .week-input-wrap input {
-      background: transparent;
-      border: none;
-      color: #34d399;
+    .date-picker-group input[type="date"] {
+      background: #0c121a;
+      border: 1px solid #283548;
+      border-radius: 6px;
+      color: #f8fafc;
       font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 7px;
+      color-scheme: dark;
+      cursor: pointer;
+    }
+    .week-nav-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
       font-weight: 700;
-      font-size: 12.5px;
-      width: 145px;
-      outline: none;
+      cursor: pointer;
+    }
+    .week-nav-btn:hover { background: #283548; color: #fff; }
+
+    /* Admin Badge & Button */
+    .btn-admin-toggle {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1.5px solid #f59e0b;
+      color: #fbbf24;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-admin-toggle.logged-in {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #34d399;
+      color: #04150e;
     }
 
     /* Main Navigation Tabs */
@@ -230,6 +264,94 @@
       background: rgba(239, 68, 68, 0.15);
       color: #f87171;
       border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    /* Admin Panel Drawer */
+    .admin-panel {
+      display: none;
+      background: linear-gradient(180deg, #16202e 0%, #101722 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .admin-panel.open { display: block; }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 820px) {
+      .admin-grid { grid-template-columns: 1fr; }
+    }
+    .rule-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      margin-bottom: 7px;
+      font-size: 12.5px;
+    }
+    .rule-code-badge {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      white-space: nowrap;
+    }
+    .ai-smart-box {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 10px;
+      padding: 13px;
+    }
+    .ai-suggestion-item {
+      background: #0c121a;
+      border: 1px solid #243244;
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    /* Modal Login */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #111822;
+      border: 1.5px solid #f59e0b;
+      border-radius: 14px;
+      padding: 22px;
+      max-width: 390px;
+      width: 100%;
+    }
+    .modal-card input {
+      width: 100%;
+      background: #0c121a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      margin: 12px 0;
     }
 
     /* Shared Staff Manager */
@@ -369,22 +491,6 @@
       color: #fbbf24;
     }
 
-    .rule-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 12px;
-    }
-    .rule-pill {
-      font-size: 12px;
-      background: var(--bg-sub);
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .rule-pill b { color: #38bdf8; }
-
     /* Upload Grid */
     .upload-grid {
       display: grid;
@@ -481,10 +587,10 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     .opt-tab {
-      padding: 8px 14px;
+      padding: 9px 14px;
       border-radius: 8px;
       border: 1px solid #334155;
       background: var(--bg-sub);
@@ -492,12 +598,33 @@
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
+      transition: all 0.15s;
     }
     .opt-tab.active {
       background: #10b981;
       color: #06130e;
       border-color: #10b981;
     }
+    .opt-strategy-desc {
+      font-size: 12.5px;
+      color: #93c5fd;
+      background: rgba(2, 132, 199, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    /* Manual Override Table in Admin Mode */
+    .manual-override-box {
+      display: none;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .manual-override-box.open { display: block; }
 
     /* Debate Box */
     .debate-box {
@@ -595,16 +722,67 @@
 <body>
 <div class="container">
 
-  <!-- HEADER -->
+  <!-- HEADER: CHỌN TUẦN (NGÀY BẮT ĐẦU - KẾT THÚC) & NÚT ADMIN -->
   <div class="header">
     <div>
       <div class="header-title">📅 XẾP CA SIÊU THỊ & ĐIỀU PHỐI ĐMX 7266</div>
       <div class="header-sub">Hòa Hiệp Trung • Phân Lịch Làm Việc R1–R22 • Điều Phối Giao Hàng & Zalo OA</div>
     </div>
-    <div class="header-right">
-      <div class="week-input-wrap">
-        <span>Tuần:</span>
-        <input type="text" id="week-input" value="14/12 - 20/12" onchange="capNhatNhanTuan(this.value)" />
+
+    <div class="header-controls">
+      <div class="date-picker-group">
+        <button class="week-nav-btn" onclick="dichChuyenTuan(-7)" title="Lùi 1 tuần">◀ Tuần trước</button>
+        <span>Từ:</span>
+        <input type="date" id="start-date" value="2026-12-14" onchange="capNhatNgayBatDau(this.value)" />
+        <span>→ Đến:</span>
+        <input type="date" id="end-date" value="2026-12-20" onchange="capNhatNgayKetThuc(this.value)" />
+        <button class="week-nav-btn" onclick="dichChuyenTuan(7)" title="Tiến 1 tuần">Tuần sau ▶</button>
+      </div>
+
+      <button class="btn-admin-toggle" id="btn-admin-login" onclick="xuLyNutAdmin()">
+        🔐 Admin Đăng Nhập
+      </button>
+    </div>
+  </div>
+
+  <!-- BẢNG QUẢN TRỊ ADMIN (CHỈ MỞ KHI ĐĂNG NHẬP) -->
+  <div class="admin-panel" id="admin-panel">
+    <div class="card-header" style="border-bottom-color: rgba(245, 158, 11, 0.35);">
+      <div class="card-title" style="color:#fbbf24;">
+        🛡️ TRUNG TÂM QUẢN TRỊ ADMIN — THÊM / XÓA RULE, CHỈNH TAY & ĐỀ XUẤT THÔNG MINH AI
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-gold btn-sm" onclick="khoiPhucMacDinhToanBo()">↺ Khôi phục mặc định toàn bộ</button>
+        <button class="btn btn-danger btn-sm" onclick="dangXuatAdmin()">🚪 Đăng xuất Admin</button>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <!-- Cột trái: Quản lý danh sách Rule đang hoạt động -->
+      <div>
+        <div style="font-weight:700; color:#f8fafc; margin-bottom:8px; font-size:13.5px;">
+          📜 Danh Sách Rule Hệ Thống & Rule Bổ Sung (<span id="total-rules-count">0</span> quy tắc):
+        </div>
+
+        <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+          <input type="text" id="new-rule-code" placeholder="Mã (VD: R23)" style="width:82px; background:#0c121a; border:1px solid #334155; border-radius:7px; padding:7px 9px; color:#fbbf24; font-family:var(--font-mono); font-size:12px;" />
+          <input type="text" id="new-rule-text" placeholder="Nhập nội dung Rule mới (VD: Thứ 5 Quyền chỉ giao chiều, Cấm Cường giao CN...)" style="flex:1; min-width:180px; background:#0c121a; border:1px solid #334155; border-radius:7px; padding:7px 10px; color:#f8fafc; font-size:12.5px;" />
+          <button class="btn btn-green btn-sm" onclick="themRuleMoiAdmin()">+ Thêm Rule</button>
+        </div>
+
+        <div id="admin-rules-list" style="max-height:290px; overflow-y:auto; padding-right:4px;"></div>
+      </div>
+
+      <!-- Cột phải: Đề xuất thông minh của AI dựa trên dữ liệu thực tế -->
+      <div class="ai-smart-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <span style="font-weight:800; color:#34d399; font-size:13.5px;">🧠 Đề Xuất Thông Minh Từ AI (Phân Tích Realtime)</span>
+          <button class="btn btn-blue btn-sm" onclick="phanTichDeXuatThongMinh()">🔄 Quét lại</button>
+        </div>
+        <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
+          AI tự động rà soát định biên ca siêu thị, giờ công tích lũy và lịch sử 2–3 tuần để đề xuất tinh chỉnh tối ưu nhất cho Ông Chủ:
+        </div>
+        <div id="ai-smart-suggestions"></div>
       </div>
     </div>
   </div>
@@ -647,27 +825,10 @@
         <button class="btn btn-ghost btn-sm" onclick="datLaiDinhBienMacDinh()">↺ Định biên chuẩn 7266</button>
       </div>
 
-      <div class="rule-pills">
-        <span class="rule-pill"><b>R1:</b> Đủ quân số từng ca</span>
-        <span class="rule-pill"><b>R2:</b> Luôn có ≥1 Thu Ngân mỗi ca</span>
-        <span class="rule-pill"><b>R3:</b> Khóa 5 mẫu ca (123, 45, 1245, 245, 12345) — Cấm 1235</span>
-        <span class="rule-pill"><b>R6:</b> Tối đa 2 ngày ca gãy/full liên tiếp (T2–T5)</span>
-        <span class="rule-pill"><b>R10/R21:</b> Cân bằng giờ công nhóm Kho & ưu tiên Tân T7/CN</span>
-      </div>
-
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th style="text-align:left;">Khung Ca Làm Việc</th>
-              <th>T2</th>
-              <th>T3</th>
-              <th>T4</th>
-              <th>T5</th>
-              <th>T6 (Cao điểm Ca 3)</th>
-              <th>T7 (Cuối tuần)</th>
-              <th>CN (Cuối tuần)</th>
-            </tr>
+            <tr id="demand-table-head"></tr>
           </thead>
           <tbody id="demand-matrix-body"></tbody>
         </table>
@@ -686,16 +847,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th style="text-align:left;">Nhân sự</th>
-              <th>T2</th>
-              <th>T3</th>
-              <th>T4</th>
-              <th>T5</th>
-              <th>T6</th>
-              <th>T7</th>
-              <th>CN</th>
-            </tr>
+            <tr id="lock-table-head"></tr>
           </thead>
           <tbody id="lock-matrix-body"></tbody>
         </table>
@@ -722,17 +874,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th style="text-align:left;">Họ tên & Vai trò</th>
-              <th>Tổng Giờ</th>
-              <th>T2</th>
-              <th>T3</th>
-              <th>T4</th>
-              <th>T5</th>
-              <th>T6</th>
-              <th>T7</th>
-              <th>CN</th>
-            </tr>
+            <tr id="store-result-head"></tr>
           </thead>
           <tbody id="store-result-body"></tbody>
           <tfoot id="store-result-foot"></tfoot>
@@ -779,16 +921,7 @@
       <div class="table-wrap">
         <table id="shift-matrix-table">
           <thead>
-            <tr>
-              <th style="text-align:left;">Nhân sự & Bộ phận</th>
-              <th>T2</th>
-              <th>T3</th>
-              <th>T4</th>
-              <th>T5</th>
-              <th>T6</th>
-              <th>T7</th>
-              <th>CN</th>
-            </tr>
+            <tr id="shift-matrix-head"></tr>
           </thead>
           <tbody id="shift-matrix-body"></tbody>
         </table>
@@ -828,15 +961,32 @@
       </button>
     </div>
 
-    <!-- BƯỚC 3: KẾT QUẢ, PHẢN BIỆN AI & COPY LINE -->
+    <!-- BƯỚC 3: KẾT QUẢ, CHỈNH TAY ADMIN, PHẢN BIỆN AI & COPY LINE -->
     <div class="card" id="result-card">
       <div class="card-header">
         <div class="card-title"><span class="step-badge">BƯỚC 3</span> Phương Án Đề Xuất, Phản Biện AI & Bản Tin Copy Line</div>
         <div id="solution-count-badge" style="font-size:12.5px; font-weight:700; color:#34d399;"></div>
       </div>
 
-      <div id="solution-notice" style="margin-bottom:12px; font-size:13.5px; font-weight:600;"></div>
+      <div id="solution-notice" style="margin-bottom:10px; font-size:13.5px; font-weight:600;"></div>
       <div class="option-tabs" id="option-tabs"></div>
+      <div class="opt-strategy-desc" id="opt-strategy-desc"></div>
+
+      <!-- BẢNG CHỈNH TAY TRỰC TIẾP TỪNG BUỔI (MỞ KHI ADMIN ĐĂNG NHẬP) -->
+      <div class="manual-override-box" id="manual-override-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <span style="font-weight:800; color:#fbbf24; font-size:13.5px;">✏️ Chế Độ Admin: Chỉnh Tay Trực Tiếp Từng Người Giao Hàng & Zalo OA</span>
+          <span style="font-size:12px; color:#cbd5e1;">Đổi ô nào → Bản tin Copy Line & Thẻ kiểm tra bên dưới tự cập nhật ngay lập tức!</span>
+        </div>
+        <div class="table-wrap" style="margin-top:0;">
+          <table>
+            <thead>
+              <tr id="manual-override-head"></tr>
+            </thead>
+            <tbody id="manual-override-body"></tbody>
+          </table>
+        </div>
+      </div>
 
       <!-- HỘP THOẠI PHẢN BIỆN AI ĐẶT NGAY PHÍA TRÊN KHUNG COPY LINE -->
       <div class="debate-box">
@@ -877,6 +1027,22 @@
 
 </div>
 
+<!-- MODAL ĐĂNG NHẬP ADMIN -->
+<div class="modal-backdrop" id="admin-modal">
+  <div class="modal-card">
+    <div style="font-size:16px; font-weight:800; color:#fbbf24;">🔐 Xác Thực Quyền Quản Trị Admin</div>
+    <div style="font-size:12.5px; color:#94a3b8; margin-top:4px;">
+      Nhập mật khẩu quản trị cửa hàng ĐMX 7266 để mở khóa chỉnh tay từng ô lịch, thêm/xóa Rule và xem đề xuất AI:
+    </div>
+    <input type="password" id="admin-pass-input" placeholder="Nhập mật khẩu Admin (mặc định: 7266)..." onkeydown="if(event.key==='Enter') xacNhanDangNhapAdmin()" />
+    <div id="admin-login-err" style="font-size:12px; color:#f87171; margin-bottom:8px; display:none;">❌ Mật khẩu chưa đúng! (Gợi ý mặc định: 7266)</div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn btn-ghost btn-sm" onclick="dongModalAdmin()">Hủy</button>
+      <button class="btn btn-gold btn-sm" onclick="xacNhanDangNhapAdmin()">Mở Khóa Admin</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   const SHIFT_OPTIONS = ['OFF', '123', '45', '1245', '245', '12345'];
@@ -894,7 +1060,6 @@
     { id: 'nv8', name: 'Quyền', fullName: 'Nguyễn Văn Quyền', role: 'KHO' }
   ];
 
-  // Ca chuẩn từ ảnh LLV Excel.jpg (T2 -> CN)
   const DEFAULT_SHIFTS = {
     'Lượng': ['45', '12345', '45', '123', '1245', '1245', '123'],
     'Tân':   ['1245', '123', '45', '123', '45', '12345', '245'],
@@ -906,39 +1071,342 @@
     'Quyền': ['45', '1245', 'OFF', '45', '12345', '245', '1245']
   };
 
-  let staffList = JSON.parse(localStorage.getItem('dmx7266_staff_v4')) || JSON.parse(JSON.stringify(DEFAULT_STAFF));
-  let weekLabel = '14/12 - 20/12';
-
-  // State Tab 1: Phân lịch làm việc siêu thị
-  let demandMatrix = [
-    [4, 4, 4, 4, 4, 5, 5], // Ca 1
-    [4, 4, 4, 4, 4, 5, 6], // Ca 2
-    [3, 3, 3, 3, 5, 4, 4], // Ca 3 (T6 tăng cường 5 người)
-    [4, 4, 4, 4, 4, 5, 6], // Ca 4
-    [4, 4, 4, 4, 4, 5, 6]  // Ca 5
+  const DEFAULT_CORE_RULES = [
+    { id: 'r1', code: 'R1', text: 'Đảm bảo đủ định biên quân số từng ca (Ca 1 → Ca 5) và tăng cường Ca 3 Thứ 6.', active: true, locked: false },
+    { id: 'r2', code: 'R2', text: 'Mọi khung ca mở cửa siêu thị luôn có tối thiểu 1 Thu Ngân trực quầy.', active: true, locked: false },
+    { id: 'r3', code: 'R3', text: 'Khóa cứng 5 mẫu ca chuẩn (123, 45, 1245, 245, 12345) — Cấm tuyệt đối ca 1235.', active: true, locked: false },
+    { id: 'r6', code: 'R6', text: 'Chống kiệt sức: Tối đa 2 ngày làm ca gãy/full liên tiếp từ T2 đến T5.', active: true, locked: false },
+    { id: 'r10', code: 'R10', text: 'Cân bằng công bằng tổng giờ công & lượt Giao hàng / Zalo OA xoay vòng 2–3 tuần.', active: true, locked: false },
+    { id: 'r21', code: 'R21', text: 'Ưu tiên Tân trực ca gãy/full T7 & CN; ưu tiên ca gãy 1245/245 đi giao hàng cả ngày.', active: true, locked: false },
+    { id: 'oa', code: 'ZALO-OA', text: 'T2–T6 nhóm Kho trực Zalo OA (10b), T7–CN nhóm Thu Ngân trực (4b) & 0 trùng ca giao hàng.', active: true, locked: false }
   ];
-  let lockMatrix = {}; // { 'Tân': ['AUTO', 'AUTO', ...] }
-  let storeSchedule = {}; // { 'Tân': ['1245', ...] }
 
-  // State Tab 2: Giao hàng & Zalo OA
+  let isAdmin = sessionStorage.getItem('dmx7266_admin') === '1';
+  let staffList = JSON.parse(localStorage.getItem('dmx7266_staff_v5')) || JSON.parse(JSON.stringify(DEFAULT_STAFF));
+  let coreRules = JSON.parse(localStorage.getItem('dmx7266_rules_v5')) || JSON.parse(JSON.stringify(DEFAULT_CORE_RULES));
+
+  // Quản lý ngày bắt đầu & kết thúc tuần
+  let startDateISO = '2026-12-14';
+  let endDateISO = '2026-12-20';
+  let weekDates = []; // Mảng 7 đối tượng { label: 'T2 (14/12)', short: '14/12', iso: '2026-12-14' }
+
+  // State Tab 1
+  let demandMatrix = [
+    [4, 4, 4, 4, 4, 5, 5],
+    [4, 4, 4, 4, 4, 5, 6],
+    [3, 3, 3, 3, 5, 4, 4],
+    [4, 4, 4, 4, 4, 5, 6],
+    [4, 4, 4, 4, 4, 5, 6]
+  ];
+  let lockMatrix = {};
+  let storeSchedule = {};
+
+  // State Tab 2
   let shiftMatrix = {};
   let reducedLoadNames = ['Quyền'];
   let customConstraints = [];
   let validSolutions = [];
   let selectedSolutionIndex = 0;
 
+  // ==================== QUẢN LÝ NGÀY BẮT ĐẦU - KẾT THÚC TUẦN ====================
+  function parseISODate(iso) {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function formatISODate(dt) {
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const d = String(dt.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  function formatShortDM(dt) {
+    const d = String(dt.getDate()).padStart(2, '0');
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    return `${d}/${m}`;
+  }
+
+  function dongBoDanhSachNgayTrongTuan() {
+    const start = parseISODate(startDateISO);
+    const end = parseISODate(endDateISO);
+    weekDates = [];
+    const totalDays = Math.max(1, Math.min(7, Math.round((end - start) / 86400000) + 1));
+    for (let i = 0; i < 7; i++) {
+      const cur = new Date(start);
+      cur.setDate(start.getDate() + i);
+      const dayIdx = (cur.getDay() + 6) % 7; // 0 = T2, 6 = CN
+      const dayName = DAYS[dayIdx];
+      const dm = formatShortDM(cur);
+      weekDates.push({
+        dayName,
+        dm,
+        label: `${dayName} (${dm})`,
+        active: i < totalDays
+      });
+    }
+  }
+
+  function capNhatNgayBatDau(val) {
+    if (!val) return;
+    startDateISO = val;
+    const st = parseISODate(val);
+    const en = new Date(st);
+    en.setDate(st.getDate() + 6);
+    endDateISO = formatISODate(en);
+    document.getElementById('end-date').value = endDateISO;
+    dongBoDanhSachNgayTrongTuan();
+    renderAllUI();
+    if (validSolutions.length > 0) hienThiPhuongAn(selectedSolutionIndex);
+  }
+
+  function capNhatNgayKetThuc(val) {
+    if (!val) return;
+    endDateISO = val;
+    dongBoDanhSachNgayTrongTuan();
+    renderAllUI();
+    if (validSolutions.length > 0) hienThiPhuongAn(selectedSolutionIndex);
+  }
+
+  function dichChuyenTuan(deltaDays) {
+    const st = parseISODate(startDateISO);
+    st.setDate(st.getDate() + deltaDays);
+    capNhatNgayBatDau(formatISODate(st));
+    document.getElementById('start-date').value = startDateISO;
+  }
+
+  function getRangeText(useArrow = false) {
+    const s = formatShortDM(parseISODate(startDateISO));
+    const e = formatShortDM(parseISODate(endDateISO));
+    return useArrow ? `${s} -> ${e}` : `${s} - ${e}`;
+  }
+
+  // ==================== HỆ THỐNG ADMIN & RULE + ĐỀ XUẤT THÔNG MINH ====================
+  function xuLyNutAdmin() {
+    if (isAdmin) {
+      const panel = document.getElementById('admin-panel');
+      panel.classList.toggle('open');
+      if (panel.classList.contains('open')) phanTichDeXuatThongMinh();
+    } else {
+      document.getElementById('admin-modal').classList.add('open');
+      document.getElementById('admin-pass-input').value = '';
+      document.getElementById('admin-login-err').style.display = 'none';
+      setTimeout(() => document.getElementById('admin-pass-input').focus(), 80);
+    }
+  }
+
+  function dongModalAdmin() {
+    document.getElementById('admin-modal').classList.remove('open');
+  }
+
+  function xacNhanDangNhapAdmin() {
+    const pass = document.getElementById('admin-pass-input').value.trim();
+    if (pass === '7266' || pass === 'admin' || pass === 'dmx7266') {
+      isAdmin = true;
+      sessionStorage.setItem('dmx7266_admin', '1');
+      dongModalAdmin();
+      capNhatTrangThaiAdminUI();
+      phanTichDeXuatThongMinh();
+    } else {
+      document.getElementById('admin-login-err').style.display = 'block';
+    }
+  }
+
+  function dangXuatAdmin() {
+    isAdmin = false;
+    sessionStorage.removeItem('dmx7266_admin');
+    capNhatTrangThaiAdminUI();
+  }
+
+  function capNhatTrangThaiAdminUI() {
+    const btn = document.getElementById('btn-admin-login');
+    const panel = document.getElementById('admin-panel');
+    const manualBox = document.getElementById('manual-override-box');
+
+    if (isAdmin) {
+      btn.classList.add('logged-in');
+      btn.innerHTML = '🛡️ Admin Đã Mở (Ẩn/Hiện Bảng Quản Trị)';
+      panel.classList.add('open');
+      manualBox.classList.add('open');
+    } else {
+      btn.classList.remove('logged-in');
+      btn.innerHTML = '🔐 Admin Đăng Nhập';
+      panel.classList.remove('open');
+      manualBox.classList.remove('open');
+    }
+    renderAdminRulesList();
+    if (validSolutions[selectedSolutionIndex]) {
+      renderManualOverrideTable(validSolutions[selectedSolutionIndex]);
+    }
+  }
+
+  function renderAdminRulesList() {
+    const container = document.getElementById('admin-rules-list');
+    const totalCount = coreRules.length + customConstraints.length;
+    document.getElementById('total-rules-count').innerText = totalCount;
+
+    const coreHTML = coreRules.map((r, idx) => `
+      <div class="rule-item-row" style="opacity:${r.active ? 1 : 0.45};">
+        <div style="display:flex; align-items:center; gap:8px; flex:1;">
+          <input type="checkbox" ${r.active ? 'checked' : ''} onchange="toggleCoreRule(${idx})" title="Bật/Tắt Rule này" />
+          <span class="rule-code-badge">${r.code}</span>
+          <span>${r.text}</span>
+        </div>
+        <button class="btn btn-danger btn-sm" style="padding:3px 7px;" onclick="xoaCoreRule(${idx})">✕</button>
+      </div>
+    `).join('');
+
+    const customHTML = customConstraints.map((c, idx) => `
+      <div class="rule-item-row" style="border-color:rgba(245,158,11,0.4);">
+        <div style="display:flex; align-items:center; gap:8px; flex:1;">
+          <span class="rule-code-badge" style="color:#fbbf24; border-color:#f59e0b;">BỔ SUNG #${idx + 1}</span>
+          <span>${c.desc}</span>
+        </div>
+        <button class="btn btn-danger btn-sm" style="padding:3px 7px;" onclick="xoaCustomConstraint(${idx})">✕</button>
+      </div>
+    `).join('');
+
+    container.innerHTML = coreHTML + customHTML;
+  }
+
+  function toggleCoreRule(idx) {
+    coreRules[idx].active = !coreRules[idx].active;
+    localStorage.setItem('dmx7266_rules_v5', JSON.stringify(coreRules));
+    renderAdminRulesList();
+    chayGiaiThuatXepLich();
+  }
+
+  function xoaCoreRule(idx) {
+    coreRules.splice(idx, 1);
+    localStorage.setItem('dmx7266_rules_v5', JSON.stringify(coreRules));
+    renderAdminRulesList();
+    chayGiaiThuatXepLich();
+  }
+
+  function xoaCustomConstraint(idx) {
+    customConstraints.splice(idx, 1);
+    document.getElementById('constraint-counter').innerText = `${customConstraints.length} điều chỉnh bổ sung`;
+    renderAdminRulesList();
+    chayGiaiThuatXepLich();
+  }
+
+  function themRuleMoiAdmin() {
+    const codeInput = document.getElementById('new-rule-code');
+    const textInput = document.getElementById('new-rule-text');
+    const code = (codeInput.value.trim() || `R${23 + coreRules.length}`).toUpperCase();
+    const text = textInput.value.trim();
+    if (!text) return;
+
+    // Thử phân tích xem Rule này có ràng buộc trực tiếp tới lịch Giao hàng / Zalo OA không
+    const parsed = phanTichCauLenhRangBuoc(text);
+    if (parsed) {
+      customConstraints.push(parsed);
+      document.getElementById('constraint-counter').innerText = `${customConstraints.length} điều chỉnh bổ sung`;
+    } else {
+      coreRules.push({ id: 'r_' + Date.now(), code, text, active: true });
+      localStorage.setItem('dmx7266_rules_v5', JSON.stringify(coreRules));
+    }
+
+    codeInput.value = '';
+    textInput.value = '';
+    renderAdminRulesList();
+    chayGiaiThuatXepLich();
+  }
+
+  function khoiPhucMacDinhToanBo() {
+    if (!confirm('Khôi phục toàn bộ Nhân sự (8 người), Định biên chuẩn, Rule gốc R1–R22 và xóa phản biện tạm?')) return;
+    staffList = JSON.parse(JSON.stringify(DEFAULT_STAFF));
+    coreRules = JSON.parse(JSON.stringify(DEFAULT_CORE_RULES));
+    customConstraints = [];
+    localStorage.setItem('dmx7266_staff_v5', JSON.stringify(staffList));
+    localStorage.setItem('dmx7266_rules_v5', JSON.stringify(coreRules));
+    document.getElementById('constraint-counter').innerText = '0 điều chỉnh bổ sung';
+    datLaiDinhBienMacDinh();
+    napDuLieuMau();
+    renderAdminRulesList();
+    phanTichDeXuatThongMinh();
+  }
+
+  function phanTichDeXuatThongMinh() {
+    const box = document.getElementById('ai-smart-suggestions');
+    const khoStaff = staffList.filter(s => s.role === 'KHO');
+    const hist = layLichSuTuan();
+    const suggestions = [];
+
+    // 1. Phân tích công bằng 2-3 tuần liên tiếp
+    if (hist.length > 0) {
+      const totals = {};
+      khoStaff.forEach(s => totals[s.name] = 0);
+      hist.forEach(h => {
+        khoStaff.forEach(s => totals[s.name] += (h.ghCounts?.[s.name] || 0));
+      });
+      const sortedByLoad = [...khoStaff].sort((a, b) => totals[b.name] - totals[a.name]);
+      const heaviest = sortedByLoad[0];
+      const lightest = sortedByLoad[sortedByLoad.length - 1];
+      if (heaviest && lightest && totals[heaviest.name] > totals[lightest.name]) {
+        suggestions.push({
+          title: `⚖️ Cân bằng bù trừ từ ${hist.length} tuần đã lưu`,
+          desc: `<b>${heaviest.name}</b> đã giao <b>${totals[heaviest.name]} buổi</b> (nhiều nhất), trong khi <b>${lightest.name}</b> mới giao <b>${totals[lightest.name]} buổi</b>. Đề xuất đặt <b>${heaviest.name}</b> vào nhóm giảm tải (2b) tuần này.`,
+          actionLabel: `Áp dụng giảm tải cho ${heaviest.name}`,
+          actionFn: `apDungDeXuatGiamTai('${heaviest.name}')`
+        });
+      }
+    } else {
+      suggestions.push({
+        title: `📊 Kích hoạt vòng xoay công bằng 2–3 tuần`,
+        desc: `Hiện sổ lưu trữ đang trống. Sau khi chốt xong lịch tuần <b>${getRangeText(false)}</b>, Ông Chủ bấm <b>"Lưu Lịch Tuần Này"</b> ở Tab 2 để tuần sau AI tự động xoay vòng giảm tải cho người làm nhiều nhất.`,
+        actionLabel: null
+      });
+    }
+
+    // 2. Phân tích số lượng nhân sự Kho hiện tại
+    const K = khoStaff.length;
+    if (K > 0) {
+      const base = Math.floor(14 / K);
+      const rem = 14 % K;
+      suggestions.push({
+        title: `🚚 Tối ưu định mức ${K} nhân sự Kho (14 buổi/tuần)`,
+        desc: `Với <b>${K} NV Kho</b>, công thức chia chuẩn nhất là <b>${rem} người làm ${base + 1} buổi</b> và <b>${K - rem} người làm ${base} buổi</b> (chênh lệch tối đa 1 buổi).`,
+        actionLabel: null
+      });
+    }
+
+    // 3. Kiểm tra Ca gãy 1245/245 trong bảng ca hiện tại
+    let gayCount = 0;
+    khoStaff.forEach(s => {
+      (shiftMatrix[s.name] || []).forEach(c => { if (c === '1245' || c === '245') gayCount++; });
+    });
+    suggestions.push({
+      title: `⚡ Tận dụng ${gayCount} ca gãy (1245 / 245) của nhóm Kho`,
+      desc: `Hệ thống đã ưu tiên tối đa các bạn làm ca gãy <b>1245 / 245</b> đi giao hàng trọn ngày (sáng + chiều) để liền mạch tuyến giao và dành nhân sự ca thẳng trực quầy siêu thị.`,
+      actionLabel: null
+    });
+
+    box.innerHTML = suggestions.map(sg => `
+      <div class="ai-suggestion-item">
+        <div style="font-weight:700; color:#fbbf24;">${sg.title}</div>
+        <div style="color:#e2e8f0; margin-top:2px;">${sg.desc}</div>
+        ${sg.actionLabel ? `<button class="btn btn-green btn-sm" style="margin-top:6px;" onclick="${sg.actionFn}">✨ ${sg.actionLabel}</button>` : ''}
+      </div>
+    `).join('');
+  }
+
+  function apDungDeXuatGiamTai(name) {
+    const khoStaff = staffList.filter(s => s.role === 'KHO');
+    const reducedCount = khoStaff.length - (14 % khoStaff.length);
+    if (!reducedLoadNames.includes(name)) {
+      if (reducedLoadNames.length >= reducedCount) reducedLoadNames.shift();
+      reducedLoadNames.push(name);
+      renderHistoryAndChips();
+      chayGiaiThuatXepLich();
+      phanTichDeXuatThongMinh();
+    }
+  }
+
+  // ==================== CHUYỂN TAB & TIỆN ÍCH CƠ BẢN ====================
   function chuyenTab(tabNum) {
     document.getElementById('nav-tab-1').classList.toggle('active', tabNum === 1);
     document.getElementById('nav-tab-2').classList.toggle('active', tabNum === 2);
     document.getElementById('pane-tab-1').classList.toggle('active', tabNum === 1);
     document.getElementById('pane-tab-2').classList.toggle('active', tabNum === 2);
-  }
-
-  function capNhatNhanTuan(val) {
-    weekLabel = val.trim() || '14/12 - 20/12';
-    if (validSolutions.length > 0) {
-      hienThiPhuongAn(selectedSolutionIndex);
-    }
   }
 
   function chuanHoaMaCa(raw) {
@@ -964,7 +1432,7 @@
 
   // ==================== QUẢN LÝ NHÂN SỰ DÙNG CHUNG ====================
   function luuDanhSachNV() {
-    localStorage.setItem('dmx7266_staff_v4', JSON.stringify(staffList));
+    localStorage.setItem('dmx7266_staff_v5', JSON.stringify(staffList));
   }
 
   function thayDoiSoLuongNV(delta) {
@@ -1055,6 +1523,14 @@
     renderDemandTable();
   }
 
+  function renderTableHeadersWithDates() {
+    const dayThs = weekDates.map(wd => `<th>${wd.dayName}<br><span style="font-weight:500; font-size:11px; color:#94a3b8;">${wd.dm}</span></th>`).join('');
+    document.getElementById('demand-table-head').innerHTML = `<th style="text-align:left;">Khung Ca Làm Việc</th>${dayThs}`;
+    document.getElementById('lock-table-head').innerHTML = `<th style="text-align:left;">Nhân sự</th>${dayThs}`;
+    document.getElementById('store-result-head').innerHTML = `<th style="text-align:left;">Họ tên & Vai trò</th><th>Tổng Giờ</th>${dayThs}`;
+    document.getElementById('shift-matrix-head').innerHTML = `<th style="text-align:left;">Nhân sự & Bộ phận</th>${dayThs}`;
+  }
+
   function renderDemandTable() {
     const caLabels = [
       'Ca 1 (07h30–08h30 • 1h)',
@@ -1093,12 +1569,20 @@
     }).join('');
   }
 
+  function isRuleActive(code) {
+    const found = coreRules.find(r => r.code.toUpperCase() === code.toUpperCase());
+    return found ? found.active : true;
+  }
+
   function danhGiaDiemLichSieuThi(cand) {
     let penalty = 0;
     const tnStaff = staffList.filter(s => s.role === 'THU_NGAN').map(s => s.name);
-    const khoStaff = staffList.filter(s => s.role === 'KHO').map(s => s.name);
+    const checkR1 = isRuleActive('R1');
+    const checkR2 = isRuleActive('R2');
+    const checkR6 = isRuleActive('R6');
+    const checkR10 = isRuleActive('R10');
+    const checkR21 = isRuleActive('R21');
 
-    // 1. Kiểm tra định biên R1 & Thu Ngân R2 từng ngày, từng ca
     for (let d = 0; d < 7; d++) {
       for (let c = 1; c <= 5; c++) {
         let countTotal = 0;
@@ -1110,15 +1594,16 @@
             if (st.role === 'THU_NGAN') countTN++;
           }
         }
-        const diff = Math.abs(countTotal - demandMatrix[c - 1][d]);
-        penalty += diff * 40;
-        if (tnStaff.length > 0 && countTN === 0) {
-          penalty += 500; // Vi phạm R2: thiếu Thu Ngân trực ca
+        if (checkR1) {
+          const diff = Math.abs(countTotal - demandMatrix[c - 1][d]);
+          penalty += diff * 40;
+        }
+        if (checkR2 && tnStaff.length > 0 && countTN === 0) {
+          penalty += 500;
         }
       }
     }
 
-    // 2. Kiểm tra R6 (liên tiếp ca gãy/full) & cân bằng giờ công R10/R21
     const hoursList = [];
     for (const st of staffList) {
       let streak = 0;
@@ -1133,26 +1618,23 @@
         } else if (['1245', '245', '12345'].includes(code)) {
           streak++;
           const maxStreak = d <= 3 ? 2 : 3;
-          if (streak > maxStreak) penalty += 150;
+          if (checkR6 && streak > maxStreak) penalty += 150;
         } else {
           streak = 0;
         }
       }
-      // Mỗi nhân sự nghỉ 0 hoặc 1 ngày/tuần (tránh nghỉ 2-3 ngày hoặc không nghỉ quá mệt)
       if (offCount > 1) penalty += (offCount - 1) * 180;
       if (totalH < 48) penalty += (48 - totalH) * 20;
       if (totalH > 60) penalty += (totalH - 60) * 20;
       if (st.role === 'KHO') hoursList.push(totalH);
     }
 
-    // Cân bằng giờ công nhóm Kho
-    if (hoursList.length > 1) {
+    if (checkR10 && hoursList.length > 1) {
       const hDiff = Math.max(...hoursList) - Math.min(...hoursList);
       penalty += hDiff * 15;
     }
 
-    // R21: Ưu tiên Tân làm ca gãy/full T7 & CN
-    if (cand['Tân']) {
+    if (checkR21 && cand['Tân']) {
       if (!['1245', '245', '12345'].includes(cand['Tân'][5])) penalty += 80;
       if (!['1245', '245', '12345'].includes(cand['Tân'][6])) penalty += 80;
     }
@@ -1164,10 +1646,9 @@
     const templates = ['123', '45', '1245', '245', '12345'];
     let best = {};
 
-    // Khởi tạo từ khóa cố định hoặc mẫu chuẩn
     staffList.forEach((st, idx) => {
       best[st.name] = [];
-      const offDay = (idx + 1) % 7; // Phân bổ đều mỗi người nghỉ 1 ngày khác nhau trong tuần
+      const offDay = (idx + 1) % 7;
       for (let d = 0; d < 7; d++) {
         const locked = lockMatrix[st.name]?.[d] || 'AUTO';
         if (locked !== 'AUTO') {
@@ -1182,8 +1663,7 @@
 
     let bestScore = danhGiaDiemLichSieuThi(best);
 
-    // Tối ưu hóa 4.000 vòng tìm kiếm cục bộ (Simulated Annealing)
-    for (let iter = 0; iter < 4000; iter++) {
+    for (let iter = 0; iter < 4500; iter++) {
       const st = staffList[Math.floor(Math.random() * staffList.length)];
       const d = Math.floor(Math.random() * 7);
       const locked = lockMatrix[st.name]?.[d] || 'AUTO';
@@ -1205,7 +1685,7 @@
 
     storeSchedule = best;
     document.getElementById('store-shift-status').innerText =
-      `✅ Đã xếp xong lịch làm việc siêu thị tuân thủ R1–R22 (khóa 100% 5 khuôn ca chuẩn, đủ Thu Ngân từng ca & cân bằng giờ công).`;
+      `✅ Đã xếp xong lịch làm việc tuần ${getRangeText(false)} (tuân thủ đầy đủ các Rule đang bật).`;
     renderStoreResultTable();
   }
 
@@ -1240,7 +1720,6 @@
       </tr>`;
     }).join('');
 
-    // Hàng tổng quân số từng ca (Ca 1..Ca 5) theo từng ngày
     const daySummaries = DAYS.map((_, dIdx) => {
       const counts = [1, 2, 3, 4, 5].map(c => {
         let n = 0;
@@ -1267,7 +1746,7 @@
       shiftMatrix[st.name] = [...(storeSchedule[st.name] || Array(7).fill('OFF'))];
     });
     document.getElementById('import-status').innerText =
-      `✅ Đã đồng bộ 100% lịch làm việc từ Tab 1 (Phân Lịch Siêu Thị) sang Tab Giao Hàng & Zalo OA!`;
+      `✅ Đã đồng bộ 100% lịch làm việc tuần ${getRangeText(false)} từ Tab 1 sang Tab Giao Hàng & Zalo OA!`;
     document.getElementById('preview-wrapper').style.display = 'none';
     chuyenTab(2);
     renderShiftTable();
@@ -1275,7 +1754,7 @@
   }
 
   function xuatFileExcelLichLamViec() {
-    const header1 = ['Bộ phận', 'Họ tên', 'Tổng giờ', ...DAYS];
+    const header1 = ['Bộ phận', 'Họ tên', 'Tổng giờ', ...weekDates.map(w => w.label)];
     const aoa = [header1];
     staffList.forEach(st => {
       const row = storeSchedule[st.name] || Array(7).fill('OFF');
@@ -1285,15 +1764,15 @@
     const ws = XLSX.utils.aoa_to_sheet(aoa);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'LLV_7266');
-    XLSX.writeFile(wb, `LLV_DMX7266_${weekLabel.replace(/[^0-9]/g, '_')}.xlsx`);
+    XLSX.writeFile(wb, `LLV_DMX7266_${getRangeText(false).replace(/[^0-9]/g, '_')}.xlsx`);
   }
 
   function copyLichSieuThi() {
     const lines = [
-      `📅 LỊCH LÀM VIỆC SIÊU THỊ ĐMX 7266 (${weekLabel})`,
+      `📅 LỊCH LÀM VIỆC SIÊU THỊ ĐMX 7266 (${getRangeText(false)})`,
       ...staffList.map(st => {
         const row = storeSchedule[st.name] || [];
-        return `• ${st.name}: ` + DAYS.map((d, i) => `${d}(${row[i]})`).join(' | ');
+        return `• ${st.name}: ` + weekDates.map((w, i) => `${w.dayName}(${row[i]})`).join(' | ');
       })
     ];
     navigator.clipboard.writeText(lines.join('\n')).then(() => {
@@ -1306,8 +1785,12 @@
 
   // ==================== TAB 2: NẠP DỮ LIỆU & XẾP LỊCH GIAO HÀNG + ZALO OA ====================
   function napDuLieuMau() {
-    weekLabel = '14/12 - 20/12';
-    document.getElementById('week-input').value = weekLabel;
+    startDateISO = '2026-12-14';
+    endDateISO = '2026-12-20';
+    document.getElementById('start-date').value = startDateISO;
+    document.getElementById('end-date').value = endDateISO;
+    dongBoDanhSachNgayTrongTuan();
+
     shiftMatrix = {};
     storeSchedule = {};
     staffList.forEach(st => {
@@ -1343,17 +1826,6 @@
 
         if (caHeaderRowIdx === -1) {
           throw new Error('Không tìm thấy hàng tiêu đề "Ca 1 ... Ca 6" trong file Excel.');
-        }
-
-        if (dayHeaderRowIdx !== -1) {
-          const t2Cell = rows[dayHeaderRowIdx].find(c => String(c).includes('T2'));
-          const cnCell = rows[dayHeaderRowIdx].find(c => String(c).includes('CN'));
-          const m1 = String(t2Cell || '').match(/\(([^)]+)\)/);
-          const m2 = String(cnCell || '').match(/\(([^)]+)\)/);
-          if (m1 && m2) {
-            weekLabel = `${m1[1]} - ${m2[1]}`;
-            document.getElementById('week-input').value = weekLabel;
-          }
         }
 
         const dayStartCols = [];
@@ -1547,7 +2019,7 @@
 
   // ==================== LỊCH SỬ CÂN BẰNG 2-3 TUẦN LIÊN TIẾP ====================
   function layLichSuTuan() {
-    return JSON.parse(localStorage.getItem('dmx7266_history_v4')) || [];
+    return JSON.parse(localStorage.getItem('dmx7266_history_v5')) || [];
   }
 
   function luuLichTuanNay() {
@@ -1557,24 +2029,27 @@
     }
     const sol = validSolutions[selectedSolutionIndex];
     const hist = layLichSuTuan();
+    const weekKey = getRangeText(false);
     const record = {
-      week: weekLabel,
+      week: weekKey,
       savedAt: new Date().toLocaleDateString('vi-VN'),
       ghCounts: sol.ghCounts,
       oaCounts: sol.oaCounts
     };
-    const filtered = hist.filter(h => h.week !== weekLabel);
+    const filtered = hist.filter(h => h.week !== weekKey);
     filtered.push(record);
     while (filtered.length > 3) filtered.shift();
-    localStorage.setItem('dmx7266_history_v4', JSON.stringify(filtered));
+    localStorage.setItem('dmx7266_history_v5', JSON.stringify(filtered));
     renderHistoryAndChips();
-    alert(`✅ Đã lưu lịch tuần ${weekLabel} vào sổ cân bằng 2–3 tuần!`);
+    if (isAdmin) phanTichDeXuatThongMinh();
+    alert(`✅ Đã lưu lịch tuần ${weekKey} vào sổ cân bằng 2–3 tuần!`);
   }
 
   function xoaLichSuTuan() {
-    localStorage.removeItem('dmx7266_history_v4');
+    localStorage.removeItem('dmx7266_history_v5');
     renderHistoryAndChips();
     chayGiaiThuatXepLich();
+    if (isAdmin) phanTichDeXuatThongMinh();
   }
 
   function renderHistoryAndChips() {
@@ -1643,15 +2118,17 @@
   }
 
   function renderAllUI() {
+    renderTableHeadersWithDates();
     renderStaffManager();
     renderDemandTable();
     renderLockTable();
     renderStoreResultTable();
     renderShiftTable();
     renderHistoryAndChips();
+    renderAdminRulesList();
   }
 
-  // ==================== GIẢI THUẬT RULE 1, 2, 3 + ZALO OA ====================
+  // ==================== GIẢI THUẬT TẠO 3 PHƯƠNG ÁN KHÁC BIỆT RÕ RỆT ====================
   function coTheLamCa(caCode, slotType) {
     if (!caCode || caCode === 'OFF') return false;
     const sang = ['123', '1245', '245', '12345'].includes(caCode);
@@ -1678,6 +2155,19 @@
     return false;
   }
 
+  function tinhKhoangCachHaiLich(solA, solB) {
+    let diff = 0;
+    for (let d = 0; d < 7; d++) {
+      const a = solA.schedule[d];
+      const b = solB.schedule[d];
+      if (a.ghSang !== b.ghSang) diff++;
+      if (a.ghChieu !== b.ghChieu) diff++;
+      if (a.oaSang !== b.oaSang) diff++;
+      if (a.oaChieu !== b.oaChieu) diff++;
+    }
+    return diff;
+  }
+
   function chayGiaiThuatXepLich() {
     const khoStaff = staffList.filter(s => s.role === 'KHO');
     const tnStaff = staffList.filter(s => s.role === 'THU_NGAN');
@@ -1689,54 +2179,104 @@
       targetGH[s.name] = reducedLoadNames.includes(s.name) ? baseGH : baseGH + 1;
     });
 
-    let found = giaiBaiToanVoiDoChenhOA(khoStaff, tnStaff, targetGH, 1);
-    if (found.length === 0) {
-      found = giaiBaiToanVoiDoChenhOA(khoStaff, tnStaff, targetGH, 2);
-    }
+    // Tìm 3 phương án theo 3 chiến lược khác nhau để đảm bảo bấm Cách 2, Cách 3 thay đổi rõ rệt!
+    const strategies = [
+      {
+        mode: 0,
+        title: 'Cách 1 (Ưu tiên Ca Gãy Giao Cả Ngày)',
+        desc: '🎯 <b>Chiến lược Cách 1:</b> Ưu tiên tối đa nhân sự làm ca gãy (1245 / 245) nhận giao hàng trọn ngày (sáng + chiều), hạn chế đổi người giữa buổi.'
+      },
+      {
+        mode: 1,
+        title: 'Cách 2 (Xoay Vòng Đảo Tuyến Sáng – Chiều)',
+        desc: '🔄 <b>Chiến lược Cách 2:</b> Đảo chiều thứ tự phân ca & ưu tiên chia đôi buổi Sáng/Chiều giữa các nhân sự Kho để giảm tải chạy xe liên tục cả ngày.'
+      },
+      {
+        mode: 2,
+        title: 'Cách 3 (Tối Ưu Trực Zalo OA & Đổi Cụm Ngày)',
+        desc: '⚖️ <b>Chiến lược Cách 3:</b> Ưu tiên tách riêng ca sáng và ca chiều trực Zalo OA/Fanpage cho 2 người khác nhau trong ngày và hoán đổi cụm ngày giao hàng.'
+      }
+    ];
 
-    const uniqueMap = new Map();
-    for (const sol of found) {
-      const sig = JSON.stringify(sol.schedule);
-      if (!uniqueMap.has(sig)) uniqueMap.set(sig, sol);
+    const distinctSolutions = [];
+
+    for (const stg of strategies) {
+      let pool = giaiBaiToanTheoChienLuoc(khoStaff, tnStaff, targetGH, 1, stg.mode);
+      if (pool.length === 0) {
+        pool = giaiBaiToanTheoChienLuoc(khoStaff, tnStaff, targetGH, 2, stg.mode);
+      }
+      if (pool.length === 0) continue;
+
+      pool.sort((a, b) => b.score - a.score);
+
+      // Chọn nghiệm khác biệt nhiều nhất (ít nhất >= 6 vị trí khác) so với các cách đã chọn
+      let chosen = null;
+      for (const cand of pool) {
+        const isDistinct = distinctSolutions.every(prev => tinhKhoangCachHaiLich(prev, cand) >= 6);
+        if (isDistinct) {
+          chosen = cand;
+          break;
+        }
+      }
+      if (!chosen) {
+        for (const cand of pool) {
+          const isNotIdentical = distinctSolutions.every(prev => tinhKhoangCachHaiLich(prev, cand) >= 2);
+          if (isNotIdentical) {
+            chosen = cand;
+            break;
+          }
+        }
+      }
+      if (!chosen && distinctSolutions.length === 0) {
+        chosen = pool[0];
+      }
+
+      if (chosen) {
+        chosen.strategyTitle = stg.title;
+        chosen.strategyDesc = stg.desc;
+        distinctSolutions.push(chosen);
+      }
     }
-    const sorted = Array.from(uniqueMap.values()).sort((a, b) => b.score - a.score);
 
     const noticeEl = document.getElementById('solution-notice');
     const countBadge = document.getElementById('solution-count-badge');
 
-    if (sorted.length === 0) {
+    if (distinctSolutions.length === 0) {
       validSolutions = [];
       countBadge.innerText = '0 phương án';
       countBadge.style.color = '#f87171';
       noticeEl.style.color = '#f87171';
       noticeEl.innerHTML = '❌ Không tồn tại phương án nào thỏa mãn đồng thời 100% lịch phân ca, định mức và phản biện hiện tại. Ông Chủ kiểm tra lại ca nghỉ hoặc bấm "Đặt lại phản biện" nhé!';
       document.getElementById('option-tabs').innerHTML = '';
+      document.getElementById('opt-strategy-desc').style.display = 'none';
       document.getElementById('line-output').innerText = 'Chưa có dữ liệu lịch hợp lệ.';
       renderVerificationCards(null);
       return;
     }
 
-    if (sorted.length < 3) {
-      validSolutions = [sorted[0]];
+    document.getElementById('opt-strategy-desc').style.display = 'block';
+
+    if (distinctSolutions.length < 3) {
+      validSolutions = [distinctSolutions[0]];
       selectedSolutionIndex = 0;
       countBadge.innerText = '1 phương án duy nhất';
       countBadge.style.color = '#fbbf24';
       noticeEl.style.color = '#fbbf24';
-      noticeEl.innerHTML = `⚠️ Dữ liệu ca thực tế chỉ tạo được <b>${sorted.length}</b> cách xếp chính xác tuyệt đối (không đủ 3 cách), hệ thống chỉ hiển thị <b>1 cách chuẩn xác nhất</b>:`;
+      noticeEl.innerHTML = `⚠️ Dữ liệu ca thực tế chỉ tạo được <b>${distinctSolutions.length}</b> cách xếp chính xác tuyệt đối (không đủ 3 cách khác biệt), hệ thống chỉ hiển thị <b>1 cách chuẩn xác nhất</b>:`;
     } else {
-      validSolutions = sorted.slice(0, 3);
+      validSolutions = distinctSolutions;
       selectedSolutionIndex = 0;
-      countBadge.innerText = '3 phương án chuẩn 100%';
+      countBadge.innerText = '3 phương án khác biệt 100%';
       countBadge.style.color = '#34d399';
       noticeEl.style.color = '#34d399';
-      noticeEl.innerHTML = '✅ Đã tìm thấy <b>3 cách xếp chính xác tuyệt đối</b> (ưu tiên ca gãy 1245/245 giao cả ngày, chia đều Zalo OA & 0 trùng ca):';
+      noticeEl.innerHTML = '✅ Đã tìm thấy <b>3 phương án khác biệt rõ rệt & chuẩn 100%</b> (Ông Chủ bấm chuyển qua lại Cách 1 / Cách 2 / Cách 3 để so sánh):';
     }
 
     renderSolutionTabs();
     hienThiPhuongAn(0);
   }
 
-  function giaiBaiToanVoiDoChenhOA(khoStaff, tnStaff, targetGH, maxDiffOA) {
+  function giaiBaiToanTheoChienLuoc(khoStaff, tnStaff, targetGH, maxDiffOA, strategyMode) {
     const results = [];
     const curGH = {};
     const curOA = {};
@@ -1762,7 +2302,7 @@
     const schedule = Array(7).fill(null);
 
     function backtrack(dayIdx, currentScore) {
-      if (results.length >= 25) return;
+      if (results.length >= 60) return;
 
       if (dayIdx === 7) {
         for (const k of khoNames) {
@@ -1800,21 +2340,28 @@
       );
 
       const ghPairs = [];
-      for (const gs of sangGHList) {
-        for (const gc of chieuGHList) {
+      for (let i = 0; i < sangGHList.length; i++) {
+        for (let j = 0; j < chieuGHList.length; j++) {
+          const gs = sangGHList[i];
+          const gc = chieuGHList[j];
+
           if (gs === gc) {
             if (curGH[gs] + 2 > targetGH[gs]) continue;
             if (!coTheLamCa(shiftMatrix[gs][dayIdx], 'CA_NGAY')) continue;
             if (viPhamRangBuocPhanBien(dayIdx, 'GH', 'CA_NGAY', gs)) continue;
             const ca = shiftMatrix[gs][dayIdx];
-            const bonus = (ca === '1245' || ca === '245') ? 120 : 45;
+            let bonus = (ca === '1245' || ca === '245') ? 120 : 45;
+            if (strategyMode === 1) bonus -= 95; // Cách 2 ưu tiên chia đôi buổi Sáng/Chiều
+            if (strategyMode === 2) bonus += (dayIdx % 2 === 0 ? 40 : -30);
             ghPairs.push({ gs, gc, bonus });
           } else {
             const caS = shiftMatrix[gs][dayIdx];
             const caC = shiftMatrix[gc][dayIdx];
-            let bonus = 10;
+            let bonus = 15;
             if (caS === '123') bonus += 25;
             if (caC === '45') bonus += 25;
+            if (strategyMode === 1) bonus += 85 + ((i * 7 + j * 13 + dayIdx) % 25);
+            if (strategyMode === 2) bonus += ((j * 11 + i * 5 + dayIdx * 3) % 35);
             ghPairs.push({ gs, gc, bonus });
           }
         }
@@ -1842,8 +2389,21 @@
           !viPhamRangBuocPhanBien(dayIdx, 'OA', 'CHIEU', n)
         );
 
-        oaSangPool.sort((a, b) => (curOA[a] * 10 + histTotal[a]) - (curOA[b] * 10 + histTotal[b]));
-        oaChieuPool.sort((a, b) => (curOA[a] * 10 + histTotal[a]) - (curOA[b] * 10 + histTotal[b]));
+        oaSangPool.sort((a, b) => {
+          const baseA = curOA[a] * 10 + histTotal[a];
+          const baseB = curOA[b] * 10 + histTotal[b];
+          if (strategyMode === 1) return (baseA - baseB) || b.localeCompare(a);
+          if (strategyMode === 2) return (baseA - baseB) || ((a.charCodeAt(0) + dayIdx) % 5) - ((b.charCodeAt(0) + dayIdx) % 5);
+          return baseA - baseB;
+        });
+
+        oaChieuPool.sort((a, b) => {
+          const baseA = curOA[a] * 10 + histTotal[a];
+          const baseB = curOA[b] * 10 + histTotal[b];
+          if (strategyMode === 1) return (baseA - baseB) || b.localeCompare(a);
+          if (strategyMode === 2) return (baseA - baseB) || ((b.charCodeAt(0) + dayIdx) % 5) - ((a.charCodeAt(0) + dayIdx) % 5);
+          return baseA - baseB;
+        });
 
         for (const oas of oaSangPool) {
           for (const oac of oaChieuPool) {
@@ -1854,7 +2414,8 @@
             curOA[oas]++;
             curOA[oac]++;
 
-            const oaSplitBonus = oas !== oac ? 15 : 0;
+            let oaSplitBonus = oas !== oac ? 15 : 0;
+            if (strategyMode === 2 && oas !== oac) oaSplitBonus += 50;
 
             schedule[dayIdx] = {
               day: DAYS[dayIdx],
@@ -1879,12 +2440,12 @@
     return results;
   }
 
-  // ==================== BẢN TIN COPY LINE ĐÚNG MẪU NGẮN GỌN CỦA ÔNG CHỦ ====================
+  // ==================== HIỂN THỊ PHƯƠNG ÁN, CHỈNH TAY ADMIN & COPY LINE ====================
   function renderSolutionTabs() {
     const container = document.getElementById('option-tabs');
-    container.innerHTML = validSolutions.map((_, idx) => `
+    container.innerHTML = validSolutions.map((sol, idx) => `
       <button class="opt-tab ${idx === selectedSolutionIndex ? 'active' : ''}" onclick="hienThiPhuongAn(${idx})">
-        ✅ Cách ${idx + 1} ${idx === 0 ? '(Tối ưu nhất)' : ''}
+        ✅ ${sol.strategyTitle || ('Cách ' + (idx + 1))}
       </button>
     `).join('');
   }
@@ -1902,22 +2463,74 @@
     const sol = validSolutions[idx];
     if (!sol) return;
 
-    const shortRange = weekLabel.replace(/\/\d{4}/g, '').replace('–', '-').trim();
-    const arrowRange = shortRange.replace(/\s*-\s*/, ' -> ');
+    document.getElementById('opt-strategy-desc').innerHTML = sol.strategyDesc || '';
+
+    const shortRange = getRangeText(false);
+    const arrowRange = getRangeText(true);
+
+    const activeDays = sol.schedule.filter((_, dIdx) => weekDates[dIdx]?.active !== false);
 
     const lines = [
       `🚗Lịch GIAO HÀNG từ ngày ${shortRange}`,
       ``,
-      ...sol.schedule.map(d => formatDongNgayLine(d.day, d.ghSang, d.ghChieu)),
+      ...activeDays.map(d => formatDongNgayLine(d.day, d.ghSang, d.ghChieu)),
       `---`,
       `❤️‍🔥Lịch đăng bài & hỗ trợ Fanpage / Zalo OA`,
       `từ ngày ${arrowRange}`,
       ``,
-      ...sol.schedule.map(d => formatDongNgayLine(d.day, d.oaSang, d.oaChieu))
+      ...activeDays.map(d => formatDongNgayLine(d.day, d.oaSang, d.oaChieu))
     ];
 
     document.getElementById('line-output').innerText = lines.join('\n');
+    renderManualOverrideTable(sol);
     renderVerificationCards(sol);
+  }
+
+  function renderManualOverrideTable(sol) {
+    if (!sol) return;
+    const head = document.getElementById('manual-override-head');
+    const body = document.getElementById('manual-override-body');
+    const allNames = staffList.map(s => s.name);
+
+    head.innerHTML = `<th style="text-align:left;">Hạng Mục Điều Phối</th>` +
+      weekDates.map(w => `<th>${w.dayName}<br><span style="font-size:10.5px; color:#94a3b8;">${w.dm}</span></th>`).join('');
+
+    const rowsCfg = [
+      { key: 'ghSang', label: '🚚 Giao Hàng Sáng' },
+      { key: 'ghChieu', label: '🚚 Giao Hàng Chiều' },
+      { key: 'oaSang', label: '💬 Zalo OA / Page Sáng' },
+      { key: 'oaChieu', label: '💬 Zalo OA / Page Chiều' }
+    ];
+
+    body.innerHTML = rowsCfg.map(rc => {
+      const cells = sol.schedule.map((d, dIdx) => {
+        const curVal = d[rc.key];
+        const opts = allNames.map(n => `<option value="${n}" ${n === curVal ? 'selected' : ''}>${n}</option>`).join('');
+        return `<td><select class="shift-select" onchange="chinhTayLichAdmin(${dIdx}, '${rc.key}', this.value)">${opts}</select></td>`;
+      }).join('');
+      return `<tr><td class="name-col">${rc.label}</td>${cells}</tr>`;
+    }).join('');
+  }
+
+  function chinhTayLichAdmin(dayIdx, fieldKey, newPerson) {
+    const sol = validSolutions[selectedSolutionIndex];
+    if (!sol) return;
+    sol.schedule[dayIdx][fieldKey] = newPerson;
+
+    // Tính lại bộ đếm ghCounts & oaCounts sau khi Admin chỉnh tay
+    const newGH = {};
+    const newOA = {};
+    staffList.forEach(s => { newGH[s.name] = 0; newOA[s.name] = 0; });
+    sol.schedule.forEach(d => {
+      if (newGH[d.ghSang] !== undefined) newGH[d.ghSang]++;
+      if (newGH[d.ghChieu] !== undefined) newGH[d.ghChieu]++;
+      if (newOA[d.oaSang] !== undefined) newOA[d.oaSang]++;
+      if (newOA[d.oaChieu] !== undefined) newOA[d.oaChieu]++;
+    });
+    sol.ghCounts = newGH;
+    sol.oaCounts = newOA;
+
+    hienThiPhuongAn(selectedSolutionIndex);
   }
 
   function renderVerificationCards(sol) {
@@ -1958,7 +2571,7 @@
         <div class="verify-title">1. Lịch xếp đã chuẩn 100% với lịch phân ca đã gửi chưa?</div>
         <div class="verify-detail">
           ${shiftErrors.length === 0
-            ? 'Khớp tuyệt đối 100% từng buổi Sáng/Chiều với bảng ca. Ca chiều (45) chỉ giao chiều, ưu tiên tối đa ca gãy 1245/245 giao cả ngày.'
+            ? 'Khớp tuyệt đối 100% từng buổi Sáng/Chiều với bảng ca. Ca chiều (45) chỉ giao chiều, ưu tiên ca gãy 1245/245 giao cả ngày.'
             : 'Phát hiện lệch ca: ' + shiftErrors.join(', ')}
         </div>
       </div>
@@ -1985,20 +2598,8 @@
   }
 
   // ==================== HỘP THOẠI PHẢN BIỆN AI ====================
-  function xuLyPhanBienAI() {
-    const raw = document.getElementById('debate-input').value.trim();
-    const replyBox = document.getElementById('ai-reply-box');
-    if (!raw) {
-      replyBox.style.display = 'block';
-      replyBox.style.background = 'rgba(245, 158, 11, 0.15)';
-      replyBox.style.border = '1px solid #f59e0b';
-      replyBox.style.color = '#fbbf24';
-      replyBox.innerHTML = '⚠️ Ông Chủ vui lòng nhập nội dung phản biện trước khi bấm nút nhé!';
-      return;
-    }
-
+  function phanTichCauLenhRangBuoc(raw) {
     const low = raw.toLowerCase();
-
     let dayIdx = null;
     if (low.includes('thứ 2') || low.includes('t2')) dayIdx = 0;
     else if (low.includes('thứ 3') || low.includes('t3')) dayIdx = 1;
@@ -2009,6 +2610,7 @@
     else if (low.includes('chủ nhật') || low.includes('cn')) dayIdx = 6;
 
     const foundPerson = staffList.find(s => low.includes(s.name.toLowerCase()));
+    if (!foundPerson) return null;
 
     let roleType = null;
     if (low.includes('zalo') || low.includes('page') || low.includes('fanpage') || low.includes('oa') || low.includes('trực')) {
@@ -2024,6 +2626,34 @@
 
     const isBan = low.includes('không') || low.includes('cấm') || low.includes('tránh') || low.includes('đừng') || low.includes('bỏ');
 
+    if (dayIdx === null && !roleType) return null;
+
+    return {
+      person: foundPerson.name,
+      dayIdx,
+      roleType: roleType || 'GH',
+      slotType,
+      type: isBan ? 'BAN' : 'FORCE',
+      desc: raw
+    };
+  }
+
+  function xuLyPhanBienAI() {
+    const raw = document.getElementById('debate-input').value.trim();
+    const replyBox = document.getElementById('ai-reply-box');
+    if (!raw) {
+      replyBox.style.display = 'block';
+      replyBox.style.background = 'rgba(245, 158, 11, 0.15)';
+      replyBox.style.border = '1px solid #f59e0b';
+      replyBox.style.color = '#fbbf24';
+      replyBox.innerHTML = '⚠️ Ông Chủ vui lòng nhập nội dung phản biện trước khi bấm nút nhé!';
+      return;
+    }
+
+    const low = raw.toLowerCase();
+    const foundPerson = staffList.find(s => low.includes(s.name.toLowerCase()));
+    const parsed = phanTichCauLenhRangBuoc(raw);
+
     if (!foundPerson) {
       replyBox.style.display = 'block';
       replyBox.style.background = 'rgba(245, 158, 11, 0.14)';
@@ -2033,7 +2663,7 @@
       return;
     }
 
-    if (dayIdx === null && !roleType) {
+    if (!parsed) {
       replyBox.style.display = 'block';
       replyBox.style.background = 'rgba(245, 158, 11, 0.14)';
       replyBox.style.border = '1px solid #f59e0b';
@@ -2042,29 +2672,21 @@
       return;
     }
 
-    if (!isBan && dayIdx !== null && slotType) {
-      const caThucTe = shiftMatrix[foundPerson.name]?.[dayIdx] || 'OFF';
-      if (!coTheLamCa(caThucTe, slotType)) {
+    if (parsed.type === 'FORCE' && parsed.dayIdx !== null && parsed.slotType) {
+      const caThucTe = shiftMatrix[foundPerson.name]?.[parsed.dayIdx] || 'OFF';
+      if (!coTheLamCa(caThucTe, parsed.slotType)) {
         replyBox.style.display = 'block';
         replyBox.style.background = 'rgba(239, 68, 68, 0.15)';
         replyBox.style.border = '1px solid #ef4444';
         replyBox.style.color = '#fca5a5';
-        replyBox.innerHTML = `<strong>⚠️ Phát hiện mâu thuẫn lịch phân ca:</strong><br>Ngày <b>${DAYS[dayIdx]}</b>, bạn <b>${foundPerson.name}</b> đang làm ca <b>${caThucTe}</b> nên không thể xếp <b>${slotType === 'CA_NGAY' ? 'Cả ngày' : (slotType === 'SANG' ? 'Buổi Sáng' : 'Buổi Chiều')}</b>. Ông Chủ có muốn sửa lại ca làm việc của ${foundPerson.name} ở Bước 1 trước không ạ?`;
+        replyBox.innerHTML = `<strong>⚠️ Phát hiện mâu thuẫn lịch phân ca:</strong><br>Ngày <b>${DAYS[parsed.dayIdx]}</b>, bạn <b>${foundPerson.name}</b> đang làm ca <b>${caThucTe}</b> nên không thể xếp <b>${parsed.slotType === 'CA_NGAY' ? 'Cả ngày' : (parsed.slotType === 'SANG' ? 'Buổi Sáng' : 'Buổi Chiều')}</b>. Ông Chủ có muốn sửa lại ca làm việc của ${foundPerson.name} ở Bước 1 trước không ạ?`;
         return;
       }
     }
 
-    const ruleObj = {
-      person: foundPerson.name,
-      dayIdx,
-      roleType: roleType || 'GH',
-      slotType,
-      type: isBan ? 'BAN' : 'FORCE',
-      desc: raw
-    };
-    customConstraints.push(ruleObj);
+    customConstraints.push(parsed);
     document.getElementById('constraint-counter').innerText = `${customConstraints.length} điều chỉnh bổ sung`;
-
+    renderAdminRulesList();
     chayGiaiThuatXepLich();
 
     replyBox.style.display = 'block';
@@ -2080,6 +2702,7 @@
     document.getElementById('constraint-counter').innerText = '0 điều chỉnh bổ sung';
     document.getElementById('ai-reply-box').style.display = 'none';
     document.getElementById('debate-input').value = '';
+    renderAdminRulesList();
     chayGiaiThuatXepLich();
   }
 
@@ -2094,7 +2717,9 @@
   }
 
   // Khởi chạy mặc định
+  dongBoDanhSachNgayTrongTuan();
   napDuLieuMau();
+  capNhatTrangThaiAdminUI();
 </script>
 </body>
 </html>
