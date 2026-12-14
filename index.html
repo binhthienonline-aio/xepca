@@ -28,7 +28,7 @@
         <h1 class="text-lg font-extrabold text-[#fbbf24] tracking-wide">
           <i class="fa-solid fa-calendar-check mr-1.5"></i>XẾP CA & ĐIỀU PHỐI ĐMX 7266
         </h1>
-        <p class="text-xs text-gray-400">Hòa Hiệp Trung • AI Hiểu Rule, Phản Biện & Giải Ràng Buộc Chuẩn 100%</p>
+        <p class="text-xs text-gray-400">Hòa Hiệp Trung • AI Hiểu Rule, Chia Đều 2-3 Tuần & Phản Biện Chuẩn 100%</p>
       </div>
       <div class="flex items-center gap-2">
         <span id="adminBadge" class="hidden text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-2.5 py-1 rounded-full font-semibold">
@@ -161,26 +161,27 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3 (ID TAB4): QUÉT ẢNH LỊCH -> XẾP CHUẨN RULE -> PHẢN BIỆN -> DÁN LINE ==================== -->
+    <!-- ==================== TAB 3 (ID TAB4): QUÉT ẢNH LỊCH -> CHIA ĐỀU GH & ZALO OA -> PHẢN BIỆN -> DÁN LINE ==================== -->
     <section id="tab4" class="hidden space-y-4">
 
       <!-- BƯỚC 1: TẢI ẢNH LỊCH LÀM VIỆC ĐÃ CHỐT -->
       <div class="card-dark rounded-2xl p-4 space-y-3 border border-[#10b981]/40">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-[#fbbf24]">
-            <i class="fa-solid fa-file-excel mr-1.5"></i>1. Nguồn Lịch Làm Việc Sáng / Chiều
+            <i class="fa-solid fa-file-excel mr-1.5"></i>1. Nguồn Lịch Phân Ca Làm Việc (Ảnh / Tab 2)
           </h2>
           <button onclick="loadExcelSample1412()" class="text-xs text-emerald-400 underline font-semibold">
-            Nạp mẫu Excel 14/12 – 20/12
+            Nạp mẫu ảnh 14/12 – 20/12
           </button>
         </div>
         <p class="text-[11px] text-gray-400">
-          <strong class="text-emerald-400">Rule 1 Chuẩn:</strong> Chỉ người đi làm <strong class="text-emerald-300">Ca Gãy (1245 / 245)</strong> hoặc <strong class="text-sky-300">Full (12345)</strong> mới được giao hàng cả ngày (ưu tiên ca gãy 1245 & 245 vì Ca 1 và Ca 3 không quan trọng). Người làm <strong class="text-amber-300">Ca Chiều (45)</strong> chỉ giao chiều; <strong class="text-sky-300">Ca Sáng (123)</strong> chỉ giao sáng.
+          • <strong class="text-emerald-400">Giao Hàng (14 buổi):</strong> Khớp 100% ca làm việc (ưu tiên ca gãy <strong class="text-emerald-300">1245 / 245</strong> giao cả ngày), chia đều cho đội Kho.<br>
+          • <strong class="text-sky-300">Zalo OA / Fanpage (14 buổi):</strong> <strong class="text-amber-300">Thu Ngân</strong> (Nhi, Lượng, Hiền) mặc định trực <strong class="text-amber-300">T7 & CN</strong>; <strong class="text-emerald-300">đội Kho</strong> chia đều 10 buổi <strong class="text-emerald-300">T2 – T6</strong> và tuyệt đối không trùng ca đang đi giao hàng.
         </p>
 
         <label class="flex flex-col items-center justify-center border-2 border-dashed border-[#364d46] hover:border-[#10b981] rounded-xl p-4 cursor-pointer bg-[#111917]/60 transition">
           <i class="fa-solid fa-cloud-arrow-up text-2xl text-[#10b981] mb-1"></i>
-          <span class="text-xs font-bold text-gray-100">Chạm để tải ảnh Lịch Làm Việc đã chốt (Excel nền trắng)</span>
+          <span class="text-xs font-bold text-gray-100">Chạm để tải ảnh Lịch Phân Ca đã chốt (Excel nền trắng)</span>
           <span class="text-[10px] text-gray-400 mt-0.5">Hoặc bấm nút "Đẩy sang Tab 3" ở Tab 2 để dùng bảng ca vừa chia</span>
           <input type="file" id="excelShiftImageInput" accept="image/*" class="hidden" onchange="handleExcelShiftImage(event)">
         </label>
@@ -199,13 +200,54 @@
         <div id="scannedShiftDetailTable" class="hidden overflow-x-auto"></div>
       </div>
 
-      <!-- BƯỚC 2: CHỌN TUẦN & NGƯỜI GIẢM TẢI GIAO HÀNG (TỐI ĐA 2 BẠN) -->
+      <!-- BƯỚC 2: QUẢN LÝ TỔNG SL NHÂN VIÊN & CHỨC VỤ (BÊN TRÁI: TÊN NV | BÊN PHẢI: KHO / THU NGÂN) -->
+      <div class="card-dark rounded-2xl p-4 space-y-3 border border-[#fbbf24]/40">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-sm font-bold text-[#fbbf24]">
+            <i class="fa-solid fa-users-rectangle mr-1.5"></i>2. Quản Lý Tổng SL Nhân Viên & Chức Vụ
+          </h2>
+          <div class="flex items-center gap-1.5 bg-[#111917] border border-[#2a3b36] px-2.5 py-1 rounded-xl">
+            <span class="text-[11px] text-gray-300">Tổng SL NV:</span>
+            <button onclick="adjustTotalStaffCount(-1)" class="w-6 h-6 rounded-lg bg-[#24332f] hover:bg-red-900/60 text-amber-300 font-extrabold text-xs">-</button>
+            <span id="tab3TotalStaffDisplay" class="text-xs font-extrabold text-emerald-400 px-1.5">8</span>
+            <button onclick="adjustTotalStaffCount(1)" class="w-6 h-6 rounded-lg bg-[#24332f] hover:bg-emerald-900/60 text-emerald-300 font-extrabold text-xs">+</button>
+          </div>
+        </div>
+        <p class="text-[11px] text-gray-400">
+          Khi siêu thị tăng lên 10–11 nhân sự, Ông Chủ thêm hoặc bật tên bên trái, chọn chức vụ <strong>KHO</strong> hoặc <strong>THU NGÂN</strong> bên phải để AI tự chia đều Giao hàng & Zalo OA chuẩn xác.
+        </p>
+
+        <!-- Thêm nhanh 1 nhân viên mới -->
+        <div class="grid grid-cols-12 gap-1.5 bg-[#111917] p-2 rounded-xl border border-[#2a3b36]">
+          <input type="text" id="quickAddEmpName" placeholder="Nhập Tên NV mới (VD: Minh)"
+            class="col-span-6 bg-[#192421] border border-[#2a3b36] rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-[#fbbf24] focus:outline-none">
+          <select id="quickAddEmpRole" class="col-span-4 bg-[#192421] border border-[#2a3b36] rounded-lg px-2 py-1.5 text-xs font-bold text-emerald-400">
+            <option value="KHO_BH">KHO (GH + OA T2-T6)</option>
+            <option value="THU_NGAN">THU NGÂN (OA T7-CN)</option>
+          </select>
+          <button onclick="quickAddStaffFromTab3()" class="col-span-2 btn-emerald rounded-lg text-xs flex items-center justify-center gap-1">
+            <i class="fa-solid fa-plus"></i>Thêm
+          </button>
+        </div>
+
+        <!-- Danh sách 2 cột: Bên trái Tên NV - Bên phải Chức vụ KHO / THU NGÂN -->
+        <div class="bg-[#111917] border border-[#2a3b36] rounded-xl overflow-hidden">
+          <div class="grid grid-cols-12 bg-[#1f2d29] px-3 py-1.5 text-[10px] font-extrabold text-[#fbbf24] uppercase tracking-wider">
+            <div class="col-span-6">Bên Trái: Tên Nhân Viên</div>
+            <div class="col-span-4">Bên Phải: Chức Vụ</div>
+            <div class="col-span-2 text-right">Tính Lịch</div>
+          </div>
+          <div id="tab3StaffRoleMatrix" class="divide-y divide-[#2a3b36] max-h-60 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- BƯỚC 3: CHỌN TUẦN, GIẢM TẢI & SỔ CÂN BẰNG 2-3 TUẦN LIÊN TIẾP -->
       <div class="card-dark rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-[#fbbf24]">
-            <i class="fa-solid fa-arrows-spin mr-1.5"></i>2. Chọn Tuần & Người Giảm Tải Giao Hàng
+            <i class="fa-solid fa-scale-balanced mr-1.5"></i>3. Chọn Tuần & Xếp Bù Cân Bằng 2–3 Tuần Liên Tiếp
           </h2>
-          <span class="text-[10px] bg-amber-500/20 text-[#fbbf24] px-2 py-0.5 rounded font-bold">Tổng 14 buổi GH</span>
+          <span class="text-[10px] bg-amber-500/20 text-[#fbbf24] px-2 py-0.5 rounded font-bold">Tổng 14 GH + 14 OA</span>
         </div>
 
         <div class="grid grid-cols-12 gap-2 items-center">
@@ -223,8 +265,26 @@
             </select>
           </div>
           <div class="col-span-6 bg-[#111917] border border-emerald-700/40 rounded-xl p-2">
-            <div class="text-[10px] text-gray-400">Vòng quay cố định tuần này:</div>
+            <div class="text-[10px] text-gray-400">Giảm tải tự động / Bù lịch sử:</div>
             <div id="lightLoadPersonDisplay" class="text-xs font-extrabold text-emerald-400 mt-0.5">QUYỀN (2 buổi GH)</div>
+          </div>
+        </div>
+
+        <!-- Sổ lưu lịch sử 2-3 tuần gần nhất -->
+        <div id="multiWeekHistoryBox" class="bg-[#111917] border border-sky-800/50 rounded-xl p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between flex-wrap gap-1">
+            <span class="text-[11px] font-bold text-sky-300">
+              <i class="fa-solid fa-clock-rotate-left mr-1"></i>Sổ Cân Bằng 2–3 Tuần Liên Tiếp (<span id="savedWeeksCount">0</span> tuần đã lưu)
+            </span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="saveCurrentScheduleToHistory()" class="text-[10px] bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 px-2 py-0.5 rounded font-bold">
+                <i class="fa-solid fa-floppy-disk mr-1"></i>Lưu Lịch Tuần Này Để Tuần Sau Bù
+              </button>
+              <button onclick="clearWeekHistory()" class="text-[10px] text-red-400 underline">Xóa sổ</button>
+            </div>
+          </div>
+          <div id="multiWeekHistorySummary" class="text-[10px] text-gray-400">
+            Chưa có dữ liệu tuần trước. Sau khi chốt lịch tuần này, bấm "Lưu Lịch Tuần Này" để tuần sau AI tự động chia bù công bằng cho từng bạn.
           </div>
         </div>
 
@@ -234,19 +294,19 @@
             <span id="lightSelectionCount" class="text-[11px] font-bold text-[#fbbf24]">Đã chọn: 1/2</span>
           </div>
           <div id="lightLoadChips" class="flex flex-wrap gap-1.5"></div>
-          <p id="quotaExplainText" class="text-[11px] text-gray-400">Định mức: Quyền giảm tải (2 buổi) • Tân, Cường, Toàn, Nhật mỗi bạn 3 buổi (Tổng 14 buổi).</p>
+          <p id="quotaExplainText" class="text-[11px] text-gray-400"></p>
         </div>
       </div>
 
-      <!-- BƯỚC 3: NÚT XẾP LỊCH CHUẨN RULE (HIỆN 3 CÁCH HOẶC 1 CÁCH NẾU KHÔNG ĐỦ 3) -->
+      <!-- BƯỚC 4: NÚT XẾP LỊCH CHUẨN RULE -->
       <button onclick="generateThreeValidProposals()" class="w-full py-3.5 rounded-2xl btn-amber text-sm shadow-lg flex items-center justify-center gap-2 active:scale-[0.99] transition">
-        <i class="fa-solid fa-wand-magic-sparkles text-base"></i>GIẢI RULE & XẾP LỊCH CHUẨN XÁC TUYỆT ĐỐI
+        <i class="fa-solid fa-wand-magic-sparkles text-base"></i>GIẢI RULE & CHIA ĐỀU GH + ZALO OA CHUẨN 100%
       </button>
 
       <!-- CHẨN ĐOÁN NẾU RÀNG BUỘC MÂU THUẪN -->
       <div id="solverDiagnosticBox" class="hidden card-dark rounded-2xl p-4 border-2 border-red-500/70 space-y-2"></div>
 
-      <!-- BỘ CHỌN PHƯƠNG ÁN HỢP LỆ (3 CÁCH HOẶC 1 CÁCH + BÁO LẠI) -->
+      <!-- BỘ CHỌN PHƯƠNG ÁN HỢP LỆ -->
       <div id="proposalSelectorBox" class="hidden card-dark rounded-2xl p-4 border border-emerald-500/50 space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-1.5">
           <h3 class="text-sm font-extrabold text-emerald-400">
@@ -258,7 +318,7 @@
         <div id="proposalCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-2"></div>
       </div>
 
-      <!-- BƯỚC 4: HỘP THOẠI PHẢN BIỆN AI (ĐẶT NGAY PHÍA TRÊN KHUNG COPY LINE) -->
+      <!-- BƯỚC 5: HỘP THOẠI PHẢN BIỆN AI (ĐẶT NGAY PHÍA TRÊN KHUNG COPY LINE) -->
       <div id="khung-phan-bien-ai" class="card-dark rounded-2xl p-4 border-2 border-sky-500/60 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-extrabold text-sky-400">
@@ -282,28 +342,32 @@
             <i class="fa-solid fa-rotate-left mr-1"></i>Đặt lại
           </button>
         </div>
-        <!-- Vùng AI phản hồi cần làm rõ hoặc đã hiểu & xếp lại -->
         <div id="ket-qua-phan-bien-ai" class="hidden rounded-xl p-3 text-xs leading-relaxed border"></div>
       </div>
 
-      <!-- BƯỚC 5: KHUNG XUẤT BẢN TIN CHUẨN DÁN LINE -->
+      <!-- BƯỚC 6: KHUNG XUẤT BẢN TIN CHUẨN DÁN LINE -->
       <div id="lineOutputCard" class="hidden card-dark rounded-2xl p-4 border-2 border-emerald-500/70 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between flex-wrap gap-2">
           <h3 class="text-sm font-extrabold text-emerald-400">
-            <i class="fa-solid fa-comment-dots mr-1.5"></i>Nội Dung Chuẩn Dán Vào Nhóm Line (<span id="activeProposalTitle">Đề xuất #1</span>)
+            <i class="fa-solid fa-comment-dots mr-1.5"></i>Nội Dung Chuẩn Dán Vào Nhóm Line (<span id="activeProposalTitle">Cách xếp #1</span>)
           </h3>
-          <button onclick="copyLineMessage()" class="px-3.5 py-1.5 rounded-xl btn-emerald text-xs flex items-center gap-1.5 shadow active:scale-95 transition">
-            <i class="fa-solid fa-copy"></i>Sao Chép Dán Line
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button onclick="saveCurrentScheduleToHistory()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/50 text-xs font-bold">
+              <i class="fa-solid fa-floppy-disk mr-1"></i>Chốt & Lưu Tuần
+            </button>
+            <button onclick="copyLineMessage()" class="px-3.5 py-1.5 rounded-xl btn-emerald text-xs flex items-center gap-1.5 shadow active:scale-95 transition">
+              <i class="fa-solid fa-copy"></i>Sao Chép Dán Line
+            </button>
+          </div>
         </div>
-        <textarea id="lineReadyText" rows="19" readonly
+        <textarea id="lineReadyText" rows="21" readonly
           class="w-full bg-[#111917] border border-[#2a3b36] rounded-xl p-3 text-xs text-gray-100 font-sans leading-relaxed focus:outline-none"></textarea>
       </div>
 
-      <!-- BƯỚC 6: BẢNG KIỂM DUYỆT VAR 14 VỊ TRÍ -->
+      <!-- BƯỚC 7: BẢNG KIỂM DUYỆT TRỰC QUAN 3 TIÊU CHÍ CỐT LÕI (DƯỚI CÙNG) -->
       <div id="varReportContainer" class="hidden space-y-3"></div>
 
-      <!-- BƯỚC 7: KIỂM TRA THỦ CÔNG LỊCH CÓ SẴN -->
+      <!-- BƯỚC 8: KIỂM TRA THỦ CÔNG LỊCH CÓ SẴN -->
       <details class="card-dark rounded-2xl p-4">
         <summary class="text-xs font-bold text-gray-300 cursor-pointer">
           <i class="fa-solid fa-magnifying-glass-chart text-[#fbbf24] mr-1.5"></i>Kiểm Duyệt Lịch Giao Hàng & Fanpage/Zalo (Dán Lịch Ngoài Vào Đây)
@@ -340,7 +404,7 @@
       <div class="card-dark rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-bold text-[#fbbf24]">1. Quản Lý Nhân Sự & Chức Danh (Admin)</h3>
-          <span class="text-[11px] text-gray-400">Kho = Giao hàng | Thu Ngân = Lead TT T7-CN</span>
+          <span class="text-[11px] text-gray-400">Kho = GH + OA T2-T6 | Thu Ngân = OA T7-CN</span>
         </div>
         
         <div class="grid grid-cols-12 gap-1.5 bg-[#111917] p-2.5 rounded-xl border border-[#2a3b36]">
@@ -453,10 +517,10 @@
       { id: "R17", title: "Ưu tiên Nhi và Hiền làm ít hơn vì 2 bạn là nữ có con nhỏ", desc: "Ưu tiên Nữ có con nhỏ (giảm nhẹ giờ công nhưng vẫn giữ biên độ cân bằng).", active: true },
       { id: "R19", title: "Ca gãy ưu tiên hơn ca full", desc: "Nếu xếp được ca gãy thì ưu tiên hơn ca full để giảm mệt mỏi cho nhân viên.", active: true },
       { id: "R21", title: "TÂN MUỐN TĂNG CƯỜNG T7, CHỦ NHẬT", desc: "Thứ 7 và Chủ Nhật luôn xếp Tân làm ca gãy hoặc full.", active: true },
-      { id: "R22", title: "MASTER RULE Giao Hàng & Admin Truyền Thông VAR", desc: "Ca 45 chỉ giao chiều; Ca 123 chỉ giao sáng; Ca gãy 1245 & 245 ưu tiên cao nhất giao cả ngày. Không trùng buổi GH và Trực Page. Thu Ngân lead TT T7-CN.", active: true }
+      { id: "R22", title: "MASTER RULE Giao Hàng & Zalo OA Cân Bằng 2-3 Tuần", desc: "Thu ngân mặc định trực Zalo OA T7-CN; nhóm Kho chia đều Giao hàng & Zalo OA T2-T6 (chênh lệch ≤1 buổi), tuyệt đối không trùng ca và tự động xếp bù cân bằng 2-3 tuần liên tiếp.", active: true }
     ];
 
-    let config = JSON.parse(localStorage.getItem("dmx7266_xepca_config_v11")) || {
+    let config = JSON.parse(localStorage.getItem("dmx7266_xepca_config_v12")) || {
       staff: [
         { id: "137501", name: "Lượng", role: "THU_NGAN", active: true },
         { id: "137502", name: "Tân", role: "KHO_BH", active: true },
@@ -481,6 +545,9 @@
       rules: DEFAULT_RULES
     };
 
+    // Sổ lưu lịch sử 2-3 tuần liên tiếp để xếp bù công bằng
+    let multiWeekHistory = JSON.parse(localStorage.getItem("dmx7266_multiweek_history_v1")) || [];
+
     let busyMatrix = {};
     let generatedSchedule = [];
     let variantIndex = 0;
@@ -489,12 +556,14 @@
     let selectedLightLoadPeople = ["Quyền"];
     let validProposals = [];
     let selectedProposalIdx = 0;
-
-    // Ràng buộc bổ sung từ hộp thoại Phản biện AI
     let critiqueLineConstraints = [];
 
     function saveConfigLocal() {
-      localStorage.setItem("dmx7266_xepca_config_v11", JSON.stringify(config));
+      localStorage.setItem("dmx7266_xepca_config_v12", JSON.stringify(config));
+    }
+
+    function saveHistoryLocal() {
+      localStorage.setItem("dmx7266_multiweek_history_v1", JSON.stringify(multiWeekHistory));
     }
 
     function init() {
@@ -505,8 +574,10 @@
       renderStaffQuickChips();
       renderBusyGrid();
       renderStaffManageList();
+      renderTab3StaffRoleMatrix();
       renderMinStaffTable();
       renderRulesList();
+      renderMultiWeekHistoryUI();
       onWeekChange();
     }
 
@@ -613,7 +684,130 @@
       renderStaffQuickChips();
       renderBusyGrid();
       renderStaffManageList();
+      renderTab3StaffRoleMatrix();
       renderLightLoadChips();
+      onWeekChange();
+    }
+
+    // =========================================================================================
+    // QUẢN LÝ NHÂN SỰ & TỔNG SL NHÂN VIÊN NGAY TRÊN TAB 3 (TRÁI: TÊN NV | PHẢI: KHO / THU NGÂN)
+    // =========================================================================================
+    function renderTab3StaffRoleMatrix() {
+      const activeCnt = config.staff.filter(s => s.active).length;
+      const disp = document.getElementById("tab3TotalStaffDisplay");
+      if (disp) disp.innerText = `${activeCnt}/${config.staff.length}`;
+
+      const box = document.getElementById("tab3StaffRoleMatrix");
+      if (!box) return;
+
+      box.innerHTML = config.staff.map((emp, idx) => `
+        <div class="grid grid-cols-12 items-center px-3 py-2 text-xs ${emp.active ? 'bg-[#111917]' : 'bg-[#111917]/40 opacity-60'}">
+          <div class="col-span-6 flex items-center gap-1.5 pr-1">
+            <span class="font-bold ${emp.active ? 'text-gray-100' : 'text-gray-500 line-through'}">${emp.name}</span>
+            ${emp.note ? `<span class="text-[9px] px-1 rounded bg-amber-500/20 text-amber-300">${emp.note}</span>` : ''}
+          </div>
+          <div class="col-span-4 pr-1">
+            <select onchange="changeStaffRoleNoAdmin(${idx}, this.value)"
+              class="w-full bg-[#192421] border border-[#2a3b36] rounded-lg px-2 py-1 text-[11px] font-bold ${emp.role === 'THU_NGAN' ? 'text-[#fbbf24]' : 'text-emerald-400'}">
+              <option value="KHO_BH" ${emp.role === 'KHO_BH' ? 'selected' : ''}>KHO</option>
+              <option value="THU_NGAN" ${emp.role === 'THU_NGAN' ? 'selected' : ''}>THU NGÂN</option>
+            </select>
+          </div>
+          <div class="col-span-2 text-right">
+            <button onclick="toggleStaffActive(${idx})"
+              class="px-2 py-1 rounded-lg text-[10px] font-bold ${emp.active ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-gray-800 text-gray-400'}">
+              ${emp.active ? 'Bật' : 'Tắt'}
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function changeStaffRoleNoAdmin(idx, newRole) {
+      config.staff[idx].role = newRole;
+      saveConfigLocal();
+      renderStaffQuickChips();
+      renderBusyGrid();
+      renderStaffManageList();
+      renderTab3StaffRoleMatrix();
+      renderLightLoadChips();
+      onWeekChange();
+      Swal.fire({
+        toast: true, position: "top", icon: "success",
+        title: `Đã đổi ${config.staff[idx].name} sang chức vụ ${newRole === 'THU_NGAN' ? 'THU NGÂN' : 'KHO'}!`,
+        showConfirmButton: false, timer: 1800
+      });
+    }
+
+    function adjustTotalStaffCount(delta) {
+      if (delta > 0) {
+        const firstInactiveIdx = config.staff.findIndex(s => !s.active);
+        if (firstInactiveIdx >= 0) {
+          toggleStaffActive(firstInactiveIdx);
+          Swal.fire({
+            toast: true, position: "top", icon: "success",
+            title: `Đã kích hoạt thêm ${config.staff[firstInactiveIdx].name} vào lịch tuần này!`,
+            showConfirmButton: false, timer: 1800
+          });
+        } else {
+          document.getElementById("quickAddEmpName").focus();
+          Swal.fire({
+            toast: true, position: "top", icon: "info",
+            title: "Tất cả nhân sự hiện có đều đang bật. Hãy nhập tên nhân sự mới ở ô bên dưới để thêm!",
+            showConfirmButton: false, timer: 2400
+          });
+        }
+      } else {
+        const activeIndices = config.staff.map((s, i) => s.active ? i : -1).filter(i => i >= 0);
+        if (activeIndices.length <= 4) {
+          Swal.fire({ toast: true, position: "top", icon: "warning", title: "Cần tối thiểu 4 nhân sự hoạt động!", showConfirmButton: false, timer: 1800 });
+          return;
+        }
+        const lastActiveIdx = activeIndices[activeIndices.length - 1];
+        const removedName = config.staff[lastActiveIdx].name;
+        toggleStaffActive(lastActiveIdx);
+        Swal.fire({
+          toast: true, position: "top", icon: "info",
+          title: `Đã tạm ẩn ${removedName} khỏi lịch tuần này!`,
+          showConfirmButton: false, timer: 1800
+        });
+      }
+    }
+
+    function quickAddStaffFromTab3() {
+      const nameInput = document.getElementById("quickAddEmpName");
+      const roleInput = document.getElementById("quickAddEmpRole");
+      const name = nameInput.value.trim();
+      const role = roleInput.value;
+
+      if (!name) {
+        Swal.fire({ toast: true, position: "top", icon: "warning", title: "Vui lòng nhập Tên nhân viên!", showConfirmButton: false, timer: 1800 });
+        return;
+      }
+      if (config.staff.some(s => s.name.toLowerCase() === name.toLowerCase())) {
+        Swal.fire({ toast: true, position: "top", icon: "warning", title: `Nhân viên "${name}" đã có trong danh sách!`, showConfirmButton: false, timer: 2000 });
+        return;
+      }
+
+      const newId = "NV" + Math.floor(1000 + Math.random() * 9000);
+      config.staff.push({ id: newId, name, role, active: true });
+      busyMatrix[newId] = {};
+      DAYS.forEach(d => { busyMatrix[newId][d.code] = [0, 0, 0, 0, 0]; });
+      saveConfigLocal();
+
+      nameInput.value = "";
+      renderStaffQuickChips();
+      renderBusyGrid();
+      renderStaffManageList();
+      renderTab3StaffRoleMatrix();
+      renderLightLoadChips();
+      onWeekChange();
+
+      Swal.fire({
+        toast: true, position: "top", icon: "success",
+        title: `Đã thêm ${name} (${role === 'THU_NGAN' ? 'THU NGÂN' : 'KHO'})!`,
+        showConfirmButton: false, timer: 2000
+      });
     }
 
     function renderBusyGrid() {
@@ -769,7 +963,7 @@
     }
 
     // =========================================================================================
-    // AI RULE BRAIN: HIỂU CẢ RULE BẮT BUỘC (MUST), RULE CẤM (FORBID), BẢNG CA & GH/FANPAGE
+    // AI RULE BRAIN: HIỂU CẢ RULE BẮT BUỘC (MUST), RULE CẤM (FORBID), BẢNG CA & GH/ZALO OA
     // =========================================================================================
     function extractSingleRuleConstraint(textRaw) {
       const text = textRaw.toLowerCase().trim();
@@ -838,7 +1032,6 @@
       if (matchedStaff.length > 0 && (isDeliveryMention || isAdminMention || noFullDayDelivery)) {
         const targetDays = effectiveDays.length > 0 ? effectiveDays : DAYS.map(d => d.code);
 
-        // Nếu câu nói "chỉ giao chiều" -> Cấm buổi Sáng & Ưu tiên buổi Chiều
         if (isOnlySession && matchedSessions.length === 1) {
           const allowedSess = matchedSessions[0];
           const forbiddenSess = allowedSess === "sang" ? "chieu" : "sang";
@@ -1316,7 +1509,7 @@
       generateThreeValidProposals();
       Swal.fire({
         toast: true, position: "top", icon: "success",
-        title: `Đã đồng bộ Phương án #${variantIndex} sang Tab 3 và giải lịch chuẩn Rule!`,
+        title: `Đã đồng bộ Phương án #${variantIndex} sang Tab 3 và chia đều GH + Zalo OA!`,
         showConfirmButton: false, timer: 2400
       });
     }
@@ -1424,7 +1617,7 @@
     }
 
     // =========================================================================================
-    // TAB 3 (ID TAB4): RULE 1 CHUẨN XÁC + ƯU TIÊN CA GÃY 1245/245 + PHẢN BIỆN AI
+    // TAB 3 (ID TAB4): CHIA ĐỀU ZALO OA (TRỪ THU NGÂN T7-CN) + CÂN BẰNG 2-3 TUẦN LIÊN TIẾP
     // =========================================================================================
 
     function loadExcelSample1412(notify = true) {
@@ -1552,11 +1745,11 @@
       renderScannedShiftDetailTable();
     }
 
-    // Trả về thông tin ca chi tiết của nhân viên trong ngày: mã ca (VD: "1245", "245", "45"), loại ca, quyền Sáng/Chiều/Cả Ngày
     function getStaffDayShiftProfile(empName, dayCode) {
       const emp = config.staff.find(s => s.name === empName);
       if (!emp) return { code: "OFF", coMatSang: false, coMatChieu: false, laCaGayUuTien: false, laFull: false };
       const sh = scannedActualShifts[emp.id];
+      // Nếu là nhân viên mới thêm chưa có trong ảnh quét, mặc định khả dụng cả ngày
       if (!sh || !sh[dayCode]) {
         return { code: "12345", coMatSang: true, coMatChieu: true, laCaGayUuTien: false, laFull: true };
       }
@@ -1567,10 +1760,8 @@
       }
       const code = activeNums.length > 0 ? activeNums.join("") : "OFF";
 
-      // Ca 1 và Ca 3 không quan trọng khi làm ca gãy 1245 hoặc 245:
-      // Buổi sáng có mặt khi đi làm Ca 1, 2 hoặc 3 (trong thực tế ca sáng chuẩn là 123, ca gãy là 1245 / 245)
+      // Ca 1 và Ca 3 không quan trọng khi làm ca gãy 1245 hoặc 245
       const coMatSang = (m[0] === 1 && m[1] === 1 && m[2] === 1) || code === "1245" || code === "245";
-      // Buổi chiều có mặt khi đi làm đủ Ca 4 và Ca 5
       const coMatChieu = (m[3] === 1 && m[4] === 1);
       const laCaGayUuTien = (code === "1245" || code === "245");
       const laFull = (code === "12345");
@@ -1612,17 +1803,132 @@
       box.innerHTML = html;
     }
 
+    // =========================================================================================
+    // LỊCH SỬ 2-3 TUẦN LIÊN TIẾP & TỰ ĐỘNG TÍNH BÙ CÔNG BẰNG
+    // =========================================================================================
+    function getCumulativeHistoryCounts(excludeWeekKey) {
+      // Lấy tối đa 2-3 tuần gần nhất trước tuần hiện tại
+      const pastWeeks = multiWeekHistory
+        .filter(w => w.weekKey !== excludeWeekKey)
+        .slice(-3);
+
+      const cumGH = {};
+      const cumOA = {};
+      config.staff.forEach(s => {
+        cumGH[s.name] = 0;
+        cumOA[s.name] = 0;
+      });
+
+      pastWeeks.forEach(w => {
+        Object.entries(w.ghCounts || {}).forEach(([name, cnt]) => {
+          cumGH[name] = (cumGH[name] || 0) + cnt;
+        });
+        Object.entries(w.oaCounts || {}).forEach(([name, cnt]) => {
+          cumOA[name] = (cumOA[name] || 0) + cnt;
+        });
+      });
+
+      return { pastWeeks, cumGH, cumOA };
+    }
+
+    function renderMultiWeekHistoryUI() {
+      const cntEl = document.getElementById("savedWeeksCount");
+      const sumEl = document.getElementById("multiWeekHistorySummary");
+      if (!cntEl || !sumEl) return;
+
+      cntEl.innerText = multiWeekHistory.length;
+      if (multiWeekHistory.length === 0) {
+        sumEl.innerHTML = 'Chưa có dữ liệu tuần trước. Sau khi chốt lịch tuần này, bấm <strong>"Lưu Lịch Tuần Này Để Tuần Sau Bù"</strong> để AI tự động chia bù công bằng cho 2–3 tuần liên tiếp.';
+        return;
+      }
+
+      const recent = multiWeekHistory.slice(-3);
+      const { cumGH, cumOA } = getCumulativeHistoryCounts("__NONE__");
+      const activeNames = config.staff.filter(s => s.active).map(s => s.name);
+
+      const tags = activeNames.map(n =>
+        `<span class="inline-block bg-[#192421] border border-[#2a3b36] rounded px-1.5 py-0.5 mr-1 mb-1 text-[10px]">
+          <strong class="text-gray-200">${n}</strong>: <span class="text-amber-300">${cumGH[n] || 0} GH</span> / <span class="text-emerald-300">${cumOA[n] || 0} OA</span>
+        </span>`
+      ).join("");
+
+      sumEl.innerHTML = `
+        <div class="text-sky-300 font-semibold mb-1">Đã lưu ${recent.length} tuần gần nhất (${recent.map(w => w.shortRange).join(", ")}):</div>
+        <div>${tags}</div>
+      `;
+    }
+
+    function saveCurrentScheduleToHistory() {
+      if (!validProposals || validProposals.length === 0) {
+        Swal.fire({ toast: true, position: "top", icon: "warning", title: "Hãy bấm Giải Rule để tạo lịch trước khi lưu!", showConfirmButton: false, timer: 2000 });
+        return;
+      }
+      const prop = validProposals[selectedProposalIdx];
+      const weekKey = document.getElementById("weekSelector").value;
+      const shortRange = prop.shortRange;
+
+      const record = {
+        weekKey,
+        shortRange,
+        ghCounts: { ...prop.audit.delivCounts },
+        oaCounts: { ...prop.audit.adminCounts },
+        savedAt: new Date().toISOString()
+      };
+
+      const existingIdx = multiWeekHistory.findIndex(w => w.weekKey === weekKey);
+      if (existingIdx >= 0) {
+        multiWeekHistory[existingIdx] = record;
+      } else {
+        multiWeekHistory.push(record);
+      }
+      if (multiWeekHistory.length > 6) multiWeekHistory.shift();
+
+      saveHistoryLocal();
+      renderMultiWeekHistoryUI();
+
+      Swal.fire({
+        icon: "success",
+        title: `Đã Lưu Lịch Tuần ${shortRange} Vào Sổ Cân Bằng!`,
+        text: "Sang tuần sau, hệ thống sẽ tự động đối chiếu số buổi Giao hàng & Zalo OA của tuần này để xếp bù công bằng cho mọi người.",
+        background: "#192421", color: "#fff", confirmButtonColor: "#10b981"
+      });
+    }
+
+    function clearWeekHistory() {
+      multiWeekHistory = [];
+      saveHistoryLocal();
+      renderMultiWeekHistoryUI();
+      Swal.fire({ toast: true, position: "top", icon: "info", title: "Đã xóa sổ lịch sử các tuần!", showConfirmButton: false, timer: 1800 });
+    }
+
     function getLightLoadPersonForWeek(mondayStr) {
+      const warehousePool = config.staff.filter(s => s.active && s.role !== "THU_NGAN").map(s => s.name);
+      const pool = warehousePool.length > 0 ? warehousePool : FIXED_DELIVERY_ROTATION;
+
+      // Nếu đã có dữ liệu lịch sử 2-3 tuần trước, ưu tiên giảm tải cho người làm nhiều buổi GH + OA nhất
+      const { pastWeeks, cumGH, cumOA } = getCumulativeHistoryCounts(mondayStr);
+      if (pastWeeks.length > 0) {
+        const sortedByLoad = [...pool].sort((a, b) => {
+          const loadA = (cumGH[a] || 0) * 1.2 + (cumOA[a] || 0);
+          const loadB = (cumGH[b] || 0) * 1.2 + (cumOA[b] || 0);
+          return loadB - loadA;
+        });
+        return sortedByLoad[0];
+      }
+
       const selectedDate = new Date(mondayStr + "T00:00:00");
       const diffWeeks = Math.round((selectedDate - ANCHOR_MONDAY) / (7 * 24 * 60 * 60 * 1000));
-      const idx = ((diffWeeks % FIXED_DELIVERY_ROTATION.length) + FIXED_DELIVERY_ROTATION.length) % FIXED_DELIVERY_ROTATION.length;
-      return FIXED_DELIVERY_ROTATION[idx];
+      const idx = ((diffWeeks % pool.length) + pool.length) % pool.length;
+      return pool[idx];
     }
 
     function onWeekChange() {
       const weekVal = document.getElementById("weekSelector").value;
       const lightPerson = getLightLoadPersonForWeek(weekVal);
-      document.getElementById("lightLoadPersonDisplay").innerText = `${lightPerson.toUpperCase()} (2 buổi GH)`;
+      const { pastWeeks } = getCumulativeHistoryCounts(weekVal);
+      document.getElementById("lightLoadPersonDisplay").innerText = pastWeeks.length > 0
+        ? `${lightPerson.toUpperCase()} (Bù giảm tải tuần trước)`
+        : `${lightPerson.toUpperCase()} (Vòng quay tuần)`;
       selectedLightLoadPeople = [lightPerson];
       renderLightLoadChips();
     }
@@ -1648,15 +1954,9 @@
       document.getElementById("lightSelectionCount").innerText = `Đã chọn: ${selectedLightLoadPeople.length}/2`;
 
       const explain = document.getElementById("quotaExplainText");
-      if (selectedLightLoadPeople.length === 0) {
-        explain.innerText = "Chưa chọn người giảm tải: 5 bạn chia đều 14 buổi (4 bạn 3 buổi, 1 bạn 2 buổi).";
-      } else if (selectedLightLoadPeople.length === 1) {
-        const others = list.filter(n => !selectedLightLoadPeople.includes(n));
-        explain.innerText = `Định mức: ${selectedLightLoadPeople[0]} giảm tải (2 buổi) • ${others.join(", ")} mỗi bạn 3 buổi (Tổng 14 buổi).`;
-      } else {
-        const others = list.filter(n => !selectedLightLoadPeople.includes(n));
-        explain.innerText = `Định mức 2 bạn giảm tải: ${selectedLightLoadPeople.join(" & ")} mỗi bạn 2 buổi • ${others.join(", ")} chia đều 10 buổi còn lại (Tổng 14 buổi).`;
-      }
+      const targetQuota = buildTargetDeliveryQuotas(list, document.getElementById("weekSelector").value);
+      const quotaSummary = list.map(n => `${n}: ${targetQuota[n]}b`).join(" • ");
+      explain.innerText = `Định mức Giao hàng (14 buổi / ${list.length} NV Kho): ${quotaSummary}.`;
     }
 
     function toggleLightLoadPerson(name) {
@@ -1721,33 +2021,48 @@
       return `${pad(start.getDate())}/${pad(start.getMonth() + 1)} - ${pad(end.getDate())}/${pad(end.getMonth() + 1)}`;
     }
 
+    // Chia đều 14 buổi Giao hàng cho bất kỳ số lượng nhân viên Kho nào (5, 6, 7, 8 người...) + tính bù lịch sử 2-3 tuần
     function buildTargetDeliveryQuotas(deliveryPool, weekVal) {
+      const nCount = deliveryPool.length;
       const targetQuota = {};
-      if (selectedLightLoadPeople.length === 1) {
-        deliveryPool.forEach(n => { targetQuota[n] = selectedLightLoadPeople.includes(n) ? 2 : 3; });
-      } else if (selectedLightLoadPeople.length === 2) {
-        selectedLightLoadPeople.forEach(n => { targetQuota[n] = 2; });
-        const fullLoaders = deliveryPool.filter(n => !selectedLightLoadPeople.includes(n));
-        fullLoaders.sort((a, b) => {
-          let availA = 0, availB = 0;
-          DAYS.forEach(d => {
-            if (checkStaffAvailableSession(a, d.code, "sang")) availA++;
-            if (checkStaffAvailableSession(a, d.code, "chieu")) availA++;
-            if (checkStaffAvailableSession(b, d.code, "sang")) availB++;
-            if (checkStaffAvailableSession(b, d.code, "chieu")) availB++;
-          });
-          return availB - availA;
+      if (nCount === 0) return targetQuota;
+
+      const totalSessions = 14;
+      const base = Math.floor(totalSessions / nCount);
+      const remainder = totalSessions % nCount;
+
+      const { cumGH } = getCumulativeHistoryCounts(weekVal);
+
+      // Sắp xếp thứ tự ưu tiên nhận phần dư (+1 buổi):
+      // 1. Người KHÔNG nằm trong nhóm giảm tải được chọn ưu tiên trước
+      // 2. Trong cùng nhóm, người có tổng GH 2-3 tuần trước ÍT HƠN sẽ nhận thêm buổi để bù cân bằng
+      const ranked = [...deliveryPool].sort((a, b) => {
+        const lightA = selectedLightLoadPeople.includes(a) ? 1 : 0;
+        const lightB = selectedLightLoadPeople.includes(b) ? 1 : 0;
+        if (lightA !== lightB) return lightA - lightB;
+
+        const histDiff = (cumGH[a] || 0) - (cumGH[b] || 0);
+        if (histDiff !== 0) return histDiff;
+
+        let availA = 0, availB = 0;
+        DAYS.forEach(d => {
+          if (checkStaffAvailableSession(a, d.code, "sang")) availA++;
+          if (checkStaffAvailableSession(a, d.code, "chieu")) availA++;
+          if (checkStaffAvailableSession(b, d.code, "sang")) availB++;
+          if (checkStaffAvailableSession(b, d.code, "chieu")) availB++;
         });
-        fullLoaders.forEach((n, idx) => { targetQuota[n] = (idx === 0) ? 4 : 3; });
-      } else {
-        const defaultLight = getLightLoadPersonForWeek(weekVal);
-        deliveryPool.forEach(n => { targetQuota[n] = (n === defaultLight) ? 2 : 3; });
-      }
+        return availB - availA;
+      });
+
+      ranked.forEach((name, idx) => {
+        targetQuota[name] = base + (idx < remainder ? 1 : 0);
+      });
+
       return targetQuota;
     }
 
     // =========================================================================================
-    // HÀM KIỂM DUYỆT VAR ĐỒNG NHẤT (RULE 1 + RULE 2 + RULE 3)
+    // HÀM KIỂM DUYỆT VAR ĐỒNG NHẤT (KIỂM TRA ĐỀU ZALO OA + GH + KHÔNG TRÙNG CA)
     // =========================================================================================
     function evaluateDeliveryAndAdminPlans(delivMap, adminMap, targetQuota, deliveryPool, cashierPool, policy) {
       const errors = [];
@@ -1769,12 +2084,12 @@
             if (delivCounts.hasOwnProperty(name)) {
               delivCounts[name]++;
             } else {
-              errors.push(`Nhân sự "${name}" trong lịch Giao hàng (${dc}) không thuộc nhóm Kho Giao hàng.`);
+              errors.push(`Nhân sự "${name}" trong lịch Giao hàng (${dc}) không thuộc nhóm KHO.`);
             }
             const prof = getStaffDayShiftProfile(name, dc);
             const hasSession = sess === "sang" ? prof.coMatSang : prof.coMatChieu;
             if (!hasSession) {
-              errors.push(`SAI RULE 1 (${dc} ${sessLabel}): <strong>${name}</strong> đi làm ca <strong>${prof.code}</strong> (không có ca ${sessLabel}) nhưng lại xếp Giao hàng.`);
+              errors.push(`SAI CA PHÂN CÔNG (${dc} ${sessLabel}): <strong>${name}</strong> đi làm ca <strong>${prof.code}</strong> (không có ca ${sessLabel}) nhưng lại xếp Giao hàng.`);
             }
             if (isLineTaskForbiddenByRule(name, dc, sess, "GH", policy)) {
               errors.push(`VI PHẠM RULE / PHẢN BIỆN: <strong>${name}</strong> bị cấm Giao hàng vào <strong>${dc} buổi ${sessLabel}</strong>.`);
@@ -1782,7 +2097,6 @@
           });
         });
 
-        // Kiểm tra giao cả ngày (Sáng & Chiều cùng 1 người)
         const dSang = delivMap[dc].sang || [];
         const dChieu = delivMap[dc].chieu || [];
         const fullDayPeople = dSang.filter(n => dChieu.includes(n));
@@ -1790,11 +2104,11 @@
         fullDayPeople.forEach(name => {
           const prof = getStaffDayShiftProfile(name, dc);
           if (!prof.coMatSang || !prof.coMatChieu) {
-            errors.push(`SAI RULE 1 (${dc} Cả Ngày): <strong>${name}</strong> chỉ làm ca <strong>${prof.code}</strong>, không thể xếp Giao hàng cả ngày.`);
+            errors.push(`SAI CA PHÂN CÔNG (${dc} Cả Ngày): <strong>${name}</strong> chỉ làm ca <strong>${prof.code}</strong>, không thể xếp Giao hàng cả ngày.`);
           } else if (prof.laCaGayUuTien) {
-            totalScore += 100; // Ưu tiên cao nhất ca gãy 1245 / 245 giao cả ngày
+            totalScore += 100;
           } else if (prof.laFull) {
-            totalScore += 50;  // Ca full xếp sau ca gãy
+            totalScore += 50;
           }
           if (hasMaxOneGhPerDayRule(name, policy)) {
             errors.push(`VI PHẠM RULE RIÊNG: <strong>${name}</strong> chỉ được giao hàng tối đa 1 buổi/ngày nhưng ngày <strong>${dc}</strong> xếp cả ngày.`);
@@ -1810,7 +2124,7 @@
         const actual = delivCounts[name] || 0;
         if (actual !== expected) {
           const isLight = selectedLightLoadPeople.includes(name);
-          errors.push(`Sai định mức ${isLight ? 'giảm tải ' : ''}của <strong>${name}</strong>: cần <strong>${expected} buổi</strong>, thực tế <strong>${actual} buổi</strong>.`);
+          errors.push(`Chưa chia đều Giao hàng cho <strong>${name}</strong>: định mức <strong>${expected} buổi</strong>, thực tế <strong>${actual} buổi</strong>.`);
         }
       });
 
@@ -1826,30 +2140,30 @@
         const clashChieu = dChieu.filter(n => aChieu.includes(n));
 
         if (clashSang.length > 0) {
-          errors.push(`TRÙNG CA VAR — <strong>${dc} Buổi Sáng</strong>: <strong>${clashSang[0]}</strong> vừa Giao hàng vừa trực Fanpage/Zalo OA.`);
+          errors.push(`TRÙNG 2 VIỆC CÙNG 1 CA — <strong>${dc} Buổi Sáng</strong>: <strong>${clashSang[0]}</strong> vừa đi Giao hàng vừa trực Zalo OA / Fanpage.`);
         }
         if (clashChieu.length > 0) {
-          errors.push(`TRÙNG CA VAR — <strong>${dc} Buổi Chiều</strong>: <strong>${clashChieu[0]}</strong> vừa Giao hàng vừa trực Fanpage/Zalo OA.`);
+          errors.push(`TRÙNG 2 VIỆC CÙNG 1 CA — <strong>${dc} Buổi Chiều</strong>: <strong>${clashChieu[0]}</strong> vừa đi Giao hàng vừa trực Zalo OA / Fanpage.`);
         }
 
-        if (aSang.length === 0) errors.push(`Thiếu nhân sự trực Fanpage/Zalo OA vào ${dc} buổi Sáng.`);
-        if (aChieu.length === 0) errors.push(`Thiếu nhân sự trực Fanpage/Zalo OA vào ${dc} buổi Chiều.`);
+        if (aSang.length === 0) errors.push(`Thiếu nhân sự trực Zalo OA / Fanpage vào ${dc} buổi Sáng.`);
+        if (aChieu.length === 0) errors.push(`Thiếu nhân sự trực Zalo OA / Fanpage vào ${dc} buổi Chiều.`);
 
         aSang.forEach(n => {
           if (!checkStaffAvailableSession(n, dc, "sang")) {
-            errors.push(`SAI CA LÀM VIỆC: <strong>${n}</strong> không có ca Sáng ngày <strong>${dc}</strong> nhưng xếp Fanpage/Zalo OA.`);
+            errors.push(`SAI CA PHÂN CÔNG (${dc} Sáng): <strong>${n}</strong> không có ca Sáng nhưng xếp trực Zalo OA.`);
           }
           if (isLineTaskForbiddenByRule(n, dc, "sang", "ADMIN", policy)) {
-            errors.push(`VI PHẠM RULE / PHẢN BIỆN: <strong>${n}</strong> bị cấm trực Fanpage/Zalo OA vào <strong>${dc} buổi Sáng</strong>.`);
+            errors.push(`VI PHẠM RULE / PHẢN BIỆN: <strong>${n}</strong> bị cấm trực Zalo OA vào <strong>${dc} buổi Sáng</strong>.`);
           }
         });
 
         aChieu.forEach(n => {
           if (!checkStaffAvailableSession(n, dc, "chieu")) {
-            errors.push(`SAI CA LÀM VIỆC: <strong>${n}</strong> không có ca Chiều ngày <strong>${dc}</strong> nhưng xếp Fanpage/Zalo OA.`);
+            errors.push(`SAI CA PHÂN CÔNG (${dc} Chiều): <strong>${n}</strong> không có ca Chiều nhưng xếp trực Zalo OA.`);
           }
           if (isLineTaskForbiddenByRule(n, dc, "chieu", "ADMIN", policy)) {
-            errors.push(`VI PHẠM RULE / PHẢN BIỆN: <strong>${n}</strong> bị cấm trực Fanpage/Zalo OA vào <strong>${dc} buổi Chiều</strong>.`);
+            errors.push(`VI PHẠM RULE / PHẢN BIỆN: <strong>${n}</strong> bị cấm trực Zalo OA vào <strong>${dc} buổi Chiều</strong>.`);
           }
         });
 
@@ -1868,35 +2182,108 @@
         });
       });
 
+      // Kiểm tra chia đều Zalo OA (10 buổi T2-T6 cho nhóm Kho, 4 buổi T7-CN cho nhóm Thu Ngân)
       const adminCounts = {};
+      const warehouseOACounts = {};
+      const cashierOACounts = {};
+      deliveryPool.forEach(n => { warehouseOACounts[n] = 0; adminCounts[n] = 0; });
+      cashierPool.forEach(n => { cashierOACounts[n] = 0; adminCounts[n] = 0; });
+
       let totalAdminSessions = 0;
       DAYS.forEach(d => {
+        const isWeekend = (d.code === "T7" || d.code === "CN");
         ["sang", "chieu"].forEach(sess => {
           (adminMap[d.code][sess] || []).forEach(name => {
             adminCounts[name] = (adminCounts[name] || 0) + 1;
             totalAdminSessions++;
+            if (isWeekend && cashierPool.includes(name)) {
+              cashierOACounts[name] = (cashierOACounts[name] || 0) + 1;
+            } else if (deliveryPool.includes(name)) {
+              warehouseOACounts[name] = (warehouseOACounts[name] || 0) + 1;
+            }
           });
         });
       });
 
+      // Kiểm tra chênh lệch Zalo OA nhóm Kho (chênh tối đa 1 buổi)
+      const whVals = Object.values(warehouseOACounts);
+      const oaSpreadKho = whVals.length > 1 ? (Math.max(...whVals) - Math.min(...whVals)) : 0;
+      if (oaSpreadKho > 1) {
+        errors.push(`Zalo OA nhóm Kho chưa chia đều (chênh lệch ${oaSpreadKho} buổi: ${deliveryPool.map(n => `${n} ${warehouseOACounts[n]}b`).join(", ")}).`);
+      }
+
+      // Kiểm tra chênh lệch Zalo OA nhóm Thu Ngân T7-CN (chênh tối đa 1 buổi)
+      const tnVals = Object.values(cashierOACounts);
+      const oaSpreadTN = tnVals.length > 1 ? (Math.max(...tnVals) - Math.min(...tnVals)) : 0;
+      if (oaSpreadTN > 1) {
+        errors.push(`Zalo OA Thu Ngân T7-CN chưa chia đều (chênh lệch ${oaSpreadTN} buổi: ${cashierPool.map(n => `${n} ${cashierOACounts[n]}b`).join(", ")}).`);
+      }
+
+      const passShift100 = !errors.some(e => e.includes("SAI CA PHÂN CÔNG"));
+      const passFairShare = !errors.some(e => e.includes("Chưa chia đều") || e.includes("chưa chia đều") || e.includes("Tổng số buổi"));
+      const passNoClash = !errors.some(e => e.includes("TRÙNG 2 VIỆC CÙNG 1 CA"));
+
       return {
-        passRule1: errors.filter(e => e.includes("RULE 1") || e.includes("định mức")).length === 0,
-        passRule2: errors.filter(e => e.includes("TRÙNG CA VAR")).length === 0,
+        passShift100,
+        passFairShare,
+        passNoClash,
+        passRule1: passShift100 && passFairShare,
+        passRule2: passNoClash,
         passRule3: errors.length === 0,
         errors,
         delivCounts,
         totalDelivSessions,
         varRows,
         adminCounts,
+        warehouseOACounts,
+        cashierOACounts,
+        oaSpreadKho,
+        oaSpreadTN,
         totalAdminSessions,
         totalScore
       };
     }
 
     // =========================================================================================
-    // BỘ GIẢI MRV BACKTRACKING + ƯU TIÊN CA GÃY 1245 / 245 + LỌC 3 PHƯƠNG ÁN CHUẨN
+    // BỘ GIẢI BACKTRACKING KÉP: CHIA ĐỀU 100% GIAO HÀNG + CHIA ĐỀU 100% ZALO OA (KHÔNG TRÙNG CA)
     // =========================================================================================
-    function solveSingleExactProposal(modeIndex, deliveryPool, cashierPool, targetQuota, policy, existingSignatures) {
+    function solveSingleExactProposal(modeIndex, deliveryPool, cashierPool, targetQuota, policy, existingSignatures, weekVal) {
+      const { cumOA } = getCumulativeHistoryCounts(weekVal);
+
+      // 1. Tạo định mức cứng cho Zalo OA:
+      // - T7 & CN (4 buổi): Chia đều cho Thu Ngân (Nhi, Lượng, Hiền...), bù người tuần trước trực ít hơn
+      const weekendQuotaOA = {};
+      if (cashierPool.length > 0) {
+        const wTotal = 4;
+        const wBase = Math.floor(wTotal / cashierPool.length);
+        const wRem = wTotal % cashierPool.length;
+        const rankedTN = [...cashierPool].sort((a, b) => {
+          const histDiff = (cumOA[a] || 0) - (cumOA[b] || 0);
+          if (histDiff !== 0) return histDiff;
+          return ((cashierPool.indexOf(a) + modeIndex) % cashierPool.length) - ((cashierPool.indexOf(b) + modeIndex) % cashierPool.length);
+        });
+        rankedTN.forEach((n, idx) => {
+          weekendQuotaOA[n] = wBase + (idx < wRem ? 1 : 0);
+        });
+      }
+
+      // - T2 đến T6 (10 buổi): Chia đều cho đội Kho (5 người -> mỗi bạn đúng 2 buổi; 6 người -> 4 bạn 2 buổi, 2 bạn 1 buổi)
+      const weekdayQuotaOA = {};
+      if (deliveryPool.length > 0) {
+        const dTotal = 10;
+        const dBase = Math.floor(dTotal / deliveryPool.length);
+        const dRem = dTotal % deliveryPool.length;
+        const rankedKho = [...deliveryPool].sort((a, b) => {
+          const histDiff = (cumOA[a] || 0) - (cumOA[b] || 0);
+          if (histDiff !== 0) return histDiff;
+          return ((deliveryPool.indexOf(a) + modeIndex) % deliveryPool.length) - ((deliveryPool.indexOf(b) + modeIndex) % deliveryPool.length);
+        });
+        rankedKho.forEach((n, idx) => {
+          weekdayQuotaOA[n] = dBase + (idx < dRem ? 1 : 0);
+        });
+      }
+
+      // 2. Giải Backtracking Giao Hàng (14 buổi)
       const slots = [];
       DAYS.forEach(d => {
         ["sang", "chieu"].forEach(sess => {
@@ -1908,32 +2295,29 @@
         });
       });
 
-      // MRV: Giải ô ít ứng viên nhất trước
       slots.sort((a, b) => a.validCount - b.validCount);
 
       const delivPlan = {};
       DAYS.forEach(d => { delivPlan[d.code] = { sang: null, chieu: null }; });
-      const remQuota = { ...targetQuota };
+      const remQuotaGH = { ...targetQuota };
 
-      function hasValidAdminFallback(dayCode, sess, ghPerson) {
-        const allActive = [...cashierPool, ...deliveryPool];
-        return allActive.some(n =>
+      function hasValidAdminCandidate(dayCode, sess, ghPerson) {
+        const isWeekend = (dayCode === "T7" || dayCode === "CN");
+        const pool = (isWeekend && cashierPool.length > 0) ? cashierPool : deliveryPool;
+        return pool.some(n =>
           n !== ghPerson &&
           checkStaffAvailableSession(n, dayCode, sess) &&
           !isLineTaskForbiddenByRule(n, dayCode, sess, "ADMIN", policy)
         );
       }
 
-      let backtrackSteps = 0;
-      const MAX_STEPS = 15000;
-
+      let stepsGH = 0;
       function backtrackGH(slotIdx) {
         if (slotIdx === slots.length) return true;
-        if (++backtrackSteps > MAX_STEPS) return false;
+        if (++stepsGH > 15000) return false;
 
-        // Forward checking
         for (const n of deliveryPool) {
-          if (remQuota[n] > 0) {
+          if (remQuotaGH[n] > 0) {
             let futureAvail = 0;
             for (let k = slotIdx; k < slots.length; k++) {
               const s = slots[k];
@@ -1941,7 +2325,7 @@
                 futureAvail++;
               }
             }
-            if (futureAvail < remQuota[n]) return false;
+            if (futureAvail < remQuotaGH[n]) return false;
           }
         }
 
@@ -1950,11 +2334,11 @@
         const sameDayOtherPerson = delivPlan[sl.day][otherSess];
 
         const candidates = deliveryPool.filter(n => {
-          if (remQuota[n] <= 0) return false;
+          if (remQuotaGH[n] <= 0) return false;
           if (!checkStaffAvailableSession(n, sl.day, sl.session)) return false;
           if (isLineTaskForbiddenByRule(n, sl.day, sl.session, "GH", policy)) return false;
           if (sameDayOtherPerson === n && hasMaxOneGhPerDayRule(n, policy)) return false;
-          if (!hasValidAdminFallback(sl.day, sl.session, n)) return false;
+          if (!hasValidAdminCandidate(sl.day, sl.session, n)) return false;
           return true;
         });
 
@@ -1965,41 +2349,33 @@
             if (checkStaffAvailableSession(a, s.day, s.session) && !isLineTaskForbiddenByRule(a, s.day, s.session, "GH", policy)) availA++;
             if (checkStaffAvailableSession(b, s.day, s.session) && !isLineTaskForbiddenByRule(b, s.day, s.session, "GH", policy)) availB++;
           }
-          const tightA = remQuota[a] / Math.max(1, availA);
-          const tightB = remQuota[b] / Math.max(1, availB);
+          const tightA = remQuotaGH[a] / Math.max(1, availA);
+          const tightB = remQuotaGH[b] / Math.max(1, availB);
 
           const profA = getStaffDayShiftProfile(a, sl.day);
           const profB = getStaffDayShiftProfile(b, sl.day);
 
-          // Ưu tiên cao nhất ca gãy 1245 / 245 giao cả ngày
-          let splitDayBonusA = 0, splitDayBonusB = 0;
-          if (profA.laCaGayUuTien) {
-            splitDayBonusA = (sameDayOtherPerson === a) ? 1.2 : 0.45;
-          } else if (profA.laFull && sameDayOtherPerson === a) {
-            splitDayBonusA = 0.25;
-          }
+          let splitBonusA = 0, splitBonusB = 0;
+          if (profA.laCaGayUuTien) splitDayA = (sameDayOtherPerson === a) ? 1.2 : 0.45;
+          else splitDayA = (profA.laFull && sameDayOtherPerson === a) ? 0.25 : 0;
 
-          if (profB.laCaGayUuTien) {
-            splitDayBonusB = (sameDayOtherPerson === b) ? 1.2 : 0.45;
-          } else if (profB.laFull && sameDayOtherPerson === b) {
-            splitDayBonusB = 0.25;
-          }
+          if (profB.laCaGayUuTien) splitDayB = (sameDayOtherPerson === b) ? 1.2 : 0.45;
+          else splitDayB = (profB.laFull && sameDayOtherPerson === b) ? 0.25 : 0;
 
           const prefA = isLineTaskPreferredByRule(a, sl.day, sl.session, "GH", policy) ? 0.8 : 0;
           const prefB = isLineTaskPreferredByRule(b, sl.day, sl.session, "GH", policy) ? 0.8 : 0;
 
-          // Đa dạng hóa nhẹ giữa các mode để sinh 3 phương án độc lập mà vẫn giữ ưu tiên ca gãy
-          const modeShiftA = modeIndex === 0 ? 0 : (((deliveryPool.indexOf(a) + modeIndex * 2 + slotIdx) % deliveryPool.length) * 0.06);
-          const modeShiftB = modeIndex === 0 ? 0 : (((deliveryPool.indexOf(b) + modeIndex * 2 + slotIdx) % deliveryPool.length) * 0.06);
+          const modeShiftA = modeIndex === 0 ? 0 : (((deliveryPool.indexOf(a) + modeIndex * 2 + slotIdx) % deliveryPool.length) * 0.08);
+          const modeShiftB = modeIndex === 0 ? 0 : (((deliveryPool.indexOf(b) + modeIndex * 2 + slotIdx) % deliveryPool.length) * 0.08);
 
-          return (tightB + splitDayBonusB + prefB + modeShiftB) - (tightA + splitDayBonusA + prefA + modeShiftA);
+          return (tightB + splitDayB + prefB + modeShiftB) - (tightA + splitDayA + prefA + modeShiftA);
         });
 
         for (const cand of candidates) {
           delivPlan[sl.day][sl.session] = cand;
-          remQuota[cand]--;
+          remQuotaGH[cand]--;
           if (backtrackGH(slotIdx + 1)) return true;
-          remQuota[cand]++;
+          remQuotaGH[cand]++;
           delivPlan[sl.day][sl.session] = null;
         }
         return false;
@@ -2007,59 +2383,86 @@
 
       if (!backtrackGH(0)) return null;
 
-      // Xếp lịch Fanpage / Zalo OA khớp 100% ca làm việc & không trùng GH
+      // 3. Giải Backtracking Zalo OA / Fanpage với định mức chia đều cứng (không trùng GH!)
       const adminPlan = {};
-      const adminCounts = {};
-      [...cashierPool, ...deliveryPool].forEach(n => { adminCounts[n] = 0; });
+      DAYS.forEach(d => { adminPlan[d.code] = { sang: null, chieu: null }; });
 
-      for (const d of DAYS) {
-        const dc = d.code;
-        adminPlan[dc] = { sang: null, chieu: null };
-        const isWeekend = (dc === "T7" || dc === "CN");
-
-        for (const sess of ["sang", "chieu"]) {
-          const ghPerson = delivPlan[dc][sess];
-
-          let validPool = [];
-          if (isWeekend && cashierPool.length > 0) {
-            validPool = cashierPool.filter(n =>
-              n !== ghPerson &&
+      function solveSegmentOA(dayList, pool, quotaMap) {
+        const segSlots = [];
+        dayList.forEach(dc => {
+          ["sang", "chieu"].forEach(sess => {
+            const ghP = delivPlan[dc][sess];
+            const cnt = pool.filter(n =>
+              n !== ghP &&
               checkStaffAvailableSession(n, dc, sess) &&
               !isLineTaskForbiddenByRule(n, dc, sess, "ADMIN", policy)
-            );
-          }
-          if (validPool.length === 0) {
-            validPool = deliveryPool.filter(n =>
-              n !== ghPerson &&
-              checkStaffAvailableSession(n, dc, sess) &&
-              !isLineTaskForbiddenByRule(n, dc, sess, "ADMIN", policy)
-            );
-          }
-          if (validPool.length === 0) {
-            validPool = [...cashierPool, ...deliveryPool].filter(n =>
-              n !== ghPerson &&
-              checkStaffAvailableSession(n, dc, sess) &&
-              !isLineTaskForbiddenByRule(n, dc, sess, "ADMIN", policy)
-            );
+            ).length;
+            segSlots.push({ day: dc, session: sess, cnt });
+          });
+        });
+        segSlots.sort((a, b) => a.cnt - b.cnt);
+
+        const remOA = { ...quotaMap };
+        let stepsOA = 0;
+
+        function btOA(idx) {
+          if (idx === segSlots.length) return true;
+          if (++stepsOA > 10000) return false;
+
+          for (const n of pool) {
+            if (remOA[n] > 0) {
+              let fut = 0;
+              for (let k = idx; k < segSlots.length; k++) {
+                const s = segSlots[k];
+                if (delivPlan[s.day][s.session] !== n && checkStaffAvailableSession(n, s.day, s.session) && !isLineTaskForbiddenByRule(n, s.day, s.session, "ADMIN", policy)) {
+                  fut++;
+                }
+              }
+              if (fut < remOA[n]) return false;
+            }
           }
 
-          if (validPool.length === 0) return null;
+          const sl = segSlots[idx];
+          const ghP = delivPlan[sl.day][sl.session];
+          const otherS = sl.session === "sang" ? "chieu" : "sang";
+          const sameDayOA = adminPlan[sl.day][otherS];
 
-          validPool.sort((a, b) => {
-            const prefA = isLineTaskPreferredByRule(a, dc, sess, "ADMIN", policy) ? -10 : 0;
-            const prefB = isLineTaskPreferredByRule(b, dc, sess, "ADMIN", policy) ? -10 : 0;
-            const cntDiff = (adminCounts[a] || 0) - (adminCounts[b] || 0);
-            const idxA = [...cashierPool, ...deliveryPool].indexOf(a);
-            const idxB = [...cashierPool, ...deliveryPool].indexOf(b);
-            const tieBreak = modeIndex === 2 ? (idxB - idxA) : (modeIndex === 1 ? ((idxA + d.code.charCodeAt(1)) % 5) - ((idxB + d.code.charCodeAt(1)) % 5) : (idxA - idxB));
-            return (prefA - prefB) || cntDiff || tieBreak;
+          const cands = pool.filter(n =>
+            remOA[n] > 0 &&
+            n !== ghP &&
+            checkStaffAvailableSession(n, sl.day, sl.session) &&
+            !isLineTaskForbiddenByRule(n, sl.day, sl.session, "ADMIN", policy)
+          );
+
+          cands.sort((a, b) => {
+            const prefA = isLineTaskPreferredByRule(a, sl.day, sl.session, "ADMIN", policy) ? 1.5 : 0;
+            const prefB = isLineTaskPreferredByRule(b, sl.day, sl.session, "ADMIN", policy) ? 1.5 : 0;
+            // Ưu tiên rải đều các ngày trong tuần thay vì dồn 2 buổi OA cùng 1 ngày
+            const spreadA = (sameDayOA === a) ? -0.3 : 0.2;
+            const spreadB = (sameDayOA === b) ? -0.3 : 0.2;
+            const rotA = ((pool.indexOf(a) + modeIndex + idx) % pool.length) * 0.05;
+            const rotB = ((pool.indexOf(b) + modeIndex + idx) % pool.length) * 0.05;
+            return (prefB + spreadB + rotB) - (prefA + spreadA + rotA);
           });
 
-          const chosenAdmin = validPool[0];
-          adminPlan[dc][sess] = chosenAdmin;
-          adminCounts[chosenAdmin] = (adminCounts[chosenAdmin] || 0) + 1;
+          for (const c of cands) {
+            adminPlan[sl.day][sl.session] = c;
+            remOA[c]--;
+            if (btOA(idx + 1)) return true;
+            remOA[c]++;
+            adminPlan[sl.day][sl.session] = null;
+          }
+          return false;
         }
+
+        return btOA(0);
       }
+
+      const okWeekdayOA = solveSegmentOA(["T2", "T3", "T4", "T5", "T6"], deliveryPool, weekdayQuotaOA);
+      if (!okWeekdayOA) return null;
+
+      const okWeekendOA = solveSegmentOA(["T7", "CN"], cashierPool, weekendQuotaOA);
+      if (!okWeekendOA) return null;
 
       const delivMap = {};
       const adminMap = {};
@@ -2080,13 +2483,13 @@
 
     function locVaHienThiPhuongAn(danhSachHopLe) {
       const validList = danhSachHopLe
-        .filter(pa => pa && pa.audit && pa.audit.passRule1 && pa.audit.passRule2 && pa.audit.passRule3)
+        .filter(pa => pa && pa.audit && pa.audit.passShift100 && pa.audit.passFairShare && pa.audit.passNoClash)
         .sort((a, b) => b.totalScore - a.totalScore);
 
       if (validList.length === 0) {
         return {
           soLuongHienThi: 0,
-          thongBao: "❌ Không tìm thấy phương án nào thỏa mãn đồng thời Rule 1, Rule 2 và Rule 3.",
+          thongBao: "❌ Không tìm thấy phương án nào thỏa mãn đồng thời cả 3 tiêu chí chuẩn ca, chia đều GH/Zalo OA và không trùng việc.",
           ketQua: []
         };
       }
@@ -2101,7 +2504,7 @@
 
       return {
         soLuongHienThi: 3,
-        thongBao: "✅ Đã tìm thấy 3 cách xếp chính xác tuyệt đối (ưu tiên ca gãy 1245 / 245 giao cả ngày):",
+        thongBao: "✅ Đã tìm thấy 3 cách xếp chính xác tuyệt đối (chia đều 100% Giao hàng & Zalo OA, 0 trùng ca):",
         ketQua: validList.slice(0, 3)
       };
     }
@@ -2127,17 +2530,25 @@
           const sessLabel = sess === "sang" ? "Sáng" : "Chiều";
           const ghAvail = deliveryPool.filter(n => checkStaffAvailableSession(n, d.code, sess) && !isLineTaskForbiddenByRule(n, d.code, sess, "GH", policy));
           if (ghAvail.length === 0) {
-            reasons.push(`• Ngày <strong>${d.code} buổi ${sessLabel}</strong> không có nhân sự Kho nào đi làm để Giao hàng.`);
+            reasons.push(`• Ngày <strong>${d.code} buổi ${sessLabel}</strong> không có nhân sự KHO nào đi làm để Giao hàng.`);
           }
-          const allAvail = [...cashierPool, ...deliveryPool].filter(n => checkStaffAvailableSession(n, d.code, sess));
-          if (allAvail.length < 2) {
-            reasons.push(`• Ngày <strong>${d.code} buổi ${sessLabel}</strong> chỉ có ${allAvail.length} người đi làm nên không đủ 2 người tách riêng Giao hàng và Fanpage.`);
+          const isWeekend = (d.code === "T7" || d.code === "CN");
+          if (isWeekend) {
+            const tnAvail = cashierPool.filter(n => checkStaffAvailableSession(n, d.code, sess));
+            if (tnAvail.length === 0) {
+              reasons.push(`• Ngày <strong>${d.code} buổi ${sessLabel}</strong> không có THU NGÂN nào đi làm để trực Zalo OA.`);
+            }
+          } else {
+            const khoAvail = deliveryPool.filter(n => checkStaffAvailableSession(n, d.code, sess));
+            if (khoAvail.length < 2) {
+              reasons.push(`• Ngày <strong>${d.code} buổi ${sessLabel}</strong> chỉ có ${khoAvail.length} nhân sự KHO đi làm nên không đủ 2 người tách riêng Giao hàng và Zalo OA.`);
+            }
           }
         });
       });
 
       if (reasons.length === 0) {
-        reasons.push("• Tổ hợp chọn người giảm tải hoặc các điều kiện phản biện đang khóa chéo nhau khiến không đủ 14 vị trí tách ca. Ông Chủ thử đặt lại phản biện hoặc điều chỉnh người giảm tải nhé.");
+        reasons.push("• Các điều kiện phản biện hoặc định mức giảm tải đang khóa chéo nhau khiến không đủ vị trí chia đều Zalo OA T2–T6. Ông Chủ thử đặt lại phản biện hoặc điều chỉnh người giảm tải nhé.");
       }
       return reasons;
     }
@@ -2155,8 +2566,8 @@
       const rawCandidates = [];
       const signatures = new Set();
 
-      for (let attempt = 0; attempt < 15 && rawCandidates.length < 3; attempt++) {
-        const res = solveSingleExactProposal(attempt % 3, deliveryPool, cashierPool, targetQuota, policy, signatures);
+      for (let attempt = 0; attempt < 18 && rawCandidates.length < 3; attempt++) {
+        const res = solveSingleExactProposal(attempt % 3, deliveryPool, cashierPool, targetQuota, policy, signatures, weekVal);
         if (res) rawCandidates.push(res);
       }
 
@@ -2187,9 +2598,9 @@
       }
 
       const strategyMeta = [
-        { title: "Cách xếp #1", subtitle: "Ưu tiên ca gãy 1245/245", desc: "Tối đa hóa ca gãy 1245 & 245 giao cả ngày, chuẩn 100% Rule" },
-        { title: "Cách xếp #2", subtitle: "Dãn ca giảm mệt mỏi", desc: "Phân bổ xen kẽ buổi Sáng/Chiều hợp lý, 0 lỗi VAR" },
-        { title: "Cách xếp #3", subtitle: "Xoay vòng linh hoạt", desc: "Đảo thứ tự phân bổ GH & Fanpage chuẩn Rule" }
+        { title: "Cách xếp #1", subtitle: "Ưu tiên ca gãy 1245/245", desc: "Ca gãy 1245/245 giao cả ngày, chia đều Zalo OA & GH 100%" },
+        { title: "Cách xếp #2", subtitle: "Dãn ca giảm mệt mỏi", desc: "Rải đều Sáng/Chiều hợp lý, chia đều Zalo OA & 0 trùng ca" },
+        { title: "Cách xếp #3", subtitle: "Xoay vòng linh hoạt", desc: "Đảo thứ tự phân bổ GH & Zalo OA chuẩn tuyệt đối" }
       ];
 
       validProposals = filtered.ketQua.map((item, idx) => ({
@@ -2222,7 +2633,7 @@
           class="text-left p-3 rounded-xl bg-[#111917] border border-[#2a3b36] hover:border-emerald-500/60 transition space-y-1">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-[#fbbf24]">${p.title}</span>
-            <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded font-bold">0 Lỗi</span>
+            <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded font-bold">Chuẩn 100%</span>
           </div>
           <div class="text-xs font-bold text-gray-100">${p.subtitle}</div>
           <div class="text-[10px] text-gray-400 leading-snug">${p.desc}</div>
@@ -2263,6 +2674,12 @@
       document.getElementById("activeProposalTitle").innerText = `${prop.title} (${prop.subtitle})`;
 
       const arrowRange = prop.shortRange.replace(" - ", " -> ");
+      const weekVal = document.getElementById("weekSelector").value;
+      const { pastWeeks } = getCumulativeHistoryCounts(weekVal);
+      const fairnessNote = pastWeeks.length > 0
+        ? `\n📌 Ghi chú công bằng: Lịch đã đối soát bù trừ từ ${pastWeeks.length} tuần liền kề (${pastWeeks.map(w => w.shortRange).join(", ")}) để đảm bảo 2-3 tuần liên tiếp chia đều cho tất cả anh em.`
+        : `\n📌 Ghi chú công bằng: Lịch chia đều lượt Giao hàng & Zalo OA cho toàn bộ nhân sự và tự động bù cân bằng trong 2-3 tuần liên tiếp.`;
+
       const lineMessage =
 `🚗Lịch GIAO HÀNG từ ngày ${prop.shortRange}
 
@@ -2271,7 +2688,8 @@ ${delivLines}
 ❤️‍🔥Lịch đăng bài & hỗ trợ Fanpage / Zalo OA
 từ ngày ${arrowRange}
 
-${adminLines}`;
+${adminLines}
+${fairnessNote}`;
 
       document.getElementById("lineReadyText").value = lineMessage;
       document.getElementById("lineOutputCard").classList.remove("hidden");
@@ -2280,7 +2698,7 @@ ${adminLines}`;
     }
 
     // =========================================================================================
-    // HỘP THOẠI PHẢN BIỆN AI (PHÂN TÍCH RÕ RÀNG -> HỎI LÀM RÕ HOẶC TỰ ĐỘNG XẾP LẠI LỊCH MỚI)
+    // HỘP THOẠI PHẢN BIỆN AI
     // =========================================================================================
     function phanTichPhanBienVoiAI(noiDung) {
       const clauses = noiDung.split(/[.;\n]+/).map(s => s.trim()).filter(Boolean);
@@ -2290,13 +2708,12 @@ ${adminLines}`;
       clauses.forEach(clause => {
         const lower = clause.toLowerCase();
 
-        // Kiểm tra trường hợp điều chỉnh người giảm tải trong câu phản biện
         if (lower.includes("giảm tải")) {
           const staffMentioned = config.staff.filter(s =>
             s.active && s.role !== "THU_NGAN" && new RegExp(`\\b${s.name.toLowerCase()}\\b`, "i").test(lower)
           );
           if (staffMentioned.length === 0) {
-            clarificationQuestions.push(`Câu "<em>${clause}</em>" chưa nêu rõ tên nhân viên Kho nào cần giảm tải (VD: Quyền, Tân, Cường, Toàn hoặc Nhật).`);
+            clarificationQuestions.push(`Câu "<em>${clause}</em>" chưa nêu rõ tên nhân viên KHO nào cần giảm tải.`);
           } else if (staffMentioned.length > 2) {
             clarificationQuestions.push(`Chỉ được chọn tối đa 2 bạn giảm tải giao hàng cùng tuần (Ông Chủ đang nêu ${staffMentioned.length} bạn).`);
           } else {
@@ -2304,7 +2721,7 @@ ${adminLines}`;
             renderLightLoadChips();
             parsedConstraints.push({
               isQuotaChange: true,
-              desc: `Cập nhật nhóm giảm tải (2 buổi GH): ${selectedLightLoadPeople.join(", ")}`
+              desc: `Cập nhật nhóm giảm tải Giao hàng: ${selectedLightLoadPeople.join(", ")}`
             });
           }
           return;
@@ -2312,24 +2729,22 @@ ${adminLines}`;
 
         const extracted = extractSingleRuleConstraint(clause);
         if (!extracted || !extracted.lineConstraint) {
-          // Phân tích xem thiếu yếu tố nào để AI hỏi lại chính xác
           const hasName = config.staff.some(s => new RegExp(`\\b${s.name.toLowerCase()}\\b`, "i").test(lower));
           const hasTask = /(?:giao|gh|fanpage|page|zalo|trực|đăng\s*bài)/.test(lower);
           const hasDay = /(?:t[2-7]|cn|thứ|chủ\s*nhật|cuối\s*tuần|cả\s*tuần)/.test(lower);
 
           const missing = [];
           if (!hasName) missing.push("tên nhân viên");
-          if (!hasTask) missing.push("công việc (Giao hàng hay Fanpage/Zalo)");
+          if (!hasTask) missing.push("công việc (Giao hàng hay Zalo OA/Fanpage)");
           if (!hasDay) missing.push("ngày áp dụng (T2–CN)");
 
           clarificationQuestions.push(
-            `Ở ý "<em>${clause}</em>", AI chưa xác định đủ <strong>${missing.join(", ")}</strong>. Ông Chủ vui lòng ghi rõ theo mẫu: <em>"[Thứ ...] [Tên NV] chỉ giao chiều / không giao sáng / ưu tiên trực Page..."</em>`
+            `Ở ý "<em>${clause}</em>", AI chưa xác định đủ <strong>${missing.join(", ")}</strong>. Ông Chủ vui lòng ghi rõ theo mẫu: <em>"[Thứ ...] [Tên NV] chỉ giao chiều / không giao sáng / ưu tiên trực Zalo..."</em>`
           );
           return;
         }
 
         const lc = extracted.lineConstraint;
-        // Đối chiếu ngay với lịch ca thực tế xem điều kiện phản biện có khả thi không
         if (lc.mode === "PREFER" || lc.mode === "FORBID_OTHER_SESSION") {
           const checkSess = lc.preferSessions || lc.sessions;
           lc.staffNames.forEach(name => {
@@ -2340,7 +2755,7 @@ ${adminLines}`;
                 if (!ok) {
                   const sLabel = sess === "sang" ? "Sáng" : "Chiều";
                   clarificationQuestions.push(
-                    `Mâu thuẫn với Rule 1: Ngày <strong>${dc}</strong> bạn <strong>${name}</strong> đi làm ca <strong>${prof.code}</strong> (không có ca ${sLabel}), nên không thể xếp ${lc.task === "GH" ? "Giao hàng" : "Fanpage"} buổi ${sLabel}. Ông Chủ có muốn đổi sang buổi còn lại hoặc đổi sang bạn khác không?`
+                    `Mâu thuẫn với lịch phân ca: Ngày <strong>${dc}</strong> bạn <strong>${name}</strong> đi làm ca <strong>${prof.code}</strong> (không có ca ${sLabel}), nên không thể xếp ${lc.task === "GH" ? "Giao hàng" : "Zalo OA"} buổi ${sLabel}. Ông Chủ có muốn đổi sang buổi còn lại hoặc đổi sang bạn khác không?`
                   );
                 }
               });
@@ -2361,7 +2776,7 @@ ${adminLines}`;
       const realLineConstraints = parsedConstraints.filter(c => !c.isQuotaChange);
       const summaryList = parsedConstraints.map(c => {
         if (c.isQuotaChange) return `• ${c.desc}`;
-        const taskTxt = c.task === "MAX_1_GH_PER_DAY" ? "Tối đa 1 buổi GH/ngày" : (c.task === "GH" ? "Giao hàng" : "Fanpage/Zalo OA");
+        const taskTxt = c.task === "MAX_1_GH_PER_DAY" ? "Tối đa 1 buổi GH/ngày" : (c.task === "GH" ? "Giao hàng" : "Zalo OA / Fanpage");
         if (c.mode === "FORBID_OTHER_SESSION") {
           return `• Khóa <strong>${c.staffNames.join(", ")}</strong> chỉ làm <strong>${taskTxt}</strong> buổi <strong>${c.preferSessions[0] === "sang" ? "Sáng" : "Chiều"}</strong> ngày <strong>${c.days.join(", ")}</strong>`;
         }
@@ -2388,7 +2803,7 @@ ${adminLines}`;
       }
 
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>AI đang đối soát Rule 1, 2, 3...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>AI đang đối soát & chia đều lại...';
 
       setTimeout(() => {
         try {
@@ -2402,7 +2817,6 @@ ${adminLines}`;
             critiqueLineConstraints.push(...ketQuaAI.rangBuocMoi);
             document.getElementById("critiqueConstraintBadge").innerText = `${critiqueLineConstraints.length} điều chỉnh`;
 
-            // Tự động chạy lại bộ giải chuẩn Rule 1, 2, 3 và cập nhật ngay khung Copy Line bên dưới
             generateThreeValidProposals();
 
             if (validProposals.length > 0) {
@@ -2410,11 +2824,10 @@ ${adminLines}`;
               boxPhanHoi.innerHTML = `<div class="font-extrabold text-emerald-300 mb-1"><i class="fa-solid fa-circle-check mr-1"></i>AI đã hiểu và tự động xếp lại lịch mới chuẩn 100%!</div>${ketQuaAI.loiNhan}<div class="mt-1.5 text-[11px] text-emerald-300/90 italic">(Nội dung khung Copy Line bên dưới đã được cập nhật tự động.)</div>`;
               document.getElementById("input-phan-bien").value = "";
             } else {
-              // Hoàn tác ràng buộc vừa thêm nếu gây vô nghiệm để tránh kẹt hệ thống
               critiqueLineConstraints.splice(critiqueLineConstraints.length - ketQuaAI.rangBuocMoi.length, ketQuaAI.rangBuocMoi.length);
               document.getElementById("critiqueConstraintBadge").innerText = `${critiqueLineConstraints.length} điều chỉnh`;
               boxPhanHoi.className = "rounded-xl p-3 text-xs leading-relaxed border bg-red-950/50 border-red-500/60 text-red-200";
-              boxPhanHoi.innerHTML = `<div class="font-extrabold text-red-300 mb-1"><i class="fa-solid fa-ban mr-1"></i>Điều kiện phản biện gây xung đột tổng 14 buổi tuần:</div>Yêu cầu này khiến các ngày còn lại không đủ nhân sự chia đều 14 buổi Giao hàng theo Rule 1. Ông Chủ nới nhẹ điều kiện hoặc đổi người giảm tải nhé!`;
+              boxPhanHoi.innerHTML = `<div class="font-extrabold text-red-300 mb-1"><i class="fa-solid fa-ban mr-1"></i>Điều kiện phản biện làm mất cân bằng chia đều tuần:</div>Yêu cầu này khiến không thể chia đều 14 buổi Giao hàng & 10 buổi Zalo OA T2–T6 theo lịch ca thực tế. Ông Chủ thử điều chỉnh lại nhé!`;
             }
           }
         } finally {
@@ -2502,9 +2915,11 @@ ${adminLines}`;
       return { map, unknownNames: Array.from(unknownNames) };
     }
 
+    // =========================================================================================
+    // GIAO DIỆN KIỂM DUYỆT TRỰC QUAN DƯỚI CÙNG (TẬP TRUNG ĐÚNG 3 TIÊU CHÍ CỐT LÕI)
+    // =========================================================================================
     function runVarAudit(showPopup = false) {
       const weekVal = document.getElementById("weekSelector").value;
-      const weekLabel = document.getElementById("weekSelector").selectedOptions[0].text;
       const policy = parseDynamicRules();
 
       const warehouseStaff = config.staff.filter(s => s.active && s.role !== "THU_NGAN").map(s => s.name);
@@ -2522,8 +2937,8 @@ ${adminLines}`;
         if (isPassed) {
           Swal.fire({
             icon: "success",
-            title: "Lịch ĐÚNG 100% (0 lỗi)",
-            text: "Khớp hoàn toàn ca làm việc Sáng/Chiều, chuẩn định mức giao hàng và không trùng ca VAR!",
+            title: "Lịch ĐẠT 100% (0 Lỗi)",
+            text: "Chuẩn 100% ảnh phân ca, chia đều Giao hàng & Zalo OA, và không trùng 1 người làm 2 việc cùng ca!",
             background: "#192421", color: "#fff", confirmButtonColor: "#10b981"
           });
         } else {
@@ -2536,58 +2951,125 @@ ${adminLines}`;
         }
       }
 
+      const { pastWeeks, cumGH, cumOA } = getCumulativeHistoryCounts(weekVal);
       const box = document.getElementById("varReportContainer");
       box.classList.remove("hidden");
 
       box.innerHTML = `
-        <div class="card-dark rounded-2xl p-4 border-2 ${isPassed ? 'border-emerald-500/60' : 'border-red-500/60'} space-y-2">
+        <!-- 3 TIÊU CHÍ KIỂM TRA TRỰC QUAN DỄ HIỂU -->
+        <div class="card-dark rounded-2xl p-4 border-2 ${isPassed ? 'border-emerald-500/60' : 'border-red-500/60'} space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold uppercase tracking-wider ${isPassed ? 'text-emerald-400' : 'text-red-400'}">
-              KẾT QUẢ KIỂM DUYỆT VAR: ${isPassed ? 'ĐẠT (100% HỢP LỆ)' : 'CHƯA ĐẠT'}
-            </span>
-            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isPassed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">
-              Tổng số lỗi: ${audit.errors.length}
+            <h3 class="text-sm font-extrabold text-[#fbbf24]">
+              <i class="fa-solid fa-clipboard-check mr-1.5"></i>Bảng Kiểm Tra Nhanh 3 Tiêu Chí Vàng
+            </h3>
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${isPassed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">
+              ${isPassed ? 'ĐẠT 3/3 TIÊU CHÍ' : `PHÁT HIỆN ${audit.errors.length} LỖI`}
             </span>
           </div>
+
+          <div class="space-y-2">
+            <!-- Tiêu chí 1 -->
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#111917] border ${audit.passShift100 ? 'border-emerald-600/50' : 'border-red-500/60'}">
+              <div class="text-xs">
+                <span class="font-bold text-gray-100">1. Chuẩn 100% với lịch phân ca ảnh đã gửi chưa?</span>
+                <div class="text-[11px] text-gray-400">Kiểm tra từng buổi Sáng (123 / 1245 / 245) và Chiều (45) thực tế</div>
+              </div>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0 ${audit.passShift100 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">
+                ${audit.passShift100 ? '✅ CHUẨN 100%' : '❌ LỆCH CA'}
+              </span>
+            </div>
+
+            <!-- Tiêu chí 2 -->
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#111917] border ${audit.passFairShare ? 'border-emerald-600/50' : 'border-red-500/60'}">
+              <div class="text-xs">
+                <span class="font-bold text-gray-100">2. Lịch Giao hàng & Zalo OA đã chia đều lượt chưa?</span>
+                <div class="text-[11px] text-gray-400">GH: ${audit.totalDelivSessions}/14 buổi • Zalo OA: ${audit.totalAdminSessions}/14 buổi (Kho chênh ${audit.oaSpreadKho}b, TN T7-CN chênh ${audit.oaSpreadTN}b)</div>
+              </div>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0 ${audit.passFairShare ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">
+                ${audit.passFairShare ? '✅ CHIA ĐỀU' : '❌ CHƯA ĐỀU'}
+              </span>
+            </div>
+
+            <!-- Tiêu chí 3 -->
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#111917] border ${audit.passNoClash ? 'border-emerald-600/50' : 'border-red-500/60'}">
+              <div class="text-xs">
+                <span class="font-bold text-gray-100">3. Giao hàng & Admin Fanpage có bị trùng 1 người làm 2 việc cùng 1 ca không?</span>
+                <div class="text-[11px] text-gray-400">Đối soát chéo 14 ca (7 ngày × Sáng/Chiều)</div>
+              </div>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0 ${audit.passNoClash ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">
+                ${audit.passNoClash ? '✅ 0 TRÙNG CA' : '❌ BỊ TRÙNG'}
+              </span>
+            </div>
+          </div>
+
           ${audit.errors.length > 0 ? `
             <div class="bg-red-950/40 border border-red-800/50 rounded-xl p-2.5 space-y-1 text-xs text-red-200">
               ${audit.errors.map((e, i) => `<div>${i + 1}. ${e}</div>`).join("")}
             </div>
-          ` : `<p class="text-xs text-emerald-300">Tuần ${weekLabel} chuẩn định mức Giao hàng (${audit.totalDelivSessions}/14 buổi), khớp 100% ca làm việc (ưu tiên ca gãy 1245/245 giao cả ngày) và 0 lỗi trùng ca VAR.</p>`}
+          ` : ''}
         </div>
 
-        <div class="card-dark rounded-2xl p-4 space-y-2.5">
+        <!-- THỐNG KÊ CHIA ĐỀU GIAO HÀNG & ZALO OA TỪNG NHÂN SỰ -->
+        <div class="card-dark rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h4 class="text-xs font-extrabold text-[#fbbf24]">Thống Kê Buổi Giao Hàng (Tổng: ${audit.totalDelivSessions}/14 buổi)</h4>
+            <h4 class="text-xs font-extrabold text-[#fbbf24]">Thống Kê Chia Đều Lượt Tuần Này ${pastWeeks.length > 0 ? `(Kèm Lũy Kế ${pastWeeks.length + 1} Tuần)` : ''}</h4>
           </div>
-          <div class="grid grid-cols-5 gap-1.5 text-center">
-            ${deliveryPool.map(name => {
-              const isLight = selectedLightLoadPeople.includes(name);
-              const act = audit.delivCounts[name] || 0;
-              const exp = targetQuota[name] || 3;
-              const okQuota = act === exp;
-              return `<div class="bg-[#111917] border ${okQuota ? (isLight ? 'border-amber-500/60' : 'border-emerald-600/40') : 'border-red-500'} rounded-xl p-2">
-                <div class="text-xs font-bold text-gray-100">${name}</div>
-                <div class="text-sm font-extrabold ${okQuota ? 'text-emerald-400' : 'text-red-400'}">${act} buổi</div>
-                <div class="text-[9px] ${isLight ? 'text-[#fbbf24]' : 'text-gray-400'}">${isLight ? 'Giảm tải' : 'Chuẩn'}</div>
-              </div>`;
-            }).join("")}
+
+          <!-- Nhóm Kho: Giao hàng + Zalo OA T2-T6 -->
+          <div>
+            <div class="text-[11px] font-bold text-emerald-400 mb-1.5">Nhóm KHO (Chia đều 14 buổi Giao hàng & 10 buổi Zalo OA T2–T6):</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              ${deliveryPool.map(name => {
+                const ghAct = audit.delivCounts[name] || 0;
+                const oaAct = audit.warehouseOACounts[name] || 0;
+                const isLight = selectedLightLoadPeople.includes(name);
+                const totalMultiGH = (cumGH[name] || 0) + ghAct;
+                const totalMultiOA = (cumOA[name] || 0) + oaAct;
+                return `<div class="bg-[#111917] border ${isLight ? 'border-amber-500/60' : 'border-emerald-600/40'} rounded-xl p-2.5 flex items-center justify-between">
+                  <div>
+                    <div class="text-xs font-extrabold text-gray-100">${name} ${isLight ? '<span class="text-[9px] text-[#fbbf24]">(Giảm tải)</span>' : ''}</div>
+                    ${pastWeeks.length > 0 ? `<div class="text-[9px] text-sky-300 mt-0.5">Lũy kế: ${totalMultiGH} GH • ${totalMultiOA} OA</div>` : ''}
+                  </div>
+                  <div class="text-right text-xs">
+                    <div class="font-extrabold text-amber-300">${ghAct} GH</div>
+                    <div class="font-extrabold text-emerald-400">${oaAct} OA</div>
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>
+
+          <!-- Nhóm Thu Ngân: Zalo OA T7-CN -->
+          <div>
+            <div class="text-[11px] font-bold text-[#fbbf24] mb-1.5">Nhóm THU NGÂN (Mặc định trực 4 buổi Zalo OA T7 & Chủ Nhật):</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${cashierPool.map(name => {
+                const oaAct = audit.cashierOACounts[name] || 0;
+                const totalMultiOA = (cumOA[name] || 0) + oaAct;
+                return `<div class="bg-[#111917] border border-amber-500/40 rounded-xl p-2 text-center">
+                  <div class="text-xs font-bold text-gray-100">${name}</div>
+                  <div class="text-sm font-extrabold text-emerald-400">${oaAct} buổi OA</div>
+                  ${pastWeeks.length > 0 ? `<div class="text-[9px] text-sky-300">Lũy kế: ${totalMultiOA} OA</div>` : `<div class="text-[9px] text-gray-400">T7 – CN</div>`}
+                </div>`;
+              }).join("")}
+            </div>
           </div>
         </div>
 
-        <div class="card-dark rounded-2xl p-4 space-y-2.5">
-          <h4 class="text-xs font-extrabold text-[#fbbf24]">Kiểm Tra Chéo VAR (7 Ngày × 2 Buổi = 14 Ca)</h4>
+        <!-- BẢNG ĐỐI SOÁT 7 NGÀY × SÁNG / CHIỀU -->
+        <div class="card-dark rounded-2xl p-4 space-y-2">
+          <h4 class="text-xs font-extrabold text-[#fbbf24]">Đối Soát Từng Buổi (Không Trùng 1 Người Làm 2 Việc)</h4>
           <div class="overflow-x-auto">
             <table class="w-full text-[11px] border-collapse text-center">
               <thead>
                 <tr class="bg-[#111917] text-[#fbbf24]">
                   <th class="p-1.5 border border-[#2a3b36]">Ngày</th>
                   <th class="p-1.5 border border-[#2a3b36]">GH Sáng</th>
-                  <th class="p-1.5 border border-[#2a3b36]">Page Sáng</th>
-                  <th class="p-1.5 border border-[#2a3b36]">VAR</th>
+                  <th class="p-1.5 border border-[#2a3b36]">Zalo Sáng</th>
+                  <th class="p-1.5 border border-[#2a3b36]">Check</th>
                   <th class="p-1.5 border border-[#2a3b36]">GH Chiều</th>
-                  <th class="p-1.5 border border-[#2a3b36]">Page Chiều</th>
-                  <th class="p-1.5 border border-[#2a3b36]">VAR</th>
+                  <th class="p-1.5 border border-[#2a3b36]">Zalo Chiều</th>
+                  <th class="p-1.5 border border-[#2a3b36]">Check</th>
                 </tr>
               </thead>
               <tbody>
@@ -2604,20 +3086,6 @@ ${adminLines}`;
                 `).join("")}
               </tbody>
             </table>
-          </div>
-        </div>
-
-        <div class="card-dark rounded-2xl p-4 space-y-2">
-          <div class="flex items-center justify-between">
-            <h4 class="text-xs font-extrabold text-[#fbbf24]">Thống Kê Fanpage / Zalo OA</h4>
-            <span class="text-[11px] text-gray-400">Tổng: <strong>${audit.totalAdminSessions} buổi</strong></span>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            ${Object.entries(audit.adminCounts).map(([name, cnt]) => `
-              <span class="px-2.5 py-1 rounded-lg bg-[#111917] border border-[#2a3b36] text-xs">
-                <strong class="text-gray-200">${name}:</strong> <span class="text-emerald-400 font-bold">${cnt} buổi</span>
-              </span>
-            `).join("")}
           </div>
         </div>
       `;
@@ -2711,12 +3179,12 @@ ${adminLines}`;
             <span class="font-bold ${emp.active ? 'text-gray-100' : 'text-gray-500'}">${emp.id} - ${emp.name}</span>
             ${isAdmin ? `
               <select onchange="changeStaffRole(${idx}, this.value)" class="bg-[#192421] border border-[#2a3b36] rounded px-1.5 py-0.5 text-[10px] font-bold ${emp.role === 'THU_NGAN' ? 'text-[#fbbf24]' : 'text-emerald-400'}">
-                <option value="KHO_BH" ${emp.role === 'KHO_BH' ? 'selected' : ''}>Kho (Giao hàng)</option>
-                <option value="THU_NGAN" ${emp.role === 'THU_NGAN' ? 'selected' : ''}>Thu Ngân (Lead TT T7-CN)</option>
+                <option value="KHO_BH" ${emp.role === 'KHO_BH' ? 'selected' : ''}>Kho (GH + OA T2-T6)</option>
+                <option value="THU_NGAN" ${emp.role === 'THU_NGAN' ? 'selected' : ''}>Thu Ngân (OA T7-CN)</option>
               </select>
             ` : `
               <span class="text-[10px] px-1.5 py-0.5 rounded ${emp.role === 'THU_NGAN' ? 'bg-amber-500/20 text-[#fbbf24]' : 'bg-emerald-500/20 text-emerald-400'}">
-                ${emp.role === 'THU_NGAN' ? 'Thu Ngân (Lead TT T7-CN)' : 'Kho (Giao hàng)'}
+                ${emp.role === 'THU_NGAN' ? 'Thu Ngân (OA T7-CN)' : 'Kho (GH + OA T2-T6)'}
               </span>
             `}
           </div>
@@ -2737,7 +3205,9 @@ ${adminLines}`;
       renderStaffQuickChips();
       renderBusyGrid();
       renderStaffManageList();
+      renderTab3StaffRoleMatrix();
       renderLightLoadChips();
+      onWeekChange();
       Swal.fire({ toast: true, position: "top", icon: "success", title: `Đã đổi chức danh ${config.staff[idx].name} thành ${newRole === 'THU_NGAN' ? 'Thu Ngân' : 'Kho'}!`, showConfirmButton: false, timer: 1800 });
     }
 
@@ -2767,7 +3237,9 @@ ${adminLines}`;
       renderStaffQuickChips();
       renderBusyGrid();
       renderStaffManageList();
+      renderTab3StaffRoleMatrix();
       renderLightLoadChips();
+      onWeekChange();
       Swal.fire({ toast: true, position: "top", icon: "success", title: `Đã thêm ${name} vào danh sách!`, showConfirmButton: false, timer: 1800 });
     }
 
@@ -2790,7 +3262,9 @@ ${adminLines}`;
           renderStaffQuickChips();
           renderBusyGrid();
           renderStaffManageList();
+          renderTab3StaffRoleMatrix();
           renderLightLoadChips();
+          onWeekChange();
         }
       });
     }
