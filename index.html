@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Xếp Ca Siêu Thị & Điều Phối ĐMX 7266 — Hòa Hiệp Trung</title>
+  <title>Xếp Ca Siêu Thị 7266 — Hòa Hiệp Trung</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -894,8 +894,12 @@
     <div class="card">
       <div class="card-header">
         <div class="card-title"><span class="step-badge">BƯỚC 2</span> Cấu Hình Định Biên Quân Số Từng Ca (Ca 1 → Ca 5)</div>
-        <button class="btn btn-ghost btn-sm" onclick="datLaiDinhBienMacDinh()">↺ Định biên chuẩn 7266</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-green btn-sm" id="btn-save-demand" onclick="luuDinhBienHienTai()">💾 Lưu định biên</button>
+          <button class="btn btn-ghost btn-sm" onclick="datLaiDinhBienMacDinh()">↺ Định biên chuẩn 7266</button>
+        </div>
       </div>
+      <div id="demand-save-status" style="font-size:13px; color:var(--green-light); font-weight:600; margin-bottom:8px;"></div>
 
       <div class="table-wrap">
         <table>
@@ -1211,7 +1215,7 @@
   let weekDates = [];
 
   // State Tab 1
-  let demandMatrix = [
+  let demandMatrix = JSON.parse(localStorage.getItem('dmx7266_demand_v6')) || [
     [4, 4, 4, 4, 4, 5, 5],
     [4, 4, 4, 4, 4, 5, 6],
     [3, 3, 3, 3, 5, 4, 4],
@@ -1871,6 +1875,20 @@
     img.src = URL.createObjectURL(file);
   }
 
+  function luuDinhBienHienTai() {
+    localStorage.setItem('dmx7266_demand_v6', JSON.stringify(demandMatrix));
+    const statusEl = document.getElementById('demand-save-status');
+    const btn = document.getElementById('btn-save-demand');
+    if (statusEl) {
+      statusEl.innerText = '✅ Đã lưu cấu hình định biên quân số! Lần sau mở web sẽ tự động nạp lại đúng định biên này.';
+    }
+    if (btn) {
+      const oldText = btn.innerText;
+      btn.innerText = '✅ Đã Lưu!';
+      setTimeout(() => { btn.innerText = oldText; }, 2000);
+    }
+  }
+
   function datLaiDinhBienMacDinh() {
     const n = staffList.length;
     if (n >= 10) {
@@ -1890,6 +1908,9 @@
         [4, 4, 4, 4, 4, 5, 6]
       ];
     }
+    localStorage.removeItem('dmx7266_demand_v6');
+    const statusEl = document.getElementById('demand-save-status');
+    if (statusEl) statusEl.innerText = '↺ Đã đặt lại về định biên chuẩn 7266.';
     renderDemandTable();
   }
 
@@ -3207,6 +3228,10 @@
   dongBoDanhSachNgayTrongTuan();
   napDuLieuCamMau();
   napDuLieuMau();
+  if (localStorage.getItem('dmx7266_demand_v6')) {
+    const statusEl = document.getElementById('demand-save-status');
+    if (statusEl) statusEl.innerText = '📌 Đang áp dụng cấu hình định biên quân số đã lưu trước đó.';
+  }
   capNhatTrangThaiAdminUI();
 </script>
 </body>
