@@ -6,25 +6,28 @@
   <title>Xếp Ca Siêu Thị & Điều Phối ĐMX 7266 — Hòa Hiệp Trung</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --bg-body: #090e14;
-      --bg-card: #111822;
-      --bg-sub: #17212e;
-      --bg-input: #0c121a;
-      --border: #243244;
-      --border-focus: #38bdf8;
-      --text-main: #f1f5f9;
+      --bg-body: #0b111a;
+      --bg-card: #121a26;
+      --bg-sub: #182334;
+      --bg-input: #0d141f;
+      --border: #263549;
+      --text-main: #f8fafc;
+      --text-soft: #cbd5e1;
       --text-muted: #94a3b8;
-      --accent-gold: #f59e0b;
-      --accent-blue: #0284c7;
-      --accent-blue-light: #38bdf8;
-      --accent-green: #10b981;
-      --accent-red: #ef4444;
-      --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --blue: #0284c7;
+      --blue-light: #38bdf8;
+      --green: #10b981;
+      --green-light: #34d399;
+      --orange-busy: #f97316;
+      --red: #ef4444;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Consolas', monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,25 +36,27 @@
       font-family: var(--font-sans);
       background: var(--bg-body);
       color: var(--text-main);
-      line-height: 1.55;
-      padding: 16px 14px 64px;
-      font-size: 14px;
+      line-height: 1.6;
+      padding: 18px 14px 72px;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
 
     .container {
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
     }
 
     /* Header */
     .header {
-      background: linear-gradient(135deg, #111a26 0%, #0d1520 100%);
+      background: linear-gradient(135deg, #141e2e 0%, #0f1724 100%);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px 20px;
+      padding: 18px 22px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -59,18 +64,15 @@
       gap: 14px;
     }
     .header-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 18.5px;
+      font-size: 20px;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #fbbf24;
+      letter-spacing: -0.01em;
+      color: var(--gold-light);
     }
     .header-sub {
-      font-size: 12.5px;
+      font-size: 13.5px;
       color: var(--text-muted);
-      margin-top: 2px;
+      margin-top: 3px;
     }
     .header-controls {
       display: flex;
@@ -84,45 +86,45 @@
       gap: 8px;
       background: rgba(16, 185, 129, 0.1);
       border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 6px 12px;
+      padding: 7px 12px;
       border-radius: 10px;
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 600;
-      color: #34d399;
+      color: var(--green-light);
       flex-wrap: wrap;
     }
     .date-picker-group input[type="date"] {
-      background: #0c121a;
-      border: 1px solid #283548;
+      background: var(--bg-input);
+      border: 1px solid #334155;
       border-radius: 6px;
-      color: #f8fafc;
+      color: #ffffff;
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 4px 7px;
+      padding: 5px 8px;
       color-scheme: dark;
       cursor: pointer;
     }
     .week-nav-btn {
       background: #1e293b;
       border: 1px solid #334155;
-      color: #cbd5e1;
+      color: #e2e8f0;
       border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 12px;
-      font-weight: 700;
+      padding: 5px 9px;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
     }
-    .week-nav-btn:hover { background: #283548; color: #fff; }
+    .week-nav-btn:hover { background: #293548; }
 
-    /* Admin Badge & Button */
+    /* Admin Toggle Button */
     .btn-admin-toggle {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      border: 1.5px solid #f59e0b;
-      color: #fbbf24;
-      font-weight: 800;
-      font-size: 13px;
-      padding: 8px 14px;
+      background: #1e293b;
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 9px 15px;
       border-radius: 10px;
       cursor: pointer;
       display: inline-flex;
@@ -131,9 +133,10 @@
       transition: all 0.2s;
     }
     .btn-admin-toggle.logged-in {
-      background: linear-gradient(135deg, #10b981, #059669);
-      border-color: #34d399;
+      background: var(--green);
+      border-color: var(--green-light);
       color: #04150e;
+      font-weight: 800;
     }
 
     /* Main Navigation Tabs */
@@ -151,9 +154,9 @@
     }
     .nav-btn {
       font-family: var(--font-sans);
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
-      padding: 12px 16px;
+      padding: 13px 16px;
       border-radius: 10px;
       border: 1px solid transparent;
       background: transparent;
@@ -167,19 +170,18 @@
     }
     .nav-btn:hover {
       background: var(--bg-sub);
-      color: #f8fafc;
+      color: #ffffff;
     }
     .nav-btn.active {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.08));
-      border-color: rgba(245, 158, 11, 0.55);
-      color: #fbbf24;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(245, 158, 11, 0.08));
+      border-color: rgba(245, 158, 11, 0.6);
+      color: var(--gold-light);
     }
 
     .tab-pane {
       display: none;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
     }
     .tab-pane.active {
       display: flex;
@@ -190,7 +192,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 18px 20px;
+      padding: 20px 22px;
     }
     .card-header {
       display: flex;
@@ -199,25 +201,25 @@
       align-items: center;
       gap: 10px;
       margin-bottom: 14px;
-      padding-bottom: 10px;
+      padding-bottom: 11px;
       border-bottom: 1px solid var(--border);
     }
     .card-title {
-      font-size: 15.5px;
+      font-size: 16.5px;
       font-weight: 700;
-      color: #f8fafc;
+      color: #ffffff;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
     .step-badge {
       background: rgba(245, 158, 11, 0.16);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--gold-light);
+      border: 1px solid rgba(245, 158, 11, 0.45);
       font-family: var(--font-mono);
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 6px;
     }
 
@@ -225,18 +227,17 @@
     .btn {
       font-family: var(--font-sans);
       font-weight: 600;
-      font-size: 13px;
+      font-size: 13.5px;
       border: none;
       border-radius: 8px;
-      padding: 8px 14px;
+      padding: 9px 14px;
       cursor: pointer;
       transition: all 0.15s;
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; }
     .btn-gold {
       background: linear-gradient(135deg, #f59e0b, #d97706);
       color: #090e14;
@@ -256,31 +257,31 @@
     .btn-blue:hover { background: #0369a1; }
     .btn-ghost {
       background: #1e293b;
-      color: #cbd5e1;
+      color: #e2e8f0;
       border: 1px solid #334155;
     }
     .btn-ghost:hover { background: #283548; }
     .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
     }
 
-    /* Admin Panel Drawer */
-    .admin-panel {
+    /* Admin Panel Separate Per Tab */
+    .admin-tab-box {
       display: none;
-      background: linear-gradient(180deg, #16202e 0%, #101722 100%);
-      border: 2px solid #f59e0b;
+      background: linear-gradient(180deg, #172233 0%, #111926 100%);
+      border: 2px solid var(--gold);
       border-radius: 14px;
       padding: 18px 20px;
     }
-    .admin-panel.open { display: block; }
+    .admin-tab-box.open { display: block; }
     .admin-grid {
       display: grid;
-      grid-template-columns: 1.2fr 1fr;
+      grid-template-columns: 1.25fr 1fr;
       gap: 16px;
     }
-    @media (max-width: 820px) {
+    @media (max-width: 840px) {
       .admin-grid { grid-template-columns: 1fr; }
     }
     .rule-item-row {
@@ -291,18 +292,19 @@
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 11px;
-      margin-bottom: 7px;
-      font-size: 12.5px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      color: var(--text-soft);
     }
     .rule-code-badge {
       font-family: var(--font-mono);
-      font-weight: 800;
-      font-size: 11.5px;
-      padding: 2px 7px;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 8px;
       border-radius: 5px;
       background: rgba(56, 189, 248, 0.15);
-      color: #38bdf8;
+      color: var(--blue-light);
       border: 1px solid rgba(56, 189, 248, 0.35);
       white-space: nowrap;
     }
@@ -310,16 +312,16 @@
       background: rgba(16, 185, 129, 0.08);
       border: 1px solid rgba(16, 185, 129, 0.35);
       border-radius: 10px;
-      padding: 13px;
+      padding: 14px;
     }
     .ai-suggestion-item {
-      background: #0c121a;
-      border: 1px solid #243244;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 9px 11px;
+      padding: 10px 12px;
       margin-top: 8px;
-      font-size: 12.5px;
-      line-height: 1.5;
+      font-size: 13.5px;
+      line-height: 1.55;
     }
 
     /* Modal Login */
@@ -327,7 +329,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.75);
       z-index: 999;
       align-items: center;
       justify-content: center;
@@ -335,26 +337,26 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      background: #111822;
-      border: 1.5px solid #f59e0b;
+      background: var(--bg-card);
+      border: 1.5px solid var(--gold);
       border-radius: 14px;
-      padding: 22px;
-      max-width: 390px;
+      padding: 24px;
+      max-width: 400px;
       width: 100%;
     }
     .modal-card input {
       width: 100%;
-      background: #0c121a;
+      background: var(--bg-input);
       border: 1px solid #334155;
       border-radius: 8px;
-      padding: 10px 12px;
-      color: #f8fafc;
+      padding: 11px 13px;
+      color: #ffffff;
       font-family: var(--font-mono);
-      font-size: 14px;
+      font-size: 15px;
       margin: 12px 0;
     }
 
-    /* Shared Staff Manager */
+    /* Staff Manager */
     .staff-controls {
       display: flex;
       flex-wrap: wrap;
@@ -362,14 +364,14 @@
       gap: 10px;
       margin-bottom: 12px;
       background: var(--bg-sub);
-      padding: 10px 14px;
+      padding: 11px 15px;
       border-radius: 10px;
       border: 1px solid var(--border);
     }
     .staff-list-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
-      gap: 9px;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 10px;
     }
     .staff-row-item {
       display: flex;
@@ -377,7 +379,7 @@
       gap: 8px;
       background: var(--bg-input);
       border: 1px solid var(--border);
-      padding: 6px 10px;
+      padding: 7px 11px;
       border-radius: 9px;
     }
     .staff-row-item input[type="text"] {
@@ -386,21 +388,21 @@
       background: transparent;
       border: 1px solid #283548;
       border-radius: 6px;
-      padding: 5px 8px;
-      color: var(--text-main);
+      padding: 6px 9px;
+      color: #ffffff;
       font-family: var(--font-sans);
       font-weight: 600;
-      font-size: 13px;
+      font-size: 14px;
     }
     .staff-row-item select {
       background: #17212e;
       border: 1px solid #334155;
       border-radius: 6px;
-      padding: 5px 7px;
-      color: #fbbf24;
+      padding: 6px 8px;
+      color: var(--gold-light);
       font-family: var(--font-mono);
       font-weight: 700;
-      font-size: 11.5px;
+      font-size: 12px;
       cursor: pointer;
     }
 
@@ -414,105 +416,133 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 14px;
     }
     th, td {
-      padding: 8px 9px;
+      padding: 9px 10px;
       text-align: center;
       border-bottom: 1px solid var(--border);
     }
     th {
-      background: #151f2c;
-      color: #cbd5e1;
+      background: #16202f;
+      color: #e2e8f0;
       font-weight: 700;
-      font-size: 12.5px;
+      font-size: 13px;
     }
     td.name-col {
       text-align: left;
       font-weight: 600;
       white-space: nowrap;
+      font-size: 14px;
     }
     .role-tag {
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 4px;
       margin-left: 6px;
       font-family: var(--font-mono);
     }
     .role-kho {
-      background: rgba(56, 189, 248, 0.15);
-      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--blue-light);
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
     .role-tn {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--gold-light);
       border: 1px solid rgba(245, 158, 11, 0.35);
     }
 
     .shift-select {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
-      padding: 5px 7px;
+      padding: 6px 8px;
       border-radius: 6px;
       border: 1px solid #334155;
       background: var(--bg-input);
-      color: #f8fafc;
+      color: #ffffff;
       cursor: pointer;
       outline: none;
     }
     .shift-select.ca-gay {
       border-color: #10b981;
       color: #34d399;
-      background: rgba(16, 185, 129, 0.1);
+      background: rgba(16, 185, 129, 0.12);
     }
     .shift-select.ca-full {
       border-color: #38bdf8;
       color: #7dd3fc;
-      background: rgba(56, 189, 248, 0.1);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .shift-select.ca-busy {
+      border-color: #f97316;
+      color: #fdba74;
+      background: rgba(249, 115, 22, 0.18);
     }
     .shift-select.ca-off {
-      color: #64748b;
+      color: #94a3b8;
       border-color: #1e293b;
     }
 
+    /* Busy Ca Toggle Pills (1..5) */
+    .busy-ca-group {
+      display: inline-flex;
+      gap: 3px;
+      justify-content: center;
+    }
+    .busy-pill {
+      width: 24px;
+      height: 26px;
+      border-radius: 5px;
+      border: 1px solid #334155;
+      background: var(--bg-input);
+      color: #94a3b8;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .busy-pill:hover { border-color: #f97316; color: #fdba74; }
+    .busy-pill.active {
+      background: #f97316;
+      border-color: #fb923c;
+      color: #ffffff;
+      box-shadow: 0 0 8px rgba(249, 115, 22, 0.45);
+    }
+
     .demand-input {
-      width: 42px;
+      width: 46px;
       text-align: center;
       font-family: var(--font-mono);
       font-weight: 700;
-      font-size: 12.5px;
-      padding: 4px;
+      font-size: 13.5px;
+      padding: 5px;
       border-radius: 6px;
       border: 1px solid #334155;
       background: var(--bg-input);
-      color: #fbbf24;
+      color: var(--gold-light);
     }
 
-    /* Upload Grid */
-    .upload-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-    @media (max-width: 720px) {
-      .upload-grid { grid-template-columns: 1fr; }
-    }
+    /* Upload Box */
     .upload-box {
       background: var(--bg-sub);
-      border: 1.5px dashed #334155;
+      border: 1.5px dashed #3b4f6b;
       border-radius: 12px;
-      padding: 15px;
+      padding: 18px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s;
       position: relative;
     }
     .upload-box:hover {
-      border-color: var(--accent-blue-light);
-      background: #1b2736;
+      border-color: var(--orange-busy);
+      background: #1c283a;
     }
     .upload-box.excel-box {
       border-color: rgba(16, 185, 129, 0.5);
@@ -526,23 +556,66 @@
       width: 100%;
       height: 100%;
     }
-    .upload-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-    .upload-desc { font-size: 12px; color: var(--text-muted); }
+    .upload-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+    .upload-desc { font-size: 13px; color: var(--text-soft); }
 
-    #preview-wrapper {
+    .upload-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .upload-grid { grid-template-columns: 1fr; }
+    }
+
+    .preview-box {
       display: none;
       margin-top: 12px;
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px;
+      padding: 12px;
       overflow-x: auto;
     }
-    #preview-canvas {
+    .preview-box canvas {
       max-width: 100%;
       height: auto;
       display: block;
       border-radius: 6px;
+    }
+
+    /* Debate Box */
+    .debate-box {
+      background: linear-gradient(180deg, #152132 0%, #101824 100%);
+      border: 1.5px solid var(--blue);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .debate-box textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 11px 13px;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      margin-top: 8px;
+    }
+    .debate-box textarea:focus {
+      outline: none;
+      border-color: var(--blue-light);
+    }
+    .ai-reply-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.55;
     }
 
     /* History & Chips */
@@ -550,7 +623,7 @@
       background: rgba(56, 189, 248, 0.08);
       border: 1px solid rgba(56, 189, 248, 0.3);
       border-radius: 10px;
-      padding: 12px 14px;
+      padding: 13px 15px;
       margin-bottom: 14px;
       display: flex;
       flex-wrap: wrap;
@@ -565,21 +638,21 @@
       margin-top: 8px;
     }
     .chip {
-      padding: 7px 13px;
+      padding: 8px 14px;
       border-radius: 8px;
       border: 1px solid #334155;
       background: var(--bg-input);
-      color: #cbd5e1;
+      color: #e2e8f0;
       font-weight: 600;
-      font-size: 13px;
+      font-size: 13.5px;
       cursor: pointer;
       user-select: none;
       transition: all 0.15s;
     }
     .chip.active {
-      background: rgba(245, 158, 11, 0.2);
-      border-color: #f59e0b;
-      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--gold);
+      color: var(--gold-light);
     }
 
     /* Option Tabs */
@@ -590,90 +663,57 @@
       margin-bottom: 10px;
     }
     .opt-tab {
-      padding: 9px 14px;
+      padding: 10px 15px;
       border-radius: 8px;
       border: 1px solid #334155;
       background: var(--bg-sub);
-      color: #cbd5e1;
+      color: #e2e8f0;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 13.5px;
       cursor: pointer;
-      transition: all 0.15s;
     }
     .opt-tab.active {
-      background: #10b981;
+      background: var(--green);
       color: #06130e;
-      border-color: #10b981;
+      border-color: var(--green);
     }
     .opt-strategy-desc {
-      font-size: 12.5px;
-      color: #93c5fd;
-      background: rgba(2, 132, 199, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 8px 12px;
+      font-size: 13.5px;
+      color: #bae6fd;
+      background: rgba(2, 132, 199, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 10px 13px;
       border-radius: 8px;
       margin-bottom: 14px;
     }
 
-    /* Manual Override Table in Admin Mode */
+    /* Manual Override Box */
     .manual-override-box {
       display: none;
       background: rgba(245, 158, 11, 0.08);
       border: 1.5px solid rgba(245, 158, 11, 0.45);
       border-radius: 12px;
-      padding: 14px;
+      padding: 15px;
       margin-bottom: 14px;
     }
     .manual-override-box.open { display: block; }
-
-    /* Debate Box */
-    .debate-box {
-      background: linear-gradient(180deg, #131e2c 0%, #0f1722 100%);
-      border: 1.5px solid #0284c7;
-      border-radius: 12px;
-      padding: 15px;
-      margin-bottom: 16px;
-    }
-    .debate-box textarea {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 10px 12px;
-      color: var(--text-main);
-      font-family: var(--font-sans);
-      font-size: 13.5px;
-      resize: vertical;
-      margin-top: 8px;
-    }
-    .debate-box textarea:focus {
-      outline: none;
-      border-color: var(--accent-blue-light);
-    }
-    .ai-reply-box {
-      display: none;
-      margin-top: 10px;
-      padding: 11px 13px;
-      border-radius: 8px;
-      font-size: 13.5px;
-      line-height: 1.5;
-    }
 
     /* Copy Line Box */
     .line-box {
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px;
+      padding: 15px;
+      margin-top: 14px;
     }
     .line-pre {
       font-family: var(--font-mono);
-      font-size: 13.5px;
-      line-height: 1.65;
+      font-size: 14px;
+      line-height: 1.7;
       white-space: pre-wrap;
-      color: #f8fafc;
-      background: #080c11;
-      padding: 14px 16px;
+      color: #ffffff;
+      background: #080c12;
+      padding: 15px 17px;
       border-radius: 8px;
       border: 1px solid #1e293b;
       margin-top: 10px;
@@ -709,81 +749,39 @@
       font-family: var(--font-mono);
       font-size: 12px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 6px;
       align-self: flex-start;
     }
-    .verify-card.pass .verify-status { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-    .verify-card.fail .verify-status { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-    .verify-title { font-weight: 700; font-size: 14px; color: #f8fafc; }
-    .verify-detail { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; }
+    .verify-card.pass .verify-status { background: rgba(16, 185, 129, 0.2); color: var(--green-light); }
+    .verify-card.fail .verify-status { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .verify-title { font-weight: 700; font-size: 14.5px; color: #ffffff; }
+    .verify-detail { font-size: 13px; color: var(--text-soft); line-height: 1.55; }
   </style>
 </head>
 <body>
 <div class="container">
 
-  <!-- HEADER: CHỌN TUẦN (NGÀY BẮT ĐẦU - KẾT THÚC) & NÚT ADMIN -->
+  <!-- HEADER: CHỌN TUẦN & NÚT ADMIN -->
   <div class="header">
     <div>
       <div class="header-title">📅 XẾP CA SIÊU THỊ & ĐIỀU PHỐI ĐMX 7266</div>
-      <div class="header-sub">Hòa Hiệp Trung • Phân Lịch Làm Việc R1–R22 • Điều Phối Giao Hàng & Zalo OA</div>
+      <div class="header-sub">Hòa Hiệp Trung • Đọc Ảnh Xin Nghỉ Màu Cam • Phân Ca Chuẩn R1–R22 & Điều Phối Giao Hàng</div>
     </div>
 
     <div class="header-controls">
       <div class="date-picker-group">
-        <button class="week-nav-btn" onclick="dichChuyenTuan(-7)" title="Lùi 1 tuần">◀ Tuần trước</button>
+        <button class="week-nav-btn" onclick="dichChuyenTuan(-7)">◀ Tuần trước</button>
         <span>Từ:</span>
         <input type="date" id="start-date" value="2026-12-14" onchange="capNhatNgayBatDau(this.value)" />
         <span>→ Đến:</span>
         <input type="date" id="end-date" value="2026-12-20" onchange="capNhatNgayKetThuc(this.value)" />
-        <button class="week-nav-btn" onclick="dichChuyenTuan(7)" title="Tiến 1 tuần">Tuần sau ▶</button>
+        <button class="week-nav-btn" onclick="dichChuyenTuan(7)">Tuần sau ▶</button>
       </div>
 
       <button class="btn-admin-toggle" id="btn-admin-login" onclick="xuLyNutAdmin()">
         🔐 Admin Đăng Nhập
       </button>
-    </div>
-  </div>
-
-  <!-- BẢNG QUẢN TRỊ ADMIN (CHỈ MỞ KHI ĐĂNG NHẬP) -->
-  <div class="admin-panel" id="admin-panel">
-    <div class="card-header" style="border-bottom-color: rgba(245, 158, 11, 0.35);">
-      <div class="card-title" style="color:#fbbf24;">
-        🛡️ TRUNG TÂM QUẢN TRỊ ADMIN — THÊM / XÓA RULE, CHỈNH TAY & ĐỀ XUẤT THÔNG MINH AI
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-gold btn-sm" onclick="khoiPhucMacDinhToanBo()">↺ Khôi phục mặc định toàn bộ</button>
-        <button class="btn btn-danger btn-sm" onclick="dangXuatAdmin()">🚪 Đăng xuất Admin</button>
-      </div>
-    </div>
-
-    <div class="admin-grid">
-      <!-- Cột trái: Quản lý danh sách Rule đang hoạt động -->
-      <div>
-        <div style="font-weight:700; color:#f8fafc; margin-bottom:8px; font-size:13.5px;">
-          📜 Danh Sách Rule Hệ Thống & Rule Bổ Sung (<span id="total-rules-count">0</span> quy tắc):
-        </div>
-
-        <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
-          <input type="text" id="new-rule-code" placeholder="Mã (VD: R23)" style="width:82px; background:#0c121a; border:1px solid #334155; border-radius:7px; padding:7px 9px; color:#fbbf24; font-family:var(--font-mono); font-size:12px;" />
-          <input type="text" id="new-rule-text" placeholder="Nhập nội dung Rule mới (VD: Thứ 5 Quyền chỉ giao chiều, Cấm Cường giao CN...)" style="flex:1; min-width:180px; background:#0c121a; border:1px solid #334155; border-radius:7px; padding:7px 10px; color:#f8fafc; font-size:12.5px;" />
-          <button class="btn btn-green btn-sm" onclick="themRuleMoiAdmin()">+ Thêm Rule</button>
-        </div>
-
-        <div id="admin-rules-list" style="max-height:290px; overflow-y:auto; padding-right:4px;"></div>
-      </div>
-
-      <!-- Cột phải: Đề xuất thông minh của AI dựa trên dữ liệu thực tế -->
-      <div class="ai-smart-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <span style="font-weight:800; color:#34d399; font-size:13.5px;">🧠 Đề Xuất Thông Minh Từ AI (Phân Tích Realtime)</span>
-          <button class="btn btn-blue btn-sm" onclick="phanTichDeXuatThongMinh()">🔄 Quét lại</button>
-        </div>
-        <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
-          AI tự động rà soát định biên ca siêu thị, giờ công tích lũy và lịch sử 2–3 tuần để đề xuất tinh chỉnh tối ưu nhất cho Ông Chủ:
-        </div>
-        <div id="ai-smart-suggestions"></div>
-      </div>
     </div>
   </div>
 
@@ -801,15 +799,15 @@
   <div class="card">
     <div class="card-header">
       <div class="card-title"><span class="step-badge">NHÂN SỰ</span> Quản Lý Tổng SL Nhân Viên & Phân Vai (KHO / THU NGÂN)</div>
-      <div style="font-size:12.5px; color:var(--text-muted);" id="staff-summary-text">Tổng: 8 NV (5 Kho • 3 Thu Ngân)</div>
+      <div style="font-size:13.5px; color:var(--text-soft); font-weight:600;" id="staff-summary-text">Tổng: 8 NV (5 Kho • 3 Thu Ngân)</div>
     </div>
 
     <div class="staff-controls">
       <span style="font-weight:700;">Tổng SL nhân viên:</span>
       <button class="btn btn-ghost btn-sm" onclick="thayDoiSoLuongNV(-1)">− Giảm 1</button>
-      <span id="total-staff-count" style="font-family:var(--font-mono); font-weight:800; font-size:16px; color:#fbbf24; padding:0 6px;">8</span>
+      <span id="total-staff-count" style="font-family:var(--font-mono); font-weight:800; font-size:17px; color:var(--gold-light); padding:0 6px;">8</span>
       <button class="btn btn-blue btn-sm" onclick="thayDoiSoLuongNV(1)">+ Thêm NV</button>
-      <span style="font-size:12px; color:var(--text-muted); margin-left:auto;">Bên trái: <b>Tên NV</b> • Bên phải: <b>Chức vụ (KHO / THU NGÂN)</b> (Tự động đồng bộ cả 2 Tab)</span>
+      <span style="font-size:13px; color:var(--text-muted); margin-left:auto;">Bên trái: <b>Tên NV</b> • Bên phải: <b>Chức vụ (KHO / THU NGÂN)</b> (Đồng bộ cả 2 Tab)</span>
     </div>
 
     <div class="staff-list-grid" id="staff-list-grid"></div>
@@ -818,10 +816,84 @@
   <!-- ==================== TAB 1: PHÂN LỊCH LÀM VIỆC SIÊU THỊ ==================== -->
   <div class="tab-pane active" id="pane-tab-1">
 
-    <!-- Định biên & Ràng buộc -->
+    <!-- QUẢN TRỊ ADMIN RIÊNG CHO TAB 1 (CHỈ HIỆN KHI ĐĂNG NHẬP ADMIN) -->
+    <div class="admin-tab-box" id="admin-panel-tab1">
+      <div class="card-header" style="border-bottom-color: rgba(245, 158, 11, 0.35);">
+        <div class="card-title" style="color:var(--gold-light);">
+          🛡️ QUẢN TRỊ ADMIN — TAB 1: QUY TẮC PHÂN CA SIÊU THỊ & ĐỀ XUẤT THÔNG MINH AI
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-gold btn-sm" onclick="khoiPhucMacDinhToanBo()">↺ Khôi phục mặc định</button>
+          <button class="btn btn-danger btn-sm" onclick="dangXuatAdmin()">🚪 Đăng xuất</button>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <div>
+          <div style="font-weight:700; color:#ffffff; margin-bottom:8px; font-size:14px;">
+            📜 Quy Tắc Phân Ca Siêu Thị (<span id="tab1-rules-count">0</span> quy tắc đang áp dụng):
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+            <input type="text" id="t1-new-rule-code" placeholder="Mã (R23)" style="width:85px; background:var(--bg-input); border:1px solid #334155; border-radius:7px; padding:7px 9px; color:var(--gold-light); font-family:var(--font-mono); font-size:13px;" />
+            <input type="text" id="t1-new-rule-text" placeholder="Thêm rule mới cho Tab 1 (VD: Thứ 6 tăng cường Ca 3 đủ 5 người)..." style="flex:1; min-width:190px; background:var(--bg-input); border:1px solid #334155; border-radius:7px; padding:7px 10px; color:#ffffff; font-size:13.5px;" />
+            <button class="btn btn-green btn-sm" onclick="themRuleTab1()">+ Thêm Rule</button>
+          </div>
+          <div id="tab1-rules-list" style="max-height:270px; overflow-y:auto; padding-right:4px;"></div>
+        </div>
+
+        <div class="ai-smart-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <span style="font-weight:800; color:var(--green-light); font-size:14px;">🧠 AI Phân Tích Ca Bận & Định Biên Tab 1</span>
+            <button class="btn btn-blue btn-sm" onclick="phanTichDeXuatTab1()">🔄 Quét lại</button>
+          </div>
+          <div id="ai-smart-tab1" style="margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BƯỚC 1 (TAB 1): UP ẢNH NHÂN VIÊN XIN BẬN (MÀU CÀ RỐT / CAM) -->
     <div class="card">
       <div class="card-header">
-        <div class="card-title"><span class="step-badge">ĐỊNH BIÊN</span> Cấu Hình Quân Số Từng Ca (Ca 1 → Ca 5) & Quy Tắc R1–R22</div>
+        <div class="card-title"><span class="step-badge">BƯỚC 1</span> Nạp Ảnh Bảng Nhân Viên Xin Nghỉ / Bận (Ô Màu Cam Cà Rốt = Xin Nghỉ Ca Đó)</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="napDuLieuCamMau()">🟠 Nạp ca bận mẫu (ảnh 14/12)</button>
+          <button class="btn btn-danger btn-sm" onclick="xoaTatCaCaBan()">✕ Xóa sạch ca bận</button>
+        </div>
+      </div>
+
+      <div class="upload-box" style="border-color: rgba(249, 115, 22, 0.6); background: rgba(249, 115, 22, 0.06);">
+        <input type="file" id="busy-image-input" accept="image/*" onchange="xuLyAnhCaBanMauCam(event)" />
+        <div class="upload-title" style="color:#fb923c;">📸 Bấm Chọn Hoặc Kéo Thả Ảnh Bảng "QUẢN LÝ PHÂN CA" Có Ô Màu Cam/Cà Rốt</div>
+        <div class="upload-desc">
+          Hệ thống đọc thông minh tự nhận diện <b>từng ô màu cam/cà rốt (Ca 1 → Ca 5)</b> của từng nhân viên → Đánh dấu <b>Xin không đi làm ca đó</b> và tự động tránh xếp ca trùng giờ bận!
+        </div>
+      </div>
+
+      <div id="busy-import-status" style="margin-top:10px; font-size:13.5px; color:#fb923c; font-weight:600;"></div>
+
+      <div class="preview-box" id="busy-preview-wrapper">
+        <div style="font-size:13px; color:#cbd5e1; margin-bottom:6px;">🔍 Kiểm tra vùng nhận diện trên ảnh (viền đỏ = ô màu cam xin nghỉ được AI đọc):</div>
+        <canvas id="busy-preview-canvas"></canvas>
+      </div>
+
+      <div style="font-size:13px; color:var(--text-soft); margin-top:12px;">
+        Bảng theo dõi <b>Ca Xin Nghỉ (Màu Cam = Bận, không xếp làm ca đó)</b> — Ông Chủ có thể bấm trực tiếp vào từng số <b>1 2 3 4 5</b> để bật/tắt ca xin nghỉ của từng nhân viên:
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="busy-table-head"></tr>
+          </thead>
+          <tbody id="busy-matrix-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BƯỚC 2 (TAB 1): CẤU HÌNH ĐỊNH BIÊN QUÂN SỐ CA 1 -> CA 5 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="step-badge">BƯỚC 2</span> Cấu Hình Định Biên Quân Số Từng Ca (Ca 1 → Ca 5)</div>
         <button class="btn btn-ghost btn-sm" onclick="datLaiDinhBienMacDinh()">↺ Định biên chuẩn 7266</button>
       </div>
 
@@ -835,41 +907,39 @@
       </div>
     </div>
 
-    <!-- Khóa ngày nghỉ / ca cố định -->
+    <!-- BƯỚC 3 (TAB 1): CHẠY XẾP LỊCH & HỘP THOẠI PHẢN BIỆN AI TAB 1 -->
     <div class="card">
       <div class="card-header">
-        <div class="card-title"><span class="step-badge">ĐĂNG KÝ</span> Khóa Ngày Nghỉ (OFF) Hoặc Ca Cố Định Trước Khi Xếp</div>
-        <button class="btn btn-ghost btn-sm" onclick="xoaTatCaKhoaCa()">↺ Đặt tất cả về Tự Động</button>
-      </div>
-      <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">
-        Mặc định để <b>AUTO</b> để AI tự chia ca chuẩn R1–R22. Nếu nhân viên nào xin nghỉ phép hoặc đăng ký ca cố định, chọn trực tiếp ở bảng dưới rồi bấm nút Xếp Lịch:
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr id="lock-table-head"></tr>
-          </thead>
-          <tbody id="lock-matrix-body"></tbody>
-        </table>
-      </div>
-
-      <button class="btn btn-gold" style="width:100%; justify-content:center; padding:12px; font-size:15px; margin-top:14px;" onclick="tuDongXepLichSieuThi()">
-        ⚡ TỰ ĐỘNG XẾP LỊCH LÀM VIỆC SIÊU THỊ (CHUẨN R1–R22)
-      </button>
-    </div>
-
-    <!-- Kết quả Bảng Phân Ca Siêu Thị -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title"><span class="step-badge">KẾT QUẢ</span> Bảng Phân Ca Làm Việc Siêu Thị (Có Thể Chỉnh Tay Từng Ô)</div>
+        <div class="card-title"><span class="step-badge">BƯỚC 3</span> Tự Động Xếp Lịch Siêu Thị & Phản Biện Điều Chỉnh Với AI</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-green btn-sm" onclick="dayLichSangTabGiaoHang()">➡️ Chuyển Lịch Này Sang Tab Giao Hàng & Zalo OA</button>
+          <button class="btn btn-green btn-sm" onclick="dayLichSangTabGiaoHang()">➡️ Chuyển Lịch Sang Tab Giao Hàng & Zalo OA</button>
           <button class="btn btn-blue btn-sm" onclick="xuatFileExcelLichLamViec()">📥 Xuất Excel (.xlsx)</button>
           <button class="btn btn-ghost btn-sm" id="btn-copy-store-shift" onclick="copyLichSieuThi()">📋 Copy Bảng Ca</button>
         </div>
       </div>
 
-      <div id="store-shift-status" style="font-size:13px; color:#34d399; font-weight:600; margin-bottom:8px;"></div>
+      <button class="btn btn-gold" style="width:100%; justify-content:center; padding:13px; font-size:15.5px;" onclick="tuDongXepLichSieuThi()">
+        ⚡ TỰ ĐỘNG XẾP LỊCH LÀM VIỆC SIÊU THỊ (TRÁNH CA CAM & CHUẨN R1–R22)
+      </button>
+
+      <!-- Hộp thoại phản biện AI riêng cho Tab 1 -->
+      <div class="debate-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <div style="font-weight:700; color:var(--blue-light); font-size:14.5px;">🤖 Hộp Thoại Phản Biện & Điều Chỉnh Lịch Làm Việc Với AI</div>
+          <span id="t1-constraint-counter" style="font-size:12.5px; color:var(--text-muted); font-family:var(--font-mono);">0 điều chỉnh bổ sung</span>
+        </div>
+        <div style="font-size:13px; color:var(--text-soft); margin-top:3px;">
+          Nhập yêu cầu điều chỉnh ca siêu thị (VD: <i>"Thứ 3 cho Nhật nghỉ OFF"</i>, <i>"Thứ 5 Quyền chỉ làm ca chiều 45"</i>, <i>"T7 CN xếp Tân làm ca gãy 1245"</i>). Nếu thiếu thông tin, AI sẽ hỏi lại làm rõ; nếu đủ ý, AI tự xếp lại bảng ca ngay!
+        </div>
+        <textarea id="t1-debate-input" rows="2" placeholder="Nhập yêu cầu phản biện lịch làm việc siêu thị tại đây..."></textarea>
+        <div style="display:flex; gap:8px; margin-top:9px; flex-wrap:wrap;">
+          <button class="btn btn-blue" onclick="xuLyPhanBienTab1()">💬 Gửi Phản Biện & AI Tự Xếp Lại</button>
+          <button class="btn btn-ghost" onclick="datLaiPhanBienTab1()">↺ Đặt lại phản biện Tab 1</button>
+        </div>
+        <div class="ai-reply-box" id="t1-ai-reply-box"></div>
+      </div>
+
+      <div id="store-shift-status" style="font-size:13.5px; color:var(--green-light); font-weight:600; margin-top:14px;"></div>
 
       <div class="table-wrap">
         <table>
@@ -887,7 +957,42 @@
   <!-- ==================== TAB 2: LỊCH GIAO HÀNG & ZALO OA ==================== -->
   <div class="tab-pane" id="pane-tab-2">
 
-    <!-- BƯỚC 1: NẠP LỊCH PHÂN CA -->
+    <!-- QUẢN TRỊ ADMIN RIÊNG CHO TAB 2 (CHỈ HIỆN KHI ĐĂNG NHẬP ADMIN) -->
+    <div class="admin-tab-box" id="admin-panel-tab2">
+      <div class="card-header" style="border-bottom-color: rgba(245, 158, 11, 0.35);">
+        <div class="card-title" style="color:var(--gold-light);">
+          🛡️ QUẢN TRỊ ADMIN — TAB 2: QUY TẮC GIAO HÀNG, ZALO OA & ĐỀ XUẤT THÔNG MINH AI
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-gold btn-sm" onclick="khoiPhucMacDinhToanBo()">↺ Khôi phục mặc định</button>
+          <button class="btn btn-danger btn-sm" onclick="dangXuatAdmin()">🚪 Đăng xuất</button>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <div>
+          <div style="font-weight:700; color:#ffffff; margin-bottom:8px; font-size:14px;">
+            📜 Quy Tắc Giao Hàng & Zalo OA (<span id="tab2-rules-count">0</span> quy tắc đang áp dụng):
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+            <input type="text" id="t2-new-rule-code" placeholder="Mã (GH-5)" style="width:88px; background:var(--bg-input); border:1px solid #334155; border-radius:7px; padding:7px 9px; color:var(--gold-light); font-family:var(--font-mono); font-size:13px;" />
+            <input type="text" id="t2-new-rule-text" placeholder="Thêm rule mới cho Tab 2 (VD: Cấm Cường giao CN, Thứ 5 Quyền chỉ giao chiều)..." style="flex:1; min-width:190px; background:var(--bg-input); border:1px solid #334155; border-radius:7px; padding:7px 10px; color:#ffffff; font-size:13.5px;" />
+            <button class="btn btn-green btn-sm" onclick="themRuleTab2()">+ Thêm Rule</button>
+          </div>
+          <div id="tab2-rules-list" style="max-height:270px; overflow-y:auto; padding-right:4px;"></div>
+        </div>
+
+        <div class="ai-smart-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <span style="font-weight:800; color:var(--green-light); font-size:14px;">🧠 AI Phân Tích Cân Bằng & Đề Xuất Tab 2</span>
+            <button class="btn btn-blue btn-sm" onclick="phanTichDeXuatTab2()">🔄 Quét lại</button>
+          </div>
+          <div id="ai-smart-tab2" style="margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BƯỚC 1 (TAB 2): NẠP LỊCH PHÂN CA -->
     <div class="card">
       <div class="card-header">
         <div class="card-title"><span class="step-badge">BƯỚC 1</span> Nạp Lịch Phân Ca (Từ Tab 1, File Excel Hoặc Ảnh Chụp)</div>
@@ -900,21 +1005,21 @@
       <div class="upload-grid">
         <div class="upload-box excel-box">
           <input type="file" id="excel-input" accept=".xlsx,.xls,.csv" onchange="xuLyFileExcel(event)" />
-          <div class="upload-title" style="color:#34d399;">📊 Tải File Excel Lịch Làm Việc (.xlsx / .xls)</div>
+          <div class="upload-title" style="color:var(--green-light);">📊 Tải File Excel Lịch Làm Việc (.xlsx / .xls)</div>
           <div class="upload-desc">Đọc trực tiếp từng ô Ca 1 → Ca 6 từ file Excel — chính xác tuyệt đối 100%, không bao giờ lệch cột.</div>
         </div>
 
         <div class="upload-box">
           <input type="file" id="image-input" accept="image/*" onchange="xuLyAnhPhanCa(event)" />
-          <div class="upload-title" style="color:#38bdf8;">🖼️ Hoặc Quét Ảnh Chụp Bảng Ca (LLV Excel.jpg)</div>
+          <div class="upload-title" style="color:var(--blue-light);">🖼️ Hoặc Quét Ảnh Chụp Bảng Ca (LLV Excel.jpg)</div>
           <div class="upload-desc">Tự dò đường kẻ lưới Excel & chấm điểm xanh lên từng ô đã nhận diện.</div>
         </div>
       </div>
 
-      <div id="import-status" style="margin-top:10px; font-size:13px; color:#34d399; font-weight:600;"></div>
+      <div id="import-status" style="margin-top:10px; font-size:13.5px; color:var(--green-light); font-weight:600;"></div>
 
-      <div id="preview-wrapper">
-        <div style="font-size:12px; color:#94a3b8; margin-bottom:6px;">🔍 Kiểm tra chấm xanh nhận diện trên ảnh (mỗi chấm xanh là 1 ca được đọc):</div>
+      <div class="preview-box" id="preview-wrapper">
+        <div style="font-size:13px; color:#cbd5e1; margin-bottom:6px;">🔍 Kiểm tra chấm xanh nhận diện trên ảnh (mỗi chấm xanh là 1 ca được đọc):</div>
         <canvas id="preview-canvas"></canvas>
       </div>
 
@@ -928,17 +1033,17 @@
       </div>
     </div>
 
-    <!-- BƯỚC 2: CÂN BẰNG 2–3 TUẦN LIÊN TIẾP & GIẢM TẢI -->
+    <!-- BƯỚC 2 (TAB 2): CÂN BẰNG 2–3 TUẦN LIÊN TIẾP & GIẢM TẢI -->
     <div class="card">
       <div class="card-header">
         <div class="card-title"><span class="step-badge">BƯỚC 2</span> Cân Bằng Công Bằng 2–3 Tuần & Chạy Thuật Toán</div>
-        <div style="font-family:var(--font-mono); font-size:12px; color:#38bdf8;">14 Buổi GH + 14 Buổi Zalo OA</div>
+        <div style="font-family:var(--font-mono); font-size:12.5px; color:var(--blue-light);">14 Buổi GH + 14 Buổi Zalo OA</div>
       </div>
 
       <div class="history-banner">
         <div>
-          <div style="font-weight:700; color:#38bdf8; font-size:13.5px;">🔄 Sổ Theo Dõi Công Bằng 2–3 Tuần Liên Tiếp (<span id="history-count">0</span> tuần đã lưu)</div>
-          <div id="history-detail" style="font-size:12.5px; color:#cbd5e1; margin-top:2px;">
+          <div style="font-weight:700; color:var(--blue-light); font-size:14px;">🔄 Sổ Theo Dõi Công Bằng 2–3 Tuần Liên Tiếp (<span id="history-count">0</span> tuần đã lưu)</div>
+          <div id="history-detail" style="font-size:13px; color:var(--text-soft); margin-top:2px;">
             Chưa có dữ liệu tuần trước. Sau khi chốt lịch tuần này, bấm <b>"Lưu Lịch Tuần Này"</b> để tuần sau AI tự xếp bù cân bằng.
           </div>
         </div>
@@ -949,34 +1054,34 @@
       </div>
 
       <div style="margin-bottom:14px;">
-        <div style="font-size:13px; font-weight:600; color:#e2e8f0;">
+        <div style="font-size:13.5px; font-weight:600; color:#ffffff;">
           Chọn nhân sự Kho được giảm tải giao hàng tuần này:
         </div>
         <div class="chip-group" id="reduced-load-chips"></div>
-        <div id="quota-preview" style="font-size:12.5px; color:#94a3b8; margin-top:8px;"></div>
+        <div id="quota-preview" style="font-size:13px; color:var(--text-muted); margin-top:8px;"></div>
       </div>
 
-      <button class="btn btn-gold" style="width:100%; justify-content:center; padding:12px; font-size:15px;" onclick="chayGiaiThuatXepLich()">
+      <button class="btn btn-gold" style="width:100%; justify-content:center; padding:13px; font-size:15.5px;" onclick="chayGiaiThuatXepLich()">
         ⚡ XẾP LỊCH GIAO HÀNG & ZALO OA CHUẨN 100%
       </button>
     </div>
 
-    <!-- BƯỚC 3: KẾT QUẢ, CHỈNH TAY ADMIN, PHẢN BIỆN AI & COPY LINE -->
+    <!-- BƯỚC 3 (TAB 2): KẾT QUẢ, CHỈNH TAY ADMIN, PHẢN BIỆN AI & COPY LINE -->
     <div class="card" id="result-card">
       <div class="card-header">
         <div class="card-title"><span class="step-badge">BƯỚC 3</span> Phương Án Đề Xuất, Phản Biện AI & Bản Tin Copy Line</div>
-        <div id="solution-count-badge" style="font-size:12.5px; font-weight:700; color:#34d399;"></div>
+        <div id="solution-count-badge" style="font-size:13px; font-weight:700; color:var(--green-light);"></div>
       </div>
 
-      <div id="solution-notice" style="margin-bottom:10px; font-size:13.5px; font-weight:600;"></div>
+      <div id="solution-notice" style="margin-bottom:10px; font-size:14px; font-weight:600;"></div>
       <div class="option-tabs" id="option-tabs"></div>
       <div class="opt-strategy-desc" id="opt-strategy-desc"></div>
 
       <!-- BẢNG CHỈNH TAY TRỰC TIẾP TỪNG BUỔI (MỞ KHI ADMIN ĐĂNG NHẬP) -->
       <div class="manual-override-box" id="manual-override-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <span style="font-weight:800; color:#fbbf24; font-size:13.5px;">✏️ Chế Độ Admin: Chỉnh Tay Trực Tiếp Từng Người Giao Hàng & Zalo OA</span>
-          <span style="font-size:12px; color:#cbd5e1;">Đổi ô nào → Bản tin Copy Line & Thẻ kiểm tra bên dưới tự cập nhật ngay lập tức!</span>
+          <span style="font-weight:800; color:var(--gold-light); font-size:14px;">✏️ Chế Độ Admin: Chỉnh Tay Trực Tiếp Từng Người Giao Hàng & Zalo OA</span>
+          <span style="font-size:12.5px; color:var(--text-soft);">Đổi ô nào → Bản tin Copy Line & 3 thẻ kiểm tra bên dưới tự cập nhật ngay lập tức!</span>
         </div>
         <div class="table-wrap" style="margin-top:0;">
           <table>
@@ -989,33 +1094,33 @@
       </div>
 
       <!-- HỘP THOẠI PHẢN BIỆN AI ĐẶT NGAY PHÍA TRÊN KHUNG COPY LINE -->
-      <div class="debate-box">
+      <div class="debate-box" style="margin-top:0;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-          <div style="font-weight:700; color:#38bdf8; font-size:14px;">🤖 Hộp Thoại Phản Biện & Điều Chỉnh Lịch Với AI</div>
-          <span id="constraint-counter" style="font-size:12px; color:#94a3b8; font-family:var(--font-mono);">0 điều chỉnh bổ sung</span>
+          <div style="font-weight:700; color:var(--blue-light); font-size:14.5px;">🤖 Hộp Thoại Phản Biện & Điều Chỉnh Lịch Với AI</div>
+          <span id="constraint-counter" style="font-size:12.5px; color:var(--text-muted); font-family:var(--font-mono);">0 điều chỉnh bổ sung</span>
         </div>
-        <div style="font-size:12.5px; color:#94a3b8; margin-top:3px;">
+        <div style="font-size:13px; color:var(--text-soft); margin-top:3px;">
           Nhập yêu cầu điều chỉnh (VD: <i>"Thứ 5 Quyền làm chiều nên chỉ giao chiều"</i>, <i>"Cấm xếp Cường giao hàng CN"</i>). Nếu thiếu ý, AI sẽ hỏi lại làm rõ; nếu đã hiểu, AI tự xếp lại lịch mới ngay!
         </div>
         <textarea id="debate-input" rows="2" placeholder="Nhập nội dung phản biện lịch tại đây..."></textarea>
         <div style="display:flex; gap:8px; margin-top:9px; flex-wrap:wrap;">
-          <button class="btn btn-blue" id="btn-debate" onclick="xuLyPhanBienAI()">💬 Gửi Phản Biện & AI Tự Xếp Lại</button>
+          <button class="btn btn-blue" onclick="xuLyPhanBienAI()">💬 Gửi Phản Biện & AI Tự Xếp Lại</button>
           <button class="btn btn-ghost" onclick="datLaiPhanBien()">↺ Đặt lại phản biện</button>
         </div>
         <div class="ai-reply-box" id="ai-reply-box"></div>
       </div>
 
-      <!-- KHUNG COPY LINE ĐƠN GIẢN ĐÚNG MẪU ÔNG CHỦ -->
+      <!-- KHUNG COPY LINE -->
       <div class="line-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <span style="font-weight:700; color:#fbbf24; font-size:14px;">📋 Bản Tin Copy Gửi Nhóm LINE</span>
+          <span style="font-weight:700; color:var(--gold-light); font-size:14.5px;">📋 Bản Tin Copy Gửi Nhóm LINE</span>
           <button class="btn btn-gold btn-sm" id="btn-copy-line" onclick="copyBanTinLine()">📄 Copy Bản Tin Line</button>
         </div>
         <pre class="line-pre" id="line-output"></pre>
       </div>
     </div>
 
-    <!-- BƯỚC 4: KIỂM DUYỆT TRỰC QUAN 3 TIÊU CHÍ VÀNG -->
+    <!-- BƯỚC 4 (TAB 2): KIỂM DUYỆT TRỰC QUAN 3 TIÊU CHÍ VÀNG -->
     <div class="card">
       <div class="card-header">
         <div class="card-title"><span class="step-badge">KIỂM TRA</span> Đối Soát Trực Quan 3 Tiêu Chí Bắt Buộc</div>
@@ -1030,12 +1135,12 @@
 <!-- MODAL ĐĂNG NHẬP ADMIN -->
 <div class="modal-backdrop" id="admin-modal">
   <div class="modal-card">
-    <div style="font-size:16px; font-weight:800; color:#fbbf24;">🔐 Xác Thực Quyền Quản Trị Admin</div>
-    <div style="font-size:12.5px; color:#94a3b8; margin-top:4px;">
-      Nhập mật khẩu quản trị cửa hàng ĐMX 7266 để mở khóa chỉnh tay từng ô lịch, thêm/xóa Rule và xem đề xuất AI:
+    <div style="font-size:17px; font-weight:800; color:var(--gold-light);">🔐 Xác Thực Quyền Quản Trị Admin</div>
+    <div style="font-size:13.5px; color:var(--text-soft); margin-top:6px;">
+      Nhập mật khẩu quản trị ĐMX 7266 để mở khóa quyền chỉnh sửa bổ sung riêng cho từng Tab:
     </div>
     <input type="password" id="admin-pass-input" placeholder="Nhập mật khẩu Admin (mặc định: 7266)..." onkeydown="if(event.key==='Enter') xacNhanDangNhapAdmin()" />
-    <div id="admin-login-err" style="font-size:12px; color:#f87171; margin-bottom:8px; display:none;">❌ Mật khẩu chưa đúng! (Gợi ý mặc định: 7266)</div>
+    <div id="admin-login-err" style="font-size:13px; color:#fca5a5; margin-bottom:8px; display:none;">❌ Mật khẩu chưa đúng! (Gợi ý mặc định: 7266)</div>
     <div style="display:flex; gap:8px; justify-content:flex-end;">
       <button class="btn btn-ghost btn-sm" onclick="dongModalAdmin()">Hủy</button>
       <button class="btn btn-gold btn-sm" onclick="xacNhanDangNhapAdmin()">Mở Khóa Admin</button>
@@ -1046,7 +1151,6 @@
 <script>
   const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   const SHIFT_OPTIONS = ['OFF', '123', '45', '1245', '245', '12345'];
-  const LOCK_OPTIONS = ['AUTO', 'OFF', '123', '45', '1245', '245', '12345'];
   const CA_HOURS = { 1: 1, 2: 3, 3: 3, 4: 3, 5: 2.5 };
 
   const DEFAULT_STAFF = [
@@ -1060,6 +1164,18 @@
     { id: 'nv8', name: 'Quyền', fullName: 'Nguyễn Văn Quyền', role: 'KHO' }
   ];
 
+  // Dữ liệu ca bận màu cam mẫu khớp chính xác với ảnh "Lịch Xếp Ca.jpg" (14/12 - 20/12)
+  const SAMPLE_BUSY_ORANGE = {
+    'Lượng': ['123', '', '', '45', '', '', '45'],
+    'Tân':   ['', '', '', '45', '', '', ''],
+    'Nhi':   ['', '', '', '', '', '', ''],
+    'Hiền':  ['345', '123', '', '', '', '', ''],
+    'Nhật':  ['', '12345', '', '', '', '', ''],
+    'Cường': ['45', '', '45', '', '', '', ''],
+    'Toàn':  ['', '345', '', '45', '', '', ''],
+    'Quyền': ['12345', '123', '', '123', '', '', '']
+  };
+
   const DEFAULT_SHIFTS = {
     'Lượng': ['45', '12345', '45', '123', '1245', '1245', '123'],
     'Tân':   ['1245', '123', '45', '123', '45', '12345', '245'],
@@ -1071,24 +1187,28 @@
     'Quyền': ['45', '1245', 'OFF', '45', '12345', '245', '1245']
   };
 
-  const DEFAULT_CORE_RULES = [
-    { id: 'r1', code: 'R1', text: 'Đảm bảo đủ định biên quân số từng ca (Ca 1 → Ca 5) và tăng cường Ca 3 Thứ 6.', active: true, locked: false },
-    { id: 'r2', code: 'R2', text: 'Mọi khung ca mở cửa siêu thị luôn có tối thiểu 1 Thu Ngân trực quầy.', active: true, locked: false },
-    { id: 'r3', code: 'R3', text: 'Khóa cứng 5 mẫu ca chuẩn (123, 45, 1245, 245, 12345) — Cấm tuyệt đối ca 1235.', active: true, locked: false },
-    { id: 'r6', code: 'R6', text: 'Chống kiệt sức: Tối đa 2 ngày làm ca gãy/full liên tiếp từ T2 đến T5.', active: true, locked: false },
-    { id: 'r10', code: 'R10', text: 'Cân bằng công bằng tổng giờ công & lượt Giao hàng / Zalo OA xoay vòng 2–3 tuần.', active: true, locked: false },
-    { id: 'r21', code: 'R21', text: 'Ưu tiên Tân trực ca gãy/full T7 & CN; ưu tiên ca gãy 1245/245 đi giao hàng cả ngày.', active: true, locked: false },
-    { id: 'oa', code: 'ZALO-OA', text: 'T2–T6 nhóm Kho trực Zalo OA (10b), T7–CN nhóm Thu Ngân trực (4b) & 0 trùng ca giao hàng.', active: true, locked: false }
+  const DEFAULT_RULES_TAB1 = [
+    { id: 'r1', code: 'R1', text: 'Đảm bảo đủ định biên quân số từng ca (Ca 1 → Ca 5) và tăng cường Ca 3 Thứ 6.', active: true },
+    { id: 'r2', code: 'R2', text: 'Mọi khung ca mở cửa siêu thị luôn có tối thiểu 1 Thu Ngân trực quầy.', active: true },
+    { id: 'r3', code: 'R3', text: 'Khóa cứng 5 mẫu ca chuẩn (123, 45, 1245, 245, 12345) — Cấm tuyệt đối ca 1235.', active: true },
+    { id: 'r6', code: 'R6', text: 'Chống kiệt sức: Tối đa 2 ngày làm ca gãy/full liên tiếp từ T2 đến T5.', active: true },
+    { id: 'r21', code: 'R21', text: 'Ưu tiên Tân trực ca gãy/full T7 & CN; tránh tuyệt đối các ô màu cam nhân viên xin bận.', active: true }
+  ];
+
+  const DEFAULT_RULES_TAB2 = [
+    { id: 'gh1', code: 'GH-1', text: 'Ưu tiên nhân sự ca gãy (1245 / 245) đi giao hàng trọn ngày (sáng + chiều) để liền mạch tuyến.', active: true },
+    { id: 'gh2', code: 'GH-2', text: 'Cân bằng công bằng tổng lượt Giao hàng & Zalo OA xoay vòng 2–3 tuần liên tiếp.', active: true },
+    { id: 'oa1', code: 'ZALO-OA', text: 'T2–T6 nhóm Kho trực Zalo OA (10b), T7–CN nhóm Thu Ngân trực (4b) & 0 trùng ca giao hàng.', active: true }
   ];
 
   let isAdmin = sessionStorage.getItem('dmx7266_admin') === '1';
-  let staffList = JSON.parse(localStorage.getItem('dmx7266_staff_v5')) || JSON.parse(JSON.stringify(DEFAULT_STAFF));
-  let coreRules = JSON.parse(localStorage.getItem('dmx7266_rules_v5')) || JSON.parse(JSON.stringify(DEFAULT_CORE_RULES));
+  let staffList = JSON.parse(localStorage.getItem('dmx7266_staff_v6')) || JSON.parse(JSON.stringify(DEFAULT_STAFF));
+  let rulesTab1 = JSON.parse(localStorage.getItem('dmx7266_rules_t1_v6')) || JSON.parse(JSON.stringify(DEFAULT_RULES_TAB1));
+  let rulesTab2 = JSON.parse(localStorage.getItem('dmx7266_rules_t2_v6')) || JSON.parse(JSON.stringify(DEFAULT_RULES_TAB2));
 
-  // Quản lý ngày bắt đầu & kết thúc tuần
   let startDateISO = '2026-12-14';
   let endDateISO = '2026-12-20';
-  let weekDates = []; // Mảng 7 đối tượng { label: 'T2 (14/12)', short: '14/12', iso: '2026-12-14' }
+  let weekDates = [];
 
   // State Tab 1
   let demandMatrix = [
@@ -1098,13 +1218,14 @@
     [4, 4, 4, 4, 4, 5, 6],
     [4, 4, 4, 4, 4, 5, 6]
   ];
-  let lockMatrix = {};
+  let busyCaMatrix = {}; // { 'Lượng': ['123', '', '', '45', '', '', '45'], ... }
+  let tab1Constraints = []; // Phản biện riêng cho Tab 1
   let storeSchedule = {};
 
   // State Tab 2
   let shiftMatrix = {};
   let reducedLoadNames = ['Quyền'];
-  let customConstraints = [];
+  let customConstraints = []; // Phản biện riêng cho Tab 2
   let validSolutions = [];
   let selectedSolutionIndex = 0;
 
@@ -1133,7 +1254,7 @@
     for (let i = 0; i < 7; i++) {
       const cur = new Date(start);
       cur.setDate(start.getDate() + i);
-      const dayIdx = (cur.getDay() + 6) % 7; // 0 = T2, 6 = CN
+      const dayIdx = (cur.getDay() + 6) % 7;
       const dayName = DAYS[dayIdx];
       const dm = formatShortDM(cur);
       weekDates.push({
@@ -1179,12 +1300,18 @@
     return useArrow ? `${s} -> ${e}` : `${s} - ${e}`;
   }
 
-  // ==================== HỆ THỐNG ADMIN & RULE + ĐỀ XUẤT THÔNG MINH ====================
+  // ==================== HỆ THỐNG ADMIN RIÊNG CHO TỪNG TAB ====================
   function xuLyNutAdmin() {
     if (isAdmin) {
-      const panel = document.getElementById('admin-panel');
-      panel.classList.toggle('open');
-      if (panel.classList.contains('open')) phanTichDeXuatThongMinh();
+      const p1 = document.getElementById('admin-panel-tab1');
+      const p2 = document.getElementById('admin-panel-tab2');
+      const isCurrentlyOpen = p1.classList.contains('open') || p2.classList.contains('open');
+      p1.classList.toggle('open', !isCurrentlyOpen);
+      p2.classList.toggle('open', !isCurrentlyOpen);
+      if (!isCurrentlyOpen) {
+        phanTichDeXuatTab1();
+        phanTichDeXuatTab2();
+      }
     } else {
       document.getElementById('admin-modal').classList.add('open');
       document.getElementById('admin-pass-input').value = '';
@@ -1204,7 +1331,8 @@
       sessionStorage.setItem('dmx7266_admin', '1');
       dongModalAdmin();
       capNhatTrangThaiAdminUI();
-      phanTichDeXuatThongMinh();
+      phanTichDeXuatTab1();
+      phanTichDeXuatTab2();
     } else {
       document.getElementById('admin-login-err').style.display = 'block';
     }
@@ -1218,175 +1346,247 @@
 
   function capNhatTrangThaiAdminUI() {
     const btn = document.getElementById('btn-admin-login');
-    const panel = document.getElementById('admin-panel');
+    const p1 = document.getElementById('admin-panel-tab1');
+    const p2 = document.getElementById('admin-panel-tab2');
     const manualBox = document.getElementById('manual-override-box');
 
     if (isAdmin) {
       btn.classList.add('logged-in');
       btn.innerHTML = '🛡️ Admin Đã Mở (Ẩn/Hiện Bảng Quản Trị)';
-      panel.classList.add('open');
+      p1.classList.add('open');
+      p2.classList.add('open');
       manualBox.classList.add('open');
     } else {
       btn.classList.remove('logged-in');
       btn.innerHTML = '🔐 Admin Đăng Nhập';
-      panel.classList.remove('open');
+      p1.classList.remove('open');
+      p2.classList.remove('open');
       manualBox.classList.remove('open');
     }
-    renderAdminRulesList();
+    renderAdminListsBothTabs();
     if (validSolutions[selectedSolutionIndex]) {
       renderManualOverrideTable(validSolutions[selectedSolutionIndex]);
     }
   }
 
-  function renderAdminRulesList() {
-    const container = document.getElementById('admin-rules-list');
-    const totalCount = coreRules.length + customConstraints.length;
-    document.getElementById('total-rules-count').innerText = totalCount;
-
-    const coreHTML = coreRules.map((r, idx) => `
+  function renderAdminListsBothTabs() {
+    // Tab 1 Admin Rules
+    const list1 = document.getElementById('tab1-rules-list');
+    document.getElementById('tab1-rules-count').innerText = rulesTab1.length + tab1Constraints.length;
+    const h1 = rulesTab1.map((r, idx) => `
       <div class="rule-item-row" style="opacity:${r.active ? 1 : 0.45};">
         <div style="display:flex; align-items:center; gap:8px; flex:1;">
-          <input type="checkbox" ${r.active ? 'checked' : ''} onchange="toggleCoreRule(${idx})" title="Bật/Tắt Rule này" />
+          <input type="checkbox" ${r.active ? 'checked' : ''} onchange="toggleRuleT1(${idx})" />
           <span class="rule-code-badge">${r.code}</span>
           <span>${r.text}</span>
         </div>
-        <button class="btn btn-danger btn-sm" style="padding:3px 7px;" onclick="xoaCoreRule(${idx})">✕</button>
+        <button class="btn btn-danger btn-sm" style="padding:3px 8px;" onclick="xoaRuleT1(${idx})">✕</button>
       </div>
     `).join('');
-
-    const customHTML = customConstraints.map((c, idx) => `
-      <div class="rule-item-row" style="border-color:rgba(245,158,11,0.4);">
+    const c1 = tab1Constraints.map((c, idx) => `
+      <div class="rule-item-row" style="border-color:rgba(245,158,11,0.45);">
         <div style="display:flex; align-items:center; gap:8px; flex:1;">
-          <span class="rule-code-badge" style="color:#fbbf24; border-color:#f59e0b;">BỔ SUNG #${idx + 1}</span>
+          <span class="rule-code-badge" style="color:var(--gold-light); border-color:var(--gold);">LỆNH #${idx + 1}</span>
           <span>${c.desc}</span>
         </div>
-        <button class="btn btn-danger btn-sm" style="padding:3px 7px;" onclick="xoaCustomConstraint(${idx})">✕</button>
+        <button class="btn btn-danger btn-sm" style="padding:3px 8px;" onclick="xoaConstraintT1(${idx})">✕</button>
       </div>
     `).join('');
+    list1.innerHTML = h1 + c1;
 
-    container.innerHTML = coreHTML + customHTML;
+    // Tab 2 Admin Rules
+    const list2 = document.getElementById('tab2-rules-list');
+    document.getElementById('tab2-rules-count').innerText = rulesTab2.length + customConstraints.length;
+    const h2 = rulesTab2.map((r, idx) => `
+      <div class="rule-item-row" style="opacity:${r.active ? 1 : 0.45};">
+        <div style="display:flex; align-items:center; gap:8px; flex:1;">
+          <input type="checkbox" ${r.active ? 'checked' : ''} onchange="toggleRuleT2(${idx})" />
+          <span class="rule-code-badge">${r.code}</span>
+          <span>${r.text}</span>
+        </div>
+        <button class="btn btn-danger btn-sm" style="padding:3px 8px;" onclick="xoaRuleT2(${idx})">✕</button>
+      </div>
+    `).join('');
+    const c2 = customConstraints.map((c, idx) => `
+      <div class="rule-item-row" style="border-color:rgba(245,158,11,0.45);">
+        <div style="display:flex; align-items:center; gap:8px; flex:1;">
+          <span class="rule-code-badge" style="color:var(--gold-light); border-color:var(--gold);">LỆNH #${idx + 1}</span>
+          <span>${c.desc}</span>
+        </div>
+        <button class="btn btn-danger btn-sm" style="padding:3px 8px;" onclick="xoaConstraintT2(${idx})">✕</button>
+      </div>
+    `).join('');
+    list2.innerHTML = h2 + c2;
   }
 
-  function toggleCoreRule(idx) {
-    coreRules[idx].active = !coreRules[idx].active;
-    localStorage.setItem('dmx7266_rules_v5', JSON.stringify(coreRules));
-    renderAdminRulesList();
+  function toggleRuleT1(idx) {
+    rulesTab1[idx].active = !rulesTab1[idx].active;
+    localStorage.setItem('dmx7266_rules_t1_v6', JSON.stringify(rulesTab1));
+    renderAdminListsBothTabs();
+    tuDongXepLichSieuThi();
+  }
+  function xoaRuleT1(idx) {
+    rulesTab1.splice(idx, 1);
+    localStorage.setItem('dmx7266_rules_t1_v6', JSON.stringify(rulesTab1));
+    renderAdminListsBothTabs();
+    tuDongXepLichSieuThi();
+  }
+  function xoaConstraintT1(idx) {
+    tab1Constraints.splice(idx, 1);
+    document.getElementById('t1-constraint-counter').innerText = `${tab1Constraints.length} điều chỉnh bổ sung`;
+    renderAdminListsBothTabs();
+    tuDongXepLichSieuThi();
+  }
+  function themRuleTab1() {
+    const code = (document.getElementById('t1-new-rule-code').value.trim() || `R${23 + rulesTab1.length}`).toUpperCase();
+    const text = document.getElementById('t1-new-rule-text').value.trim();
+    if (!text) return;
+    const parsed = phanTichLenhTab1(text);
+    if (parsed) {
+      tab1Constraints.push(parsed);
+      document.getElementById('t1-constraint-counter').innerText = `${tab1Constraints.length} điều chỉnh bổ sung`;
+    } else {
+      rulesTab1.push({ id: 'r1_' + Date.now(), code, text, active: true });
+      localStorage.setItem('dmx7266_rules_t1_v6', JSON.stringify(rulesTab1));
+    }
+    document.getElementById('t1-new-rule-code').value = '';
+    document.getElementById('t1-new-rule-text').value = '';
+    renderAdminListsBothTabs();
+    tuDongXepLichSieuThi();
+  }
+
+  function toggleRuleT2(idx) {
+    rulesTab2[idx].active = !rulesTab2[idx].active;
+    localStorage.setItem('dmx7266_rules_t2_v6', JSON.stringify(rulesTab2));
+    renderAdminListsBothTabs();
     chayGiaiThuatXepLich();
   }
-
-  function xoaCoreRule(idx) {
-    coreRules.splice(idx, 1);
-    localStorage.setItem('dmx7266_rules_v5', JSON.stringify(coreRules));
-    renderAdminRulesList();
+  function xoaRuleT2(idx) {
+    rulesTab2.splice(idx, 1);
+    localStorage.setItem('dmx7266_rules_t2_v6', JSON.stringify(rulesTab2));
+    renderAdminListsBothTabs();
     chayGiaiThuatXepLich();
   }
-
-  function xoaCustomConstraint(idx) {
+  function xoaConstraintT2(idx) {
     customConstraints.splice(idx, 1);
     document.getElementById('constraint-counter').innerText = `${customConstraints.length} điều chỉnh bổ sung`;
-    renderAdminRulesList();
+    renderAdminListsBothTabs();
     chayGiaiThuatXepLich();
   }
-
-  function themRuleMoiAdmin() {
-    const codeInput = document.getElementById('new-rule-code');
-    const textInput = document.getElementById('new-rule-text');
-    const code = (codeInput.value.trim() || `R${23 + coreRules.length}`).toUpperCase();
-    const text = textInput.value.trim();
+  function themRuleTab2() {
+    const code = (document.getElementById('t2-new-rule-code').value.trim() || `GH-${rulesTab2.length + 1}`).toUpperCase();
+    const text = document.getElementById('t2-new-rule-text').value.trim();
     if (!text) return;
-
-    // Thử phân tích xem Rule này có ràng buộc trực tiếp tới lịch Giao hàng / Zalo OA không
     const parsed = phanTichCauLenhRangBuoc(text);
     if (parsed) {
       customConstraints.push(parsed);
       document.getElementById('constraint-counter').innerText = `${customConstraints.length} điều chỉnh bổ sung`;
     } else {
-      coreRules.push({ id: 'r_' + Date.now(), code, text, active: true });
-      localStorage.setItem('dmx7266_rules_v5', JSON.stringify(coreRules));
+      rulesTab2.push({ id: 'r2_' + Date.now(), code, text, active: true });
+      localStorage.setItem('dmx7266_rules_t2_v6', JSON.stringify(rulesTab2));
     }
-
-    codeInput.value = '';
-    textInput.value = '';
-    renderAdminRulesList();
+    document.getElementById('t2-new-rule-code').value = '';
+    document.getElementById('t2-new-rule-text').value = '';
+    renderAdminListsBothTabs();
     chayGiaiThuatXepLich();
   }
 
   function khoiPhucMacDinhToanBo() {
-    if (!confirm('Khôi phục toàn bộ Nhân sự (8 người), Định biên chuẩn, Rule gốc R1–R22 và xóa phản biện tạm?')) return;
+    if (!confirm('Khôi phục toàn bộ Nhân sự (8 người), Ca bận màu cam mẫu, Rule gốc và xóa phản biện?')) return;
     staffList = JSON.parse(JSON.stringify(DEFAULT_STAFF));
-    coreRules = JSON.parse(JSON.stringify(DEFAULT_CORE_RULES));
+    rulesTab1 = JSON.parse(JSON.stringify(DEFAULT_RULES_TAB1));
+    rulesTab2 = JSON.parse(JSON.stringify(DEFAULT_RULES_TAB2));
+    tab1Constraints = [];
     customConstraints = [];
-    localStorage.setItem('dmx7266_staff_v5', JSON.stringify(staffList));
-    localStorage.setItem('dmx7266_rules_v5', JSON.stringify(coreRules));
+    localStorage.setItem('dmx7266_staff_v6', JSON.stringify(staffList));
+    localStorage.setItem('dmx7266_rules_t1_v6', JSON.stringify(rulesTab1));
+    localStorage.setItem('dmx7266_rules_t2_v6', JSON.stringify(rulesTab2));
+    document.getElementById('t1-constraint-counter').innerText = '0 điều chỉnh bổ sung';
     document.getElementById('constraint-counter').innerText = '0 điều chỉnh bổ sung';
     datLaiDinhBienMacDinh();
+    napDuLieuCamMau();
     napDuLieuMau();
-    renderAdminRulesList();
-    phanTichDeXuatThongMinh();
+    renderAdminListsBothTabs();
+    phanTichDeXuatTab1();
+    phanTichDeXuatTab2();
   }
 
-  function phanTichDeXuatThongMinh() {
-    const box = document.getElementById('ai-smart-suggestions');
+  function phanTichDeXuatTab1() {
+    const box = document.getElementById('ai-smart-tab1');
+    let totalBusySlots = 0;
+    const busyNotes = [];
+    staffList.forEach(st => {
+      const arr = busyCaMatrix[st.name] || [];
+      arr.forEach((b, dIdx) => {
+        if (b && b.length > 0) {
+          totalBusySlots += b.length;
+          busyNotes.push(`${st.name} (${DAYS[dIdx]}: Ca ${b})`);
+        }
+      });
+    });
+
+    box.innerHTML = `
+      <div class="ai-suggestion-item">
+        <div style="font-weight:700; color:#fb923c;">🟠 Đã khóa ${totalBusySlots} khung ca xin nghỉ màu cam</div>
+        <div style="color:var(--text-soft); margin-top:3px;">
+          ${busyNotes.length > 0 ? 'Chi tiết: <b>' + busyNotes.join(', ') + '</b>. AI tự động né các khung giờ này khi xếp ca.' : 'Hiện chưa có nhân viên nào báo bận màu cam.'}
+        </div>
+      </div>
+      <div class="ai-suggestion-item">
+        <div style="font-weight:700; color:var(--gold-light);">⚖️ Cân bằng giờ công Siêu Thị (${staffList.length} NV)</div>
+        <div style="color:var(--text-soft); margin-top:3px;">
+          Thuật toán ưu tiên giữ giờ công toàn đội trong khung chuẩn 48h–57.5h/tuần và đảm bảo 100% khung mở cửa luôn có Thu Ngân trực quầy.
+        </div>
+      </div>
+    `;
+  }
+
+  function phanTichDeXuatTab2() {
+    const box = document.getElementById('ai-smart-tab2');
     const khoStaff = staffList.filter(s => s.role === 'KHO');
     const hist = layLichSuTuan();
     const suggestions = [];
 
-    // 1. Phân tích công bằng 2-3 tuần liên tiếp
     if (hist.length > 0) {
       const totals = {};
       khoStaff.forEach(s => totals[s.name] = 0);
       hist.forEach(h => {
         khoStaff.forEach(s => totals[s.name] += (h.ghCounts?.[s.name] || 0));
       });
-      const sortedByLoad = [...khoStaff].sort((a, b) => totals[b.name] - totals[a.name]);
-      const heaviest = sortedByLoad[0];
-      const lightest = sortedByLoad[sortedByLoad.length - 1];
+      const sorted = [...khoStaff].sort((a, b) => totals[b.name] - totals[a.name]);
+      const heaviest = sorted[0];
+      const lightest = sorted[sorted.length - 1];
       if (heaviest && lightest && totals[heaviest.name] > totals[lightest.name]) {
-        suggestions.push({
-          title: `⚖️ Cân bằng bù trừ từ ${hist.length} tuần đã lưu`,
-          desc: `<b>${heaviest.name}</b> đã giao <b>${totals[heaviest.name]} buổi</b> (nhiều nhất), trong khi <b>${lightest.name}</b> mới giao <b>${totals[lightest.name]} buổi</b>. Đề xuất đặt <b>${heaviest.name}</b> vào nhóm giảm tải (2b) tuần này.`,
-          actionLabel: `Áp dụng giảm tải cho ${heaviest.name}`,
-          actionFn: `apDungDeXuatGiamTai('${heaviest.name}')`
-        });
+        suggestions.push(`
+          <div class="ai-suggestion-item">
+            <div style="font-weight:700; color:var(--gold-light);">⚖️ Cân bằng bù trừ từ ${hist.length} tuần đã lưu</div>
+            <div style="color:var(--text-soft); margin-top:3px;"><b>${heaviest.name}</b> đã giao <b>${totals[heaviest.name]} buổi</b> (nhiều nhất), trong khi <b>${lightest.name}</b> mới giao <b>${totals[lightest.name]} buổi</b>. Đề xuất đặt <b>${heaviest.name}</b> vào nhóm giảm tải tuần này.</div>
+            <button class="btn btn-green btn-sm" style="margin-top:6px;" onclick="apDungDeXuatGiamTai('${heaviest.name}')">✨ Giảm tải cho ${heaviest.name}</button>
+          </div>
+        `);
       }
     } else {
-      suggestions.push({
-        title: `📊 Kích hoạt vòng xoay công bằng 2–3 tuần`,
-        desc: `Hiện sổ lưu trữ đang trống. Sau khi chốt xong lịch tuần <b>${getRangeText(false)}</b>, Ông Chủ bấm <b>"Lưu Lịch Tuần Này"</b> ở Tab 2 để tuần sau AI tự động xoay vòng giảm tải cho người làm nhiều nhất.`,
-        actionLabel: null
-      });
+      suggestions.push(`
+        <div class="ai-suggestion-item">
+          <div style="font-weight:700; color:var(--gold-light);">📊 Vòng xoay công bằng 2–3 tuần</div>
+          <div style="color:var(--text-soft); margin-top:3px;">Sau khi chốt lịch tuần <b>${getRangeText(false)}</b>, bấm <b>"Lưu Lịch Tuần Này"</b> ở Bước 2 để tuần sau AI tự động xoay vòng giảm tải cho người làm nhiều nhất.</div>
+        </div>
+      `);
     }
 
-    // 2. Phân tích số lượng nhân sự Kho hiện tại
     const K = khoStaff.length;
     if (K > 0) {
       const base = Math.floor(14 / K);
       const rem = 14 % K;
-      suggestions.push({
-        title: `🚚 Tối ưu định mức ${K} nhân sự Kho (14 buổi/tuần)`,
-        desc: `Với <b>${K} NV Kho</b>, công thức chia chuẩn nhất là <b>${rem} người làm ${base + 1} buổi</b> và <b>${K - rem} người làm ${base} buổi</b> (chênh lệch tối đa 1 buổi).`,
-        actionLabel: null
-      });
+      suggestions.push(`
+        <div class="ai-suggestion-item">
+          <div style="font-weight:700; color:var(--green-light);">🚚 Định mức tối ưu cho ${K} NV Kho (14 buổi/tuần)</div>
+          <div style="color:var(--text-soft); margin-top:3px;">Chia chuẩn nhất: <b>${rem} người làm ${base + 1} buổi</b> và <b>${K - rem} người làm ${base} buổi</b>.</div>
+        </div>
+      `);
     }
 
-    // 3. Kiểm tra Ca gãy 1245/245 trong bảng ca hiện tại
-    let gayCount = 0;
-    khoStaff.forEach(s => {
-      (shiftMatrix[s.name] || []).forEach(c => { if (c === '1245' || c === '245') gayCount++; });
-    });
-    suggestions.push({
-      title: `⚡ Tận dụng ${gayCount} ca gãy (1245 / 245) của nhóm Kho`,
-      desc: `Hệ thống đã ưu tiên tối đa các bạn làm ca gãy <b>1245 / 245</b> đi giao hàng trọn ngày (sáng + chiều) để liền mạch tuyến giao và dành nhân sự ca thẳng trực quầy siêu thị.`,
-      actionLabel: null
-    });
-
-    box.innerHTML = suggestions.map(sg => `
-      <div class="ai-suggestion-item">
-        <div style="font-weight:700; color:#fbbf24;">${sg.title}</div>
-        <div style="color:#e2e8f0; margin-top:2px;">${sg.desc}</div>
-        ${sg.actionLabel ? `<button class="btn btn-green btn-sm" style="margin-top:6px;" onclick="${sg.actionFn}">✨ ${sg.actionLabel}</button>` : ''}
-      </div>
-    `).join('');
+    box.innerHTML = suggestions.join('');
   }
 
   function apDungDeXuatGiamTai(name) {
@@ -1397,11 +1597,11 @@
       reducedLoadNames.push(name);
       renderHistoryAndChips();
       chayGiaiThuatXepLich();
-      phanTichDeXuatThongMinh();
+      phanTichDeXuatTab2();
     }
   }
 
-  // ==================== CHUYỂN TAB & TIỆN ÍCH CƠ BẢN ====================
+  // ==================== CHUYỂN TAB & TIỆN ÍCH ====================
   function chuyenTab(tabNum) {
     document.getElementById('nav-tab-1').classList.toggle('active', tabNum === 1);
     document.getElementById('nav-tab-2').classList.toggle('active', tabNum === 2);
@@ -1432,7 +1632,7 @@
 
   // ==================== QUẢN LÝ NHÂN SỰ DÙNG CHUNG ====================
   function luuDanhSachNV() {
-    localStorage.setItem('dmx7266_staff_v5', JSON.stringify(staffList));
+    localStorage.setItem('dmx7266_staff_v6', JSON.stringify(staffList));
   }
 
   function thayDoiSoLuongNV(delta) {
@@ -1440,12 +1640,12 @@
       const nextNum = staffList.length + 1;
       const newName = `NV ${nextNum}`;
       staffList.push({ id: 'nv_' + Date.now(), name: newName, fullName: newName, role: 'KHO' });
-      lockMatrix[newName] = Array(7).fill('AUTO');
+      busyCaMatrix[newName] = Array(7).fill('');
       storeSchedule[newName] = ['123', '45', '1245', '245', '12345', '123', '45'];
       shiftMatrix[newName] = ['123', '45', '1245', '245', '12345', '123', '45'];
     } else if (delta < 0 && staffList.length > 4) {
       const removed = staffList.pop();
-      delete lockMatrix[removed.name];
+      delete busyCaMatrix[removed.name];
       delete storeSchedule[removed.name];
       delete shiftMatrix[removed.name];
       reducedLoadNames = reducedLoadNames.filter(n => n !== removed.name);
@@ -1460,10 +1660,10 @@
     if (!clean) return;
     const oldName = staffList[index].name;
     if (oldName === clean) return;
-    lockMatrix[clean] = lockMatrix[oldName] || Array(7).fill('AUTO');
+    busyCaMatrix[clean] = busyCaMatrix[oldName] || Array(7).fill('');
     storeSchedule[clean] = storeSchedule[oldName] || ['123', '45', '1245', '245', '12345', '123', '45'];
     shiftMatrix[clean] = shiftMatrix[oldName] || ['123', '45', '1245', '245', '12345', '123', '45'];
-    delete lockMatrix[oldName];
+    delete busyCaMatrix[oldName];
     delete storeSchedule[oldName];
     delete shiftMatrix[oldName];
     reducedLoadNames = reducedLoadNames.map(n => (n === oldName ? clean : n));
@@ -1490,7 +1690,7 @@
     const grid = document.getElementById('staff-list-grid');
     grid.innerHTML = staffList.map((st, idx) => `
       <div class="staff-row-item">
-        <span style="font-family:var(--font-mono); font-size:11.5px; color:#64748b;">#${idx + 1}</span>
+        <span style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted);">#${idx + 1}</span>
         <input type="text" value="${st.name}" onchange="capNhatTenNV(${idx}, this.value)" placeholder="Tên NV" />
         <select onchange="capNhatVaiTroNV(${idx}, this.value)">
           <option value="KHO" ${st.role === 'KHO' ? 'selected' : ''}>KHO</option>
@@ -1500,7 +1700,177 @@
     `).join('');
   }
 
-  // ==================== TAB 1: PHÂN LỊCH LÀM VIỆC SIÊU THỊ (R1-R22) ====================
+  // ==================== TAB 1: QUÉT ẢNH Ô MÀU CAM XIN BẬN & PHÂN LỊCH SIÊU THỊ ====================
+  function napDuLieuCamMau() {
+    busyCaMatrix = {};
+    staffList.forEach(st => {
+      busyCaMatrix[st.name] = [...(SAMPLE_BUSY_ORANGE[st.name] || Array(7).fill(''))];
+    });
+    document.getElementById('busy-import-status').innerText =
+      '🟠 Đã nạp 12 cụm ca xin nghỉ màu cam mẫu từ ảnh "Lịch Xếp Ca.jpg" (14/12 - 20/12).';
+    document.getElementById('busy-preview-wrapper').style.display = 'none';
+    renderBusyTable();
+    if (isAdmin) phanTichDeXuatTab1();
+  }
+
+  function xoaTatCaCaBan() {
+    staffList.forEach(st => { busyCaMatrix[st.name] = Array(7).fill(''); });
+    document.getElementById('busy-import-status').innerText = '✅ Đã xóa toàn bộ ca xin nghỉ màu cam.';
+    renderBusyTable();
+    if (isAdmin) phanTichDeXuatTab1();
+  }
+
+  function toggleBusyCaCell(name, dayIdx, caNum) {
+    if (!busyCaMatrix[name]) busyCaMatrix[name] = Array(7).fill('');
+    let cur = busyCaMatrix[name][dayIdx] || '';
+    const ch = String(caNum);
+    if (cur.includes(ch)) {
+      cur = cur.replace(ch, '');
+    } else {
+      cur = (cur + ch).split('').sort().join('');
+    }
+    busyCaMatrix[name][dayIdx] = cur;
+    renderBusyTable();
+    if (isAdmin) phanTichDeXuatTab1();
+  }
+
+  function renderBusyTable() {
+    const tbody = document.getElementById('busy-matrix-body');
+    tbody.innerHTML = staffList.map(st => {
+      if (!busyCaMatrix[st.name]) busyCaMatrix[st.name] = Array(7).fill('');
+      const roleBadge = st.role === 'KHO'
+        ? `<span class="role-tag role-kho">KHO</span>`
+        : `<span class="role-tag role-tn">THU NGÂN</span>`;
+
+      const cells = busyCaMatrix[st.name].map((busyStr, dIdx) => {
+        const pills = [1, 2, 3, 4, 5].map(c => {
+          const isBusy = busyStr.includes(String(c));
+          return `<button type="button" class="busy-pill ${isBusy ? 'active' : ''}" onclick="toggleBusyCaCell('${st.name}', ${dIdx}, ${c})" title="Bấm để đánh dấu/bỏ xin nghỉ Ca ${c}">${c}</button>`;
+        }).join('');
+        return `<td><div class="busy-ca-group">${pills}</div></td>`;
+      }).join('');
+
+      return `<tr><td class="name-col">${st.name}${roleBadge}</td>${cells}</tr>`;
+    }).join('');
+  }
+
+  // Quét ảnh chụp bảng "QUẢN LÝ PHÂN CA" tự nhận diện màu cam/cà rốt
+  function xuLyAnhCaBanMauCam(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.getElementById('busy-preview-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      ctx.drawImage(img, 0, 0);
+
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const { data, width, height } = imgData;
+
+      // Nhận diện pixel màu cam / cà rốt nhạt (R cao hơn B rõ rệt, G nằm giữa R và B)
+      const isOrangePixel = (x, y) => {
+        const idx = (y * width + x) * 4;
+        const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+        return (r > 205 && g > 165 && g < 238 && b < 205 && (r - b) >= 24 && (r - g) >= 8);
+      };
+
+      // Dò đường kẻ ngang & dọc của bảng lưới
+      const isGridLine = (x, y) => {
+        const idx = (y * width + x) * 4;
+        const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        return lum < 210 && Math.abs(r - b) < 18;
+      };
+
+      const rowScores = new Float32Array(height);
+      for (let y = 0; y < height; y++) {
+        let cnt = 0;
+        for (let x = Math.floor(width * 0.22); x < width - 5; x += 2) {
+          if (isGridLine(x, y)) cnt++;
+        }
+        rowScores[y] = cnt / ((width * 0.78) / 2);
+      }
+
+      const hLines = [];
+      for (let y = 2; y < height - 2; y++) {
+        if (rowScores[y] > 0.55 && rowScores[y] >= rowScores[y - 1] && rowScores[y] >= rowScores[y + 1]) {
+          if (hLines.length === 0 || y - hLines[hLines.length - 1] > 14) hLines.push(y);
+        }
+      }
+
+      const colScores = new Float32Array(width);
+      for (let x = 0; x < width; x++) {
+        let cnt = 0;
+        for (let y = Math.floor(height * 0.22); y < height - 4; y++) {
+          if (isGridLine(x, y)) cnt++;
+        }
+        colScores[x] = cnt / (height * 0.78);
+      }
+
+      const vLines = [];
+      for (let x = Math.floor(width * 0.20); x < width - 2; x++) {
+        if (colScores[x] > 0.55 && colScores[x] >= colScores[x - 1] && colScores[x] >= colScores[x + 1]) {
+          if (vLines.length === 0 || x - vLines[vLines.length - 1] > 12) vLines.push(x);
+        }
+      }
+
+      // 7 ngày x 6 ca = 42 cột => 43 vạch dọc bên phải
+      const caColBounds = vLines.slice(-43);
+      // Lấy N dòng nhân sự cuối cùng của bảng
+      const dataRowBounds = hLines.slice(-(staffList.length + 1));
+
+      let detectedCells = 0;
+      if (caColBounds.length >= 43 && dataRowBounds.length >= staffList.length + 1) {
+        for (let i = 0; i < staffList.length; i++) {
+          const st = staffList[i];
+          const y1 = dataRowBounds[i] + 3;
+          const y2 = dataRowBounds[i + 1] - 3;
+          const weekBusy = [];
+
+          for (let d = 0; d < 7; d++) {
+            let busyStr = '';
+            for (let k = 0; k < 5; k++) {
+              const colIdx = d * 6 + k;
+              const x1 = caColBounds[colIdx] + 3;
+              const x2 = caColBounds[colIdx + 1] - 3;
+
+              let orangeCnt = 0;
+              let totalSamples = 0;
+              for (let py = y1; py < y2; py++) {
+                for (let px = x1; px < x2; px++) {
+                  totalSamples++;
+                  if (isOrangePixel(px, py)) orangeCnt++;
+                }
+              }
+
+              if (totalSamples > 0 && (orangeCnt / totalSamples) > 0.35) {
+                busyStr += String(k + 1);
+                detectedCells++;
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+              }
+            }
+            weekBusy.push(busyStr);
+          }
+          busyCaMatrix[st.name] = weekBusy;
+        }
+        document.getElementById('busy-import-status').innerText =
+          `🟠 Quét ảnh thành công! Đã nhận diện ${detectedCells} ô màu cam/cà rốt xin nghỉ và khóa vào bảng bên dưới.`;
+      } else {
+        document.getElementById('busy-import-status').innerText =
+          `⚠️ Ảnh chưa rõ đường kẻ lưới (dò được ${caColBounds.length - 1}/42 cột). Ông Chủ có thể bấm trực tiếp vào các số 1–5 bên dưới để đánh dấu ca xin nghỉ!`;
+      }
+
+      document.getElementById('busy-preview-wrapper').style.display = 'block';
+      renderBusyTable();
+      if (isAdmin) phanTichDeXuatTab1();
+    };
+    img.src = URL.createObjectURL(file);
+  }
+
   function datLaiDinhBienMacDinh() {
     const n = staffList.length;
     if (n >= 10) {
@@ -1524,9 +1894,9 @@
   }
 
   function renderTableHeadersWithDates() {
-    const dayThs = weekDates.map(wd => `<th>${wd.dayName}<br><span style="font-weight:500; font-size:11px; color:#94a3b8;">${wd.dm}</span></th>`).join('');
+    const dayThs = weekDates.map(wd => `<th>${wd.dayName}<br><span style="font-weight:500; font-size:11.5px; color:var(--text-muted);">${wd.dm}</span></th>`).join('');
+    document.getElementById('busy-table-head').innerHTML = `<th style="text-align:left;">Nhân sự & Bộ phận</th>${dayThs}`;
     document.getElementById('demand-table-head').innerHTML = `<th style="text-align:left;">Khung Ca Làm Việc</th>${dayThs}`;
-    document.getElementById('lock-table-head').innerHTML = `<th style="text-align:left;">Nhân sự</th>${dayThs}`;
     document.getElementById('store-result-head').innerHTML = `<th style="text-align:left;">Họ tên & Vai trò</th><th>Tổng Giờ</th>${dayThs}`;
     document.getElementById('shift-matrix-head').innerHTML = `<th style="text-align:left;">Nhân sự & Bộ phận</th>${dayThs}`;
   }
@@ -1549,40 +1919,49 @@
     }).join('');
   }
 
-  function xoaTatCaKhoaCa() {
-    staffList.forEach(s => { lockMatrix[s.name] = Array(7).fill('AUTO'); });
-    renderLockTable();
-  }
-
-  function renderLockTable() {
-    const tbody = document.getElementById('lock-matrix-body');
-    tbody.innerHTML = staffList.map(st => {
-      if (!lockMatrix[st.name]) lockMatrix[st.name] = Array(7).fill('AUTO');
-      const roleBadge = st.role === 'KHO'
-        ? `<span class="role-tag role-kho">KHO</span>`
-        : `<span class="role-tag role-tn">THU NGÂN</span>`;
-      const cells = lockMatrix[st.name].map((val, dIdx) => {
-        const opts = LOCK_OPTIONS.map(o => `<option value="${o}" ${o === val ? 'selected' : ''}>${o}</option>`).join('');
-        return `<td><select class="shift-select ${val !== 'AUTO' ? 'ca-gay' : ''}" onchange="lockMatrix['${st.name}'][${dIdx}] = this.value; renderLockTable();">${opts}</select></td>`;
-      }).join('');
-      return `<tr><td class="name-col">${st.name}${roleBadge}</td>${cells}</tr>`;
-    }).join('');
-  }
-
-  function isRuleActive(code) {
-    const found = coreRules.find(r => r.code.toUpperCase() === code.toUpperCase());
+  function isRuleT1Active(code) {
+    const found = rulesTab1.find(r => r.code.toUpperCase() === code.toUpperCase());
     return found ? found.active : true;
+  }
+
+  // Kiểm tra xem mã ca xếp (VD: '1245') có đụng với ca xin bận màu cam (VD: '45') không
+  function coTrungCaBanMauCam(shiftCode, busyStr) {
+    if (!shiftCode || shiftCode === 'OFF' || !busyStr) return false;
+    for (const ch of busyStr) {
+      if (shiftCode.includes(ch)) return true;
+    }
+    return false;
   }
 
   function danhGiaDiemLichSieuThi(cand) {
     let penalty = 0;
     const tnStaff = staffList.filter(s => s.role === 'THU_NGAN').map(s => s.name);
-    const checkR1 = isRuleActive('R1');
-    const checkR2 = isRuleActive('R2');
-    const checkR6 = isRuleActive('R6');
-    const checkR10 = isRuleActive('R10');
-    const checkR21 = isRuleActive('R21');
+    const checkR1 = isRuleT1Active('R1');
+    const checkR2 = isRuleT1Active('R2');
+    const checkR6 = isRuleT1Active('R6');
+    const checkR21 = isRuleT1Active('R21');
 
+    // 1. Phạt cực nặng nếu xếp trùng vào ô màu cam nhân viên xin bận
+    for (const st of staffList) {
+      for (let d = 0; d < 7; d++) {
+        const code = cand[st.name][d];
+        const busy = busyCaMatrix[st.name]?.[d] || '';
+        if (coTrungCaBanMauCam(code, busy)) {
+          penalty += 2500;
+        }
+      }
+    }
+
+    // 2. Kiểm tra phản biện riêng của Tab 1
+    for (const c of tab1Constraints) {
+      if (c.dayIdx !== null) {
+        const assigned = cand[c.person]?.[c.dayIdx];
+        if (c.type === 'FORCE' && c.shiftCode && assigned !== c.shiftCode) penalty += 3000;
+        if (c.type === 'BAN' && c.shiftCode && assigned === c.shiftCode) penalty += 3000;
+      }
+    }
+
+    // 3. Định biên Ca 1..5 & R2 Thu ngân trực quầy
     for (let d = 0; d < 7; d++) {
       for (let c = 1; c <= 5; c++) {
         let countTotal = 0;
@@ -1596,14 +1975,15 @@
         }
         if (checkR1) {
           const diff = Math.abs(countTotal - demandMatrix[c - 1][d]);
-          penalty += diff * 40;
+          penalty += diff * 45;
         }
         if (checkR2 && tnStaff.length > 0 && countTN === 0) {
-          penalty += 500;
+          penalty += 600;
         }
       }
     }
 
+    // 4. Giờ công, ngày OFF và chống kiệt sức R6
     const hoursList = [];
     for (const st of staffList) {
       let streak = 0;
@@ -1626,12 +2006,11 @@
       if (offCount > 1) penalty += (offCount - 1) * 180;
       if (totalH < 48) penalty += (48 - totalH) * 20;
       if (totalH > 60) penalty += (totalH - 60) * 20;
-      if (st.role === 'KHO') hoursList.push(totalH);
+      hoursList.push(totalH);
     }
 
-    if (checkR10 && hoursList.length > 1) {
-      const hDiff = Math.max(...hoursList) - Math.min(...hoursList);
-      penalty += hDiff * 15;
+    if (hoursList.length > 1) {
+      penalty += (Math.max(...hoursList) - Math.min(...hoursList)) * 12;
     }
 
     if (checkR21 && cand['Tân']) {
@@ -1642,35 +2021,42 @@
     return penalty;
   }
 
-  function tuDongXepLichSieuThi() {
-    const templates = ['123', '45', '1245', '245', '12345'];
-    let best = {};
+  function layDanhSachCaHopLeKhongBan(personName, dayIdx) {
+    const busy = busyCaMatrix[personName]?.[dayIdx] || '';
+    const allPool = ['OFF', '123', '45', '1245', '245', '12345'];
+    const valid = allPool.filter(code => !coTrungCaBanMauCam(code, busy));
+    return valid.length > 0 ? valid : ['OFF'];
+  }
 
-    staffList.forEach((st, idx) => {
+  function tuDongXepLichSieuThi() {
+    let best = {};
+    staffList.forEach(st => {
       best[st.name] = [];
-      const offDay = (idx + 1) % 7;
       for (let d = 0; d < 7; d++) {
-        const locked = lockMatrix[st.name]?.[d] || 'AUTO';
-        if (locked !== 'AUTO') {
-          best[st.name].push(locked);
-        } else if (d === offDay && d < 5) {
-          best[st.name].push('OFF');
-        } else {
-          best[st.name].push(templates[(idx + d) % templates.length]);
-        }
+        const validPool = layDanhSachCaHopLeKhongBan(st.name, d);
+        const nonOff = validPool.filter(c => c !== 'OFF');
+        best[st.name].push(nonOff.length > 0 ? nonOff[d % nonOff.length] : 'OFF');
       }
     });
 
+    // Áp dụng các ràng buộc ép buộc từ hộp thoại phản biện Tab 1 nếu có
+    for (const c of tab1Constraints) {
+      if (c.type === 'FORCE' && c.dayIdx !== null && c.shiftCode && best[c.person]) {
+        best[c.person][c.dayIdx] = c.shiftCode;
+      }
+    }
+
     let bestScore = danhGiaDiemLichSieuThi(best);
 
-    for (let iter = 0; iter < 4500; iter++) {
+    for (let iter = 0; iter < 5500; iter++) {
       const st = staffList[Math.floor(Math.random() * staffList.length)];
       const d = Math.floor(Math.random() * 7);
-      const locked = lockMatrix[st.name]?.[d] || 'AUTO';
-      if (locked !== 'AUTO') continue;
+
+      const isForced = tab1Constraints.some(c => c.type === 'FORCE' && c.person === st.name && c.dayIdx === d && c.shiftCode);
+      if (isForced) continue;
 
       const oldVal = best[st.name][d];
-      const pool = ['OFF', ...templates];
+      const pool = layDanhSachCaHopLeKhongBan(st.name, d);
       const newVal = pool[Math.floor(Math.random() * pool.length)];
       if (newVal === oldVal) continue;
 
@@ -1685,7 +2071,7 @@
 
     storeSchedule = best;
     document.getElementById('store-shift-status').innerText =
-      `✅ Đã xếp xong lịch làm việc tuần ${getRangeText(false)} (tuân thủ đầy đủ các Rule đang bật).`;
+      `✅ Đã xếp xong bảng phân ca tuần ${getRangeText(false)} — Tránh 100% các khung ca xin nghỉ màu cam!`;
     renderStoreResultTable();
   }
 
@@ -1704,18 +2090,21 @@
         : `<span class="role-tag role-tn">THU NGÂN</span>`;
 
       const cells = row.map((code, dIdx) => {
+        const busy = busyCaMatrix[st.name]?.[dIdx] || '';
+        const isClash = coTrungCaBanMauCam(code, busy);
         let cls = 'shift-select';
-        if (code === '1245' || code === '245') cls += ' ca-gay';
+        if (isClash) cls += ' ca-busy';
+        else if (code === '1245' || code === '245') cls += ' ca-gay';
         else if (code === '12345') cls += ' ca-full';
         else if (code === 'OFF') cls += ' ca-off';
 
         const opts = SHIFT_OPTIONS.map(o => `<option value="${o}" ${o === code ? 'selected' : ''}>${o}</option>`).join('');
-        return `<td><select class="${cls}" onchange="storeSchedule['${st.name}'][${dIdx}] = this.value; renderStoreResultTable();">${opts}</select></td>`;
+        return `<td><select class="${cls}" title="${busy ? 'Xin nghỉ cam: Ca ' + busy : 'Không báo bận'}" onchange="storeSchedule['${st.name}'][${dIdx}] = this.value; renderStoreResultTable();">${opts}</select></td>`;
       }).join('');
 
       return `<tr>
         <td class="name-col">${st.name}${roleBadge}</td>
-        <td style="font-family:var(--font-mono); font-weight:700; color:#fbbf24;">${totalH}h</td>
+        <td style="font-family:var(--font-mono); font-weight:700; color:var(--gold-light);">${totalH}h</td>
         ${cells}
       </tr>`;
     }).join('');
@@ -1729,16 +2118,118 @@
         });
         return n;
       });
-      return `<td style="font-family:var(--font-mono); font-size:11.5px; color:#38bdf8; font-weight:700;">${counts.join('-')}</td>`;
+      return `<td style="font-family:var(--font-mono); font-size:12px; color:var(--blue-light); font-weight:700;">${counts.join('-')}</td>`;
     }).join('');
 
     tfoot.innerHTML = `
       <tr style="background:#0e1620;">
-        <td class="name-col" style="color:#94a3b8; font-size:12px;">Quân số Ca 1-2-3-4-5</td>
-        <td style="color:#64748b;">—</td>
+        <td class="name-col" style="color:var(--text-muted); font-size:12.5px;">Quân số Ca 1-2-3-4-5</td>
+        <td style="color:var(--text-muted);">—</td>
         ${daySummaries}
       </tr>
     `;
+  }
+
+  // ==================== PHẢN BIỆN AI RIÊNG CHO TAB 1 ====================
+  function phanTichLenhTab1(raw) {
+    const low = raw.toLowerCase();
+    let dayIdx = null;
+    if (low.includes('thứ 2') || low.includes('t2')) dayIdx = 0;
+    else if (low.includes('thứ 3') || low.includes('t3')) dayIdx = 1;
+    else if (low.includes('thứ 4') || low.includes('t4')) dayIdx = 2;
+    else if (low.includes('thứ 5') || low.includes('t5')) dayIdx = 3;
+    else if (low.includes('thứ 6') || low.includes('t6')) dayIdx = 4;
+    else if (low.includes('thứ 7') || low.includes('t7')) dayIdx = 5;
+    else if (low.includes('chủ nhật') || low.includes('cn')) dayIdx = 6;
+
+    const foundPerson = staffList.find(s => low.includes(s.name.toLowerCase()));
+    if (!foundPerson) return null;
+
+    let shiftCode = null;
+    if (low.includes('off') || low.includes('nghỉ')) shiftCode = 'OFF';
+    else if (low.includes('12345') || low.includes('full')) shiftCode = '12345';
+    else if (low.includes('1245')) shiftCode = '1245';
+    else if (low.includes('245')) shiftCode = '245';
+    else if (low.includes('123') || low.includes('sáng')) shiftCode = '123';
+    else if (low.includes('45') || low.includes('chiều')) shiftCode = '45';
+
+    if (dayIdx === null || !shiftCode) return null;
+
+    const isBan = low.includes('không') || low.includes('cấm') || low.includes('tránh') || low.includes('đừng');
+    return {
+      person: foundPerson.name,
+      dayIdx,
+      shiftCode,
+      type: isBan ? 'BAN' : 'FORCE',
+      desc: raw
+    };
+  }
+
+  function xuLyPhanBienTab1() {
+    const raw = document.getElementById('t1-debate-input').value.trim();
+    const replyBox = document.getElementById('t1-ai-reply-box');
+    if (!raw) {
+      replyBox.style.display = 'block';
+      replyBox.style.background = 'rgba(245, 158, 11, 0.15)';
+      replyBox.style.border = '1px solid var(--gold)';
+      replyBox.style.color = '#fde68a';
+      replyBox.innerHTML = '⚠️ Ông Chủ vui lòng nhập nội dung phản biện trước khi bấm nút nhé!';
+      return;
+    }
+
+    const low = raw.toLowerCase();
+    const foundPerson = staffList.find(s => low.includes(s.name.toLowerCase()));
+    const parsed = phanTichLenhTab1(raw);
+
+    if (!foundPerson) {
+      replyBox.style.display = 'block';
+      replyBox.style.background = 'rgba(245, 158, 11, 0.15)';
+      replyBox.style.border = '1px solid var(--gold)';
+      replyBox.style.color = '#fde68a';
+      replyBox.innerHTML = `<strong>🤔 AI cần làm rõ thêm:</strong><br>Ông Chủ muốn điều chỉnh ca làm việc cho <b>nhân viên nào</b> (${staffList.map(s => s.name).join(', ')}) và vào <b>Thứ mấy</b> ạ?`;
+      return;
+    }
+
+    if (!parsed) {
+      replyBox.style.display = 'block';
+      replyBox.style.background = 'rgba(245, 158, 11, 0.15)';
+      replyBox.style.border = '1px solid var(--gold)';
+      replyBox.style.color = '#fde68a';
+      replyBox.innerHTML = `<strong>🤔 AI cần làm rõ thêm:</strong><br>Với bạn <b>${foundPerson.name}</b>, Ông Chủ muốn xếp vào <b>Thứ mấy</b> (T2 → CN) và làm <b>ca nào</b> (OFF, 123, 45, 1245, 245, 12345) ạ?`;
+      return;
+    }
+
+    // Kiểm tra xem ca yêu cầu có đụng với ô màu cam nhân viên xin bận không
+    const busy = busyCaMatrix[foundPerson.name]?.[parsed.dayIdx] || '';
+    if (parsed.type === 'FORCE' && coTrungCaBanMauCam(parsed.shiftCode, busy)) {
+      replyBox.style.display = 'block';
+      replyBox.style.background = 'rgba(249, 115, 22, 0.18)';
+      replyBox.style.border = '1px solid #f97316';
+      replyBox.style.color = '#fed7aa';
+      replyBox.innerHTML = `<strong>🟠 Cảnh báo đụng ca bận màu cam:</strong><br>Ngày <b>${DAYS[parsed.dayIdx]}</b>, bạn <b>${foundPerson.name}</b> đã xin nghỉ <b>Ca ${busy}</b> trên ảnh. Nếu Ông Chủ vẫn muốn xếp ca <b>${parsed.shiftCode}</b>, vui lòng bấm bỏ màu cam ở Bước 1 trước nhé!`;
+      return;
+    }
+
+    tab1Constraints.push(parsed);
+    document.getElementById('t1-constraint-counter').innerText = `${tab1Constraints.length} điều chỉnh bổ sung`;
+    renderAdminListsBothTabs();
+    tuDongXepLichSieuThi();
+
+    replyBox.style.display = 'block';
+    replyBox.style.background = 'rgba(16, 185, 129, 0.14)';
+    replyBox.style.border = '1px solid var(--green)';
+    replyBox.style.color = '#a7f3d0';
+    replyBox.innerHTML = `<strong>✅ AI đã hiểu và xếp lại bảng ca siêu thị!</strong><br>Đã áp dụng: <i>"${raw}"</i>.`;
+    document.getElementById('t1-debate-input').value = '';
+  }
+
+  function datLaiPhanBienTab1() {
+    tab1Constraints = [];
+    document.getElementById('t1-constraint-counter').innerText = '0 điều chỉnh bổ sung';
+    document.getElementById('t1-ai-reply-box').style.display = 'none';
+    document.getElementById('t1-debate-input').value = '';
+    renderAdminListsBothTabs();
+    tuDongXepLichSieuThi();
   }
 
   function dayLichSangTabGiaoHang() {
@@ -2019,7 +2510,7 @@
 
   // ==================== LỊCH SỬ CÂN BẰNG 2-3 TUẦN LIÊN TIẾP ====================
   function layLichSuTuan() {
-    return JSON.parse(localStorage.getItem('dmx7266_history_v5')) || [];
+    return JSON.parse(localStorage.getItem('dmx7266_history_v6')) || [];
   }
 
   function luuLichTuanNay() {
@@ -2039,17 +2530,17 @@
     const filtered = hist.filter(h => h.week !== weekKey);
     filtered.push(record);
     while (filtered.length > 3) filtered.shift();
-    localStorage.setItem('dmx7266_history_v5', JSON.stringify(filtered));
+    localStorage.setItem('dmx7266_history_v6', JSON.stringify(filtered));
     renderHistoryAndChips();
-    if (isAdmin) phanTichDeXuatThongMinh();
+    if (isAdmin) phanTichDeXuatTab2();
     alert(`✅ Đã lưu lịch tuần ${weekKey} vào sổ cân bằng 2–3 tuần!`);
   }
 
   function xoaLichSuTuan() {
-    localStorage.removeItem('dmx7266_history_v5');
+    localStorage.removeItem('dmx7266_history_v6');
     renderHistoryAndChips();
     chayGiaiThuatXepLich();
-    if (isAdmin) phanTichDeXuatThongMinh();
+    if (isAdmin) phanTichDeXuatTab2();
   }
 
   function renderHistoryAndChips() {
@@ -2120,12 +2611,12 @@
   function renderAllUI() {
     renderTableHeadersWithDates();
     renderStaffManager();
+    renderBusyTable();
     renderDemandTable();
-    renderLockTable();
     renderStoreResultTable();
     renderShiftTable();
     renderHistoryAndChips();
-    renderAdminRulesList();
+    renderAdminListsBothTabs();
   }
 
   // ==================== GIẢI THUẬT TẠO 3 PHƯƠNG ÁN KHÁC BIỆT RÕ RỆT ====================
@@ -2179,7 +2670,6 @@
       targetGH[s.name] = reducedLoadNames.includes(s.name) ? baseGH : baseGH + 1;
     });
 
-    // Tìm 3 phương án theo 3 chiến lược khác nhau để đảm bảo bấm Cách 2, Cách 3 thay đổi rõ rệt!
     const strategies = [
       {
         mode: 0,
@@ -2209,7 +2699,6 @@
 
       pool.sort((a, b) => b.score - a.score);
 
-      // Chọn nghiệm khác biệt nhiều nhất (ít nhất >= 6 vị trí khác) so với các cách đã chọn
       let chosen = null;
       for (const cand of pool) {
         const isDistinct = distinctSolutions.every(prev => tinhKhoangCachHaiLich(prev, cand) >= 6);
@@ -2244,8 +2733,8 @@
     if (distinctSolutions.length === 0) {
       validSolutions = [];
       countBadge.innerText = '0 phương án';
-      countBadge.style.color = '#f87171';
-      noticeEl.style.color = '#f87171';
+      countBadge.style.color = '#fca5a5';
+      noticeEl.style.color = '#fca5a5';
       noticeEl.innerHTML = '❌ Không tồn tại phương án nào thỏa mãn đồng thời 100% lịch phân ca, định mức và phản biện hiện tại. Ông Chủ kiểm tra lại ca nghỉ hoặc bấm "Đặt lại phản biện" nhé!';
       document.getElementById('option-tabs').innerHTML = '';
       document.getElementById('opt-strategy-desc').style.display = 'none';
@@ -2260,15 +2749,15 @@
       validSolutions = [distinctSolutions[0]];
       selectedSolutionIndex = 0;
       countBadge.innerText = '1 phương án duy nhất';
-      countBadge.style.color = '#fbbf24';
-      noticeEl.style.color = '#fbbf24';
+      countBadge.style.color = 'var(--gold-light)';
+      noticeEl.style.color = 'var(--gold-light)';
       noticeEl.innerHTML = `⚠️ Dữ liệu ca thực tế chỉ tạo được <b>${distinctSolutions.length}</b> cách xếp chính xác tuyệt đối (không đủ 3 cách khác biệt), hệ thống chỉ hiển thị <b>1 cách chuẩn xác nhất</b>:`;
     } else {
       validSolutions = distinctSolutions;
       selectedSolutionIndex = 0;
       countBadge.innerText = '3 phương án khác biệt 100%';
-      countBadge.style.color = '#34d399';
-      noticeEl.style.color = '#34d399';
+      countBadge.style.color = 'var(--green-light)';
+      noticeEl.style.color = 'var(--green-light)';
       noticeEl.innerHTML = '✅ Đã tìm thấy <b>3 phương án khác biệt rõ rệt & chuẩn 100%</b> (Ông Chủ bấm chuyển qua lại Cách 1 / Cách 2 / Cách 3 để so sánh):';
     }
 
@@ -2351,7 +2840,7 @@
             if (viPhamRangBuocPhanBien(dayIdx, 'GH', 'CA_NGAY', gs)) continue;
             const ca = shiftMatrix[gs][dayIdx];
             let bonus = (ca === '1245' || ca === '245') ? 120 : 45;
-            if (strategyMode === 1) bonus -= 95; // Cách 2 ưu tiên chia đôi buổi Sáng/Chiều
+            if (strategyMode === 1) bonus -= 95;
             if (strategyMode === 2) bonus += (dayIdx % 2 === 0 ? 40 : -30);
             ghPairs.push({ gs, gc, bonus });
           } else {
@@ -2467,7 +2956,6 @@
 
     const shortRange = getRangeText(false);
     const arrowRange = getRangeText(true);
-
     const activeDays = sol.schedule.filter((_, dIdx) => weekDates[dIdx]?.active !== false);
 
     const lines = [
@@ -2493,7 +2981,7 @@
     const allNames = staffList.map(s => s.name);
 
     head.innerHTML = `<th style="text-align:left;">Hạng Mục Điều Phối</th>` +
-      weekDates.map(w => `<th>${w.dayName}<br><span style="font-size:10.5px; color:#94a3b8;">${w.dm}</span></th>`).join('');
+      weekDates.map(w => `<th>${w.dayName}<br><span style="font-size:11px; color:var(--text-muted);">${w.dm}</span></th>`).join('');
 
     const rowsCfg = [
       { key: 'ghSang', label: '🚚 Giao Hàng Sáng' },
@@ -2517,7 +3005,6 @@
     if (!sol) return;
     sol.schedule[dayIdx][fieldKey] = newPerson;
 
-    // Tính lại bộ đếm ghCounts & oaCounts sau khi Admin chỉnh tay
     const newGH = {};
     const newOA = {};
     staffList.forEach(s => { newGH[s.name] = 0; newOA[s.name] = 0; });
@@ -2597,7 +3084,7 @@
     `;
   }
 
-  // ==================== HỘP THOẠI PHẢN BIỆN AI ====================
+  // ==================== HỘP THOẠI PHẢN BIỆN AI TAB 2 ====================
   function phanTichCauLenhRangBuoc(raw) {
     const low = raw.toLowerCase();
     let dayIdx = null;
@@ -2644,8 +3131,8 @@
     if (!raw) {
       replyBox.style.display = 'block';
       replyBox.style.background = 'rgba(245, 158, 11, 0.15)';
-      replyBox.style.border = '1px solid #f59e0b';
-      replyBox.style.color = '#fbbf24';
+      replyBox.style.border = '1px solid var(--gold)';
+      replyBox.style.color = '#fde68a';
       replyBox.innerHTML = '⚠️ Ông Chủ vui lòng nhập nội dung phản biện trước khi bấm nút nhé!';
       return;
     }
@@ -2657,7 +3144,7 @@
     if (!foundPerson) {
       replyBox.style.display = 'block';
       replyBox.style.background = 'rgba(245, 158, 11, 0.14)';
-      replyBox.style.border = '1px solid #f59e0b';
+      replyBox.style.border = '1px solid var(--gold)';
       replyBox.style.color = '#fde68a';
       replyBox.innerHTML = `<strong>🤔 AI cần làm rõ thêm:</strong><br>Ông Chủ đang muốn điều chỉnh lịch cho <b>nhân viên nào</b> (${staffList.map(s => s.name).join(', ')}) và vào <b>Thứ mấy / buổi nào</b> ạ?`;
       return;
@@ -2666,7 +3153,7 @@
     if (!parsed) {
       replyBox.style.display = 'block';
       replyBox.style.background = 'rgba(245, 158, 11, 0.14)';
-      replyBox.style.border = '1px solid #f59e0b';
+      replyBox.style.border = '1px solid var(--gold)';
       replyBox.style.color = '#fde68a';
       replyBox.innerHTML = `<strong>🤔 AI cần làm rõ thêm:</strong><br>Với bạn <b>${foundPerson.name}</b>, Ông Chủ muốn điều chỉnh vào <b>Thứ mấy</b> (T2 → CN) và cho mảng <b>Giao hàng</b> hay <b>Trực Zalo OA</b> ạ?`;
       return;
@@ -2677,7 +3164,7 @@
       if (!coTheLamCa(caThucTe, parsed.slotType)) {
         replyBox.style.display = 'block';
         replyBox.style.background = 'rgba(239, 68, 68, 0.15)';
-        replyBox.style.border = '1px solid #ef4444';
+        replyBox.style.border = '1px solid var(--red)';
         replyBox.style.color = '#fca5a5';
         replyBox.innerHTML = `<strong>⚠️ Phát hiện mâu thuẫn lịch phân ca:</strong><br>Ngày <b>${DAYS[parsed.dayIdx]}</b>, bạn <b>${foundPerson.name}</b> đang làm ca <b>${caThucTe}</b> nên không thể xếp <b>${parsed.slotType === 'CA_NGAY' ? 'Cả ngày' : (parsed.slotType === 'SANG' ? 'Buổi Sáng' : 'Buổi Chiều')}</b>. Ông Chủ có muốn sửa lại ca làm việc của ${foundPerson.name} ở Bước 1 trước không ạ?`;
         return;
@@ -2686,12 +3173,12 @@
 
     customConstraints.push(parsed);
     document.getElementById('constraint-counter').innerText = `${customConstraints.length} điều chỉnh bổ sung`;
-    renderAdminRulesList();
+    renderAdminListsBothTabs();
     chayGiaiThuatXepLich();
 
     replyBox.style.display = 'block';
     replyBox.style.background = 'rgba(16, 185, 129, 0.14)';
-    replyBox.style.border = '1px solid #10b981';
+    replyBox.style.border = '1px solid var(--green)';
     replyBox.style.color = '#a7f3d0';
     replyBox.innerHTML = `<strong>✅ AI đã hiểu và tự động xếp lại lịch mới!</strong><br>Đã áp dụng ràng buộc: <i>"${raw}"</i> và cập nhật ngay bản tin Copy Line bên dưới.`;
     document.getElementById('debate-input').value = '';
@@ -2702,7 +3189,7 @@
     document.getElementById('constraint-counter').innerText = '0 điều chỉnh bổ sung';
     document.getElementById('ai-reply-box').style.display = 'none';
     document.getElementById('debate-input').value = '';
-    renderAdminRulesList();
+    renderAdminListsBothTabs();
     chayGiaiThuatXepLich();
   }
 
@@ -2718,6 +3205,7 @@
 
   // Khởi chạy mặc định
   dongBoDanhSachNgayTrongTuan();
+  napDuLieuCamMau();
   napDuLieuMau();
   capNhatTrangThaiAdminUI();
 </script>
