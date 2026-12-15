@@ -1154,7 +1154,7 @@
 
 <script>
   const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-  const SHIFT_OPTIONS = ['OFF', '123', '45', '345', '1234', '1245', '245', '12345'];
+  const SHIFT_OPTIONS = ['OFF', '12', '123', '45', '345', '1234', '1245', '245', '12345'];
   const CA_HOURS = { 1: 1, 2: 3, 3: 3, 4: 3, 5: 2.5 };
 
   const DEFAULT_STAFF = [
@@ -1194,7 +1194,8 @@
   const DEFAULT_RULES_TAB1 = [
     { id: 'r1', code: 'R1', text: 'Đảm bảo đủ định biên quân số từng ca (Ca 1 → Ca 5) và tăng cường Ca 3 Thứ 6.', active: true },
     { id: 'r2', code: 'R2', text: 'Mọi khung ca mở cửa siêu thị luôn có tối thiểu 1 Thu Ngân trực quầy.', active: true },
-    { id: 'r3', code: 'R3', text: 'Khóa cứng 5 mẫu ca chuẩn (123, 45, 1245, 245, 12345) — Cấm tuyệt đối ca 1235.', active: true },
+    { id: 'r3', code: 'R3', text: 'Khóa các mẫu ca chuẩn (12, 123, 45, 345, 1234, 1245, 245, 12345) — Không xếp OFF khi chỉ bận một phần ca.', active: true },
+    { id: 'r4', code: 'R4', text: 'Cân bằng giờ công: Khoảng cách giữa từng NV liền kề ≤ 3h; người cao nhất hơn người thấp nhất tối đa ≤ 6h (trừ người nghỉ ≥ 2 ngày/tuần).', active: true },
     { id: 'r6', code: 'R6', text: 'Chống kiệt sức: Tối đa 2 ngày làm ca gãy/full liên tiếp từ T2 đến T5.', active: true },
     { id: 'r21', code: 'R21', text: 'Ưu tiên Tân trực ca gãy/full T7 & CN; tránh tuyệt đối các ô màu cam nhân viên xin bận.', active: true }
   ];
@@ -1208,6 +1209,10 @@
   let isAdmin = sessionStorage.getItem('dmx7266_admin') === '1';
   let staffList = JSON.parse(localStorage.getItem('dmx7266_staff_v6')) || JSON.parse(JSON.stringify(DEFAULT_STAFF));
   let rulesTab1 = JSON.parse(localStorage.getItem('dmx7266_rules_t1_v6')) || JSON.parse(JSON.stringify(DEFAULT_RULES_TAB1));
+  if (!rulesTab1.some(r => r.code === 'R4')) {
+    rulesTab1.splice(3, 0, DEFAULT_RULES_TAB1[3]);
+    localStorage.setItem('dmx7266_rules_t1_v6', JSON.stringify(rulesTab1));
+  }
   let rulesTab2 = JSON.parse(localStorage.getItem('dmx7266_rules_t2_v6')) || JSON.parse(JSON.stringify(DEFAULT_RULES_TAB2));
 
   let startDateISO = '2026-12-14';
@@ -1537,9 +1542,9 @@
         </div>
       </div>
       <div class="ai-suggestion-item">
-        <div style="font-weight:700; color:var(--gold-light);">⚖️ Cân bằng giờ công Siêu Thị (${staffList.length} NV)</div>
+        <div style="font-weight:700; color:var(--gold-light);">⚖️ Rule R4 — Cân bằng giờ công nghiêm ngặt (${staffList.length} NV)</div>
         <div style="color:var(--text-soft); margin-top:3px;">
-          Thuật toán ưu tiên giữ giờ công toàn đội trong khung chuẩn 48h–57.5h/tuần và đảm bảo 100% khung mở cửa luôn có Thu Ngân trực quầy.
+          Khoảng cách giờ công giữa từng nhân viên liền kề <b>≤ 3 tiếng</b>; người nhiều nhất hơn người thấp nhất tối đa <b>≤ 6 tiếng</b> (trừ trường hợp người thấp nhất nghỉ ≥ 2 ngày/tuần).
         </div>
       </div>
     `;
@@ -1616,7 +1621,7 @@
   function chuanHoaMaCa(raw) {
     const s = String(raw || '').replace(/[^1-5]/g, '');
     if (!s) return 'OFF';
-    const validPatterns = ['123', '45', '345', '1234', '1245', '245', '12345'];
+    const validPatterns = ['12', '123', '45', '345', '1234', '1245', '245', '12345'];
     if (validPatterns.includes(s)) return s;
     const hasMorning = s.includes('1') || s.includes('2') || s.includes('3');
     const hasAfternoon = s.includes('4') || s.includes('5');
@@ -1960,6 +1965,7 @@
     const tnStaff = staffList.filter(s => s.role === 'THU_NGAN').map(s => s.name);
     const checkR1 = isRuleT1Active('R1');
     const checkR2 = isRuleT1Active('R2');
+    const checkR4 = isRuleT1Active('R4');
     const checkR6 = isRuleT1Active('R6');
     const checkR21 = isRuleT1Active('R21');
 
@@ -1969,11 +1975,11 @@
         const code = cand[st.name][d];
         const busy = String(busyCaMatrix[st.name]?.[d] || '').replace(/[^1-5]/g, '');
         if (coTrungCaBanMauCam(code, busy)) {
-          penalty += 5000;
+          penalty += 8000;
         }
         const freeCas = ['1', '2', '3', '4', '5'].filter(c => !busy.includes(c));
         if (code === 'OFF' && freeCas.length > 0) {
-          penalty += 3500;
+          penalty += 6000;
         }
       }
     }
@@ -1982,12 +1988,12 @@
     for (const c of tab1Constraints) {
       if (c.dayIdx !== null) {
         const assigned = cand[c.person]?.[c.dayIdx];
-        if (c.type === 'FORCE' && c.shiftCode && assigned !== c.shiftCode) penalty += 4000;
-        if (c.type === 'BAN' && c.shiftCode && assigned === c.shiftCode) penalty += 4000;
+        if (c.type === 'FORCE' && c.shiftCode && assigned !== c.shiftCode) penalty += 6000;
+        if (c.type === 'BAN' && c.shiftCode && assigned === c.shiftCode) penalty += 6000;
       }
     }
 
-    // 3. Định biên Ca 1..5 từng ngày phải bám sát đúng demandMatrix (phạt nặng nếu lệch)
+    // 3. Định biên Ca 1..5 từng ngày phải bám sát đúng demandMatrix
     for (let d = 0; d < 7; d++) {
       for (let c = 1; c <= 5; c++) {
         let countTotal = 0;
@@ -2002,16 +2008,16 @@
         if (checkR1) {
           const target = demandMatrix[c - 1]?.[d] ?? 0;
           const diff = Math.abs(countTotal - target);
-          penalty += diff * 420;
+          penalty += diff * 2200;
         }
         if (checkR2 && tnStaff.length > 0 && countTN === 0) {
-          penalty += 800;
+          penalty += 1200;
         }
       }
     }
 
-    // 4. Giờ công, ngày OFF và chống kiệt sức R6
-    const hoursList = [];
+    // 4. Giờ công, ngày OFF, chống kiệt sức R6 & Cân bằng giờ công nghiêm ngặt R4
+    const staffStats = [];
     for (const st of staffList) {
       let streak = 0;
       let offCount = 0;
@@ -2025,30 +2031,46 @@
         } else if (['1245', '245', '1234', '12345'].includes(code)) {
           streak++;
           const maxStreak = d <= 3 ? 2 : 3;
-          if (checkR6 && streak > maxStreak) penalty += 140;
+          if (checkR6 && streak > maxStreak) penalty += 100;
         } else {
           streak = 0;
         }
       }
-      if (offCount > 1) penalty += (offCount - 1) * 200;
-      if (totalH < 46) penalty += (46 - totalH) * 25;
-      if (totalH > 62) penalty += (totalH - 62) * 25;
-      hoursList.push(totalH);
+      if (offCount > 1) penalty += (offCount - 1) * 400;
+      staffStats.push({ name: st.name, totalH, offCount });
     }
 
-    if (hoursList.length > 1) {
-      penalty += (Math.max(...hoursList) - Math.min(...hoursList)) * 15;
+    // Rule R4:
+    // - Khoảng cách giữa từng bạn nhân viên liền kề ≤ 3 tiếng
+    // - Người nhiều giờ nhất chỉ được phép hơn người thấp nhất tối đa 6 tiếng (trừ người nghỉ >= 2 ngày/tuần)
+    if (checkR4) {
+      const eligible = staffStats.filter(s => s.offCount < 2).sort((a, b) => a.totalH - b.totalH);
+      if (eligible.length >= 2) {
+        const spread = eligible[eligible.length - 1].totalH - eligible[0].totalH;
+        if (spread > 6) {
+          penalty += (spread - 6) * 1450;
+        }
+        penalty += spread * 28;
+        for (let i = 0; i < eligible.length - 1; i++) {
+          const step = eligible[i + 1].totalH - eligible[i].totalH;
+          if (step > 3) {
+            penalty += (step - 3) * 1350;
+          }
+          penalty += step * 10;
+        }
+      }
     }
 
     if (checkR21 && cand['Tân']) {
-      if (!['1245', '245', '1234', '12345'].includes(cand['Tân'][5])) penalty += 60;
-      if (!['1245', '245', '1234', '12345'].includes(cand['Tân'][6])) penalty += 60;
+      if (!['1245', '245', '1234', '12345'].includes(cand['Tân'][5])) penalty += 50;
+      if (!['1245', '245', '1234', '12345'].includes(cand['Tân'][6])) penalty += 50;
     }
 
     return penalty;
   }
 
-  const WORK_SHIFT_POOL = ['123', '45', '345', '1234', '1245', '245', '12345'];
+  const NORMAL_WORK_POOL = ['123', '45', '345', '1234', '1245', '245', '12345'];
+  const ALL_WORK_POOL = ['12', '123', '45', '345', '1234', '1245', '245', '12345'];
 
   // Chọn ca tốt nhất cho một ngày khi biết các ca nhân viên bị bận (busyStr)
   function chonCaPhuHopKhiBan(busyStr, preferShift) {
@@ -2060,12 +2082,11 @@
     if (freeCas.length === 0) {
       return 'OFF';
     }
-    // Các mẫu ca không đụng ca bận
-    const nonClashing = WORK_SHIFT_POOL.filter(code => !coTrungCaBanMauCam(code, cleanBusy));
+    const nonClashing = ALL_WORK_POOL.filter(code => !coTrungCaBanMauCam(code, cleanBusy));
     if (nonClashing.length === 0) {
-      return 'OFF';
+      const freeStr = freeCas.join('');
+      return freeStr || 'OFF';
     }
-    // Ưu tiên mẫu ca bao phủ nhiều ca rảnh nhất (đặc biệt: bận 5 -> rảnh 1234 -> chọn '1234'; bận 345 -> rảnh 12 -> chọn '123')
     nonClashing.sort((a, b) => {
       const covA = freeCas.filter(fc => a.includes(fc)).length;
       const covB = freeCas.filter(fc => b.includes(fc)).length;
@@ -2079,89 +2100,254 @@
     return nonClashing[0];
   }
 
-  function layDanhSachCaHopLeKhongBan(personName, dayIdx) {
+  function layDanhSachCaHopLeKhongBan(personName, dayIdx, includeOffWhenFree = true) {
     const busy = busyCaMatrix[personName]?.[dayIdx] || '';
     const cleanBusy = String(busy || '').replace(/[^1-5]/g, '');
-    const nonClashing = WORK_SHIFT_POOL.filter(code => !coTrungCaBanMauCam(code, cleanBusy));
+    if (!cleanBusy) {
+      return includeOffWhenFree ? [...NORMAL_WORK_POOL, 'OFF'] : [...NORMAL_WORK_POOL];
+    }
+    const nonClashing = ALL_WORK_POOL.filter(code => !coTrungCaBanMauCam(code, cleanBusy));
     if (nonClashing.length > 0) {
-      // Nếu chỉ bận 1 phần ca trong ngày (còn ít nhất 1 ca rảnh), KHÔNG đưa 'OFF' vào danh sách được phép để không xếp nghỉ oan cả ngày
       return nonClashing;
     }
-    return ['OFF'];
+    const freeStr = ['1', '2', '3', '4', '5'].filter(c => !cleanBusy.includes(c)).join('');
+    return freeStr ? [freeStr] : ['OFF'];
   }
 
   function tuDongXepLichSieuThi() {
-    let best = {};
-    staffList.forEach(st => {
-      best[st.name] = [];
-      for (let d = 0; d < 7; d++) {
-        const busy = busyCaMatrix[st.name]?.[d] || '';
-        const defaultPref = ['12345', '1234', '1245', '245', '123', '45', '345'][d % 7];
-        best[st.name].push(chonCaPhuHopKhiBan(busy, defaultPref));
+    let globalBest = null;
+    let globalBestScore = Infinity;
+
+    for (let restart = 0; restart < 3; restart++) {
+      let best = {};
+      staffList.forEach((st, sIdx) => {
+        best[st.name] = [];
+        for (let d = 0; d < 7; d++) {
+          const busy = busyCaMatrix[st.name]?.[d] || '';
+          const pool = layDanhSachCaHopLeKhongBan(st.name, d, false);
+          if (restart === 0) {
+            const pref = NORMAL_WORK_POOL[(d + sIdx) % NORMAL_WORK_POOL.length];
+            best[st.name].push(chonCaPhuHopKhiBan(busy, pref));
+          } else {
+            best[st.name].push(pool[Math.floor(Math.random() * pool.length)]);
+          }
+        }
+      });
+
+      for (const c of tab1Constraints) {
+        if (c.type === 'FORCE' && c.dayIdx !== null && c.shiftCode && best[c.person]) {
+          best[c.person][c.dayIdx] = c.shiftCode;
+        }
       }
+
+      let bestScore = danhGiaDiemLichSieuThi(best);
+
+      // Giai đoạn 1: Simulated Annealing kết hợp đổi ca đơn lẻ + hoán đổi cặp NV cùng ngày + tách/gộp ca bảo toàn định biên
+      for (let iter = 0; iter < 11000; iter++) {
+        const moveType = Math.random();
+        const temp = Math.max(0.05, 1 - iter / 11000);
+
+        if (moveType < 0.48) {
+          // Đổi ca 1 ô
+          const st = staffList[Math.floor(Math.random() * staffList.length)];
+          const d = Math.floor(Math.random() * 7);
+          const isForced = tab1Constraints.some(c => c.type === 'FORCE' && c.person === st.name && c.dayIdx === d && c.shiftCode);
+          if (isForced) continue;
+
+          const oldVal = best[st.name][d];
+          const pool = layDanhSachCaHopLeKhongBan(st.name, d, true);
+          const newVal = pool[Math.floor(Math.random() * pool.length)];
+          if (newVal === oldVal) continue;
+
+          best[st.name][d] = newVal;
+          const newScore = danhGiaDiemLichSieuThi(best);
+          if (newScore <= bestScore || Math.random() < temp * 0.035) {
+            bestScore = newScore;
+          } else {
+            best[st.name][d] = oldVal;
+          }
+        } else if (moveType < 0.84 && staffList.length >= 2) {
+          // Hoán đổi trọn ca trong ngày d giữa 2 nhân viên (giữ nguyên 100% quân số Ca 1-2-3-4-5!)
+          const d = Math.floor(Math.random() * 7);
+          const idxA = Math.floor(Math.random() * staffList.length);
+          let idxB = Math.floor(Math.random() * (staffList.length - 1));
+          if (idxB >= idxA) idxB++;
+          const nameA = staffList[idxA].name;
+          const nameB = staffList[idxB].name;
+
+          const forcedA = tab1Constraints.some(c => c.type === 'FORCE' && c.person === nameA && c.dayIdx === d && c.shiftCode);
+          const forcedB = tab1Constraints.some(c => c.type === 'FORCE' && c.person === nameB && c.dayIdx === d && c.shiftCode);
+          if (forcedA || forcedB) continue;
+
+          const caA = best[nameA][d];
+          const caB = best[nameB][d];
+          if (caA === caB) continue;
+
+          const poolA = layDanhSachCaHopLeKhongBan(nameA, d, true);
+          const poolB = layDanhSachCaHopLeKhongBan(nameB, d, true);
+          if (!poolA.includes(caB) || !poolB.includes(caA)) continue;
+
+          best[nameA][d] = caB;
+          best[nameB][d] = caA;
+          const newScore = danhGiaDiemLichSieuThi(best);
+          if (newScore <= bestScore || Math.random() < temp * 0.015) {
+            bestScore = newScore;
+          } else {
+            best[nameA][d] = caA;
+            best[nameB][d] = caB;
+          }
+        } else if (staffList.length >= 2) {
+          // Tách/gộp cặp ca bảo toàn định biên: (12345 + OFF <-> 123 + 45)
+          const d = Math.floor(Math.random() * 7);
+          const idxA = Math.floor(Math.random() * staffList.length);
+          let idxB = Math.floor(Math.random() * (staffList.length - 1));
+          if (idxB >= idxA) idxB++;
+          const nameA = staffList[idxA].name;
+          const nameB = staffList[idxB].name;
+
+          const forcedA = tab1Constraints.some(c => c.type === 'FORCE' && c.person === nameA && c.dayIdx === d && c.shiftCode);
+          const forcedB = tab1Constraints.some(c => c.type === 'FORCE' && c.person === nameB && c.dayIdx === d && c.shiftCode);
+          if (forcedA || forcedB) continue;
+
+          const caA = best[nameA][d];
+          const caB = best[nameB][d];
+          let pair = null;
+          if ((caA === '12345' && caB === 'OFF') || (caA === 'OFF' && caB === '12345')) {
+            pair = Math.random() < 0.5 ? ['123', '45'] : ['45', '123'];
+          } else if ((caA === '123' && caB === '45') || (caA === '45' && caB === '123')) {
+            pair = Math.random() < 0.5 ? ['12345', 'OFF'] : ['OFF', '12345'];
+          }
+          if (!pair) continue;
+
+          const poolA = layDanhSachCaHopLeKhongBan(nameA, d, true);
+          const poolB = layDanhSachCaHopLeKhongBan(nameB, d, true);
+          if (!poolA.includes(pair[0]) || !poolB.includes(pair[1])) continue;
+
+          best[nameA][d] = pair[0];
+          best[nameB][d] = pair[1];
+          const newScore = danhGiaDiemLichSieuThi(best);
+          if (newScore <= bestScore) {
+            bestScore = newScore;
+          } else {
+            best[nameA][d] = caA;
+            best[nameB][d] = caB;
+          }
+        }
+      }
+
+      // Giai đoạn 2: Tinh chỉnh cân bằng giờ công trực tiếp giữa người cao giờ nhất và thấp giờ nhất
+      for (let polish = 0; polish < 3500; polish++) {
+        const hrs = staffList.map(st => ({
+          name: st.name,
+          h: best[st.name].reduce((s, c) => s + tinhGioCa(c), 0)
+        })).sort((a, b) => a.h - b.h);
+
+        const lowName = hrs[0].name;
+        const highName = hrs[hrs.length - 1].name;
+        const d = Math.floor(Math.random() * 7);
+
+        const nameA = Math.random() < 0.75 ? highName : staffList[Math.floor(Math.random() * staffList.length)].name;
+        const nameB = Math.random() < 0.75 ? lowName : staffList[Math.floor(Math.random() * staffList.length)].name;
+        if (nameA === nameB) continue;
+
+        const forcedA = tab1Constraints.some(c => c.type === 'FORCE' && c.person === nameA && c.dayIdx === d && c.shiftCode);
+        const forcedB = tab1Constraints.some(c => c.type === 'FORCE' && c.person === nameB && c.dayIdx === d && c.shiftCode);
+        if (forcedA || forcedB) continue;
+
+        const caA = best[nameA][d];
+        const caB = best[nameB][d];
+        const poolA = layDanhSachCaHopLeKhongBan(nameA, d, true);
+        const poolB = layDanhSachCaHopLeKhongBan(nameB, d, true);
+
+        // Thử hoán đổi ca ngày d
+        if (caA !== caB && poolA.includes(caB) && poolB.includes(caA)) {
+          best[nameA][d] = caB;
+          best[nameB][d] = caA;
+          const ns = danhGiaDiemLichSieuThi(best);
+          if (ns <= bestScore) {
+            bestScore = ns;
+            continue;
+          } else {
+            best[nameA][d] = caA;
+            best[nameB][d] = caB;
+          }
+        }
+
+        // Thử tách 12345 + OFF -> 123 + 45 để kéo giờ người thấp lên mà giữ nguyên định biên
+        if ((caA === '12345' && caB === 'OFF') || (caA === 'OFF' && caB === '12345')) {
+          for (const [na, nb] of [['123', '45'], ['45', '123']]) {
+            if (poolA.includes(na) && poolB.includes(nb)) {
+              best[nameA][d] = na;
+              best[nameB][d] = nb;
+              const ns = danhGiaDiemLichSieuThi(best);
+              if (ns <= bestScore) {
+                bestScore = ns;
+                break;
+              } else {
+                best[nameA][d] = caA;
+                best[nameB][d] = caB;
+              }
+            }
+          }
+        }
+      }
+
+      if (bestScore < globalBestScore) {
+        globalBestScore = bestScore;
+        globalBest = best;
+      }
+    }
+
+    storeSchedule = globalBest;
+    renderStoreResultTable();
+  }
+
+  function kiemTraCanBangGioCongHTML() {
+    const stats = staffList.map(st => {
+      const row = storeSchedule[st.name] || Array(7).fill('OFF');
+      const totalH = row.reduce((acc, c) => acc + tinhGioCa(c), 0);
+      const offCount = row.filter(c => c === 'OFF').length;
+      return { name: st.name, totalH, offCount };
     });
 
-    // Áp dụng các ràng buộc ép buộc từ hộp thoại phản biện Tab 1 nếu có
-    for (const c of tab1Constraints) {
-      if (c.type === 'FORCE' && c.dayIdx !== null && c.shiftCode && best[c.person]) {
-        best[c.person][c.dayIdx] = c.shiftCode;
+    const exempt2Off = stats.filter(s => s.offCount >= 2);
+    const eligible = stats.filter(s => s.offCount < 2).sort((a, b) => a.totalH - b.totalH);
+
+    if (eligible.length < 2) {
+      return `✅ Đã xếp xong bảng phân ca tuần ${getRangeText(false)}.`;
+    }
+
+    const minSt = eligible[0];
+    const maxSt = eligible[eligible.length - 1];
+    const spread = Math.round((maxSt.totalH - minSt.totalH) * 10) / 10;
+
+    let maxStep = 0;
+    let maxStepPair = '';
+    for (let i = 0; i < eligible.length - 1; i++) {
+      const diff = Math.round((eligible[i + 1].totalH - eligible[i].totalH) * 10) / 10;
+      if (diff > maxStep) {
+        maxStep = diff;
+        maxStepPair = `${eligible[i].name} (${eligible[i].totalH}h) → ${eligible[i + 1].name} (${eligible[i + 1].totalH}h)`;
       }
     }
 
-    let bestScore = danhGiaDiemLichSieuThi(best);
+    const okSpread = spread <= 6;
+    const okStep = maxStep <= 3;
+    const exemptNote = exempt2Off.length > 0
+      ? ` • Miễn trừ nghỉ ≥ 2 ngày/tuần: <b>${exempt2Off.map(e => `${e.name} (${e.totalH}h)`).join(', ')}</b>`
+      : '';
 
-    for (let iter = 0; iter < 12000; iter++) {
-      const st = staffList[Math.floor(Math.random() * staffList.length)];
-      const d = Math.floor(Math.random() * 7);
-
-      const isForced = tab1Constraints.some(c => c.type === 'FORCE' && c.person === st.name && c.dayIdx === d && c.shiftCode);
-      if (isForced) continue;
-
-      const oldVal = best[st.name][d];
-      const pool = layDanhSachCaHopLeKhongBan(st.name, d);
-      // Cho phép OFF nếu đang dư quân số và nhân viên không còn ca bận rảnh nào
-      const busy = String(busyCaMatrix[st.name]?.[d] || '').replace(/[^1-5]/g, '');
-      const candidatePool = busy ? pool : [...pool, 'OFF'];
-      const newVal = candidatePool[Math.floor(Math.random() * candidatePool.length)];
-      if (newVal === oldVal) continue;
-
-      best[st.name][d] = newVal;
-      const newScore = danhGiaDiemLichSieuThi(best);
-      const temp = Math.max(0.2, 1 - iter / 12000);
-      if (newScore <= bestScore || Math.random() < (temp * 0.04)) {
-        bestScore = newScore;
-      } else {
-        best[st.name][d] = oldVal;
-      }
-    }
-
-    // Tinh chỉnh lượt cuối đảm bảo chấp nhận mọi nước đi giảm điểm
-    for (let refine = 0; refine < 3000; refine++) {
-      const st = staffList[Math.floor(Math.random() * staffList.length)];
-      const d = Math.floor(Math.random() * 7);
-      const isForced = tab1Constraints.some(c => c.type === 'FORCE' && c.person === st.name && c.dayIdx === d && c.shiftCode);
-      if (isForced) continue;
-
-      const oldVal = best[st.name][d];
-      const pool = layDanhSachCaHopLeKhongBan(st.name, d);
-      const busy = String(busyCaMatrix[st.name]?.[d] || '').replace(/[^1-5]/g, '');
-      const candidatePool = busy ? pool : [...pool, 'OFF'];
-      const newVal = candidatePool[Math.floor(Math.random() * candidatePool.length)];
-      if (newVal === oldVal) continue;
-
-      best[st.name][d] = newVal;
-      const newScore = danhGiaDiemLichSieuThi(best);
-      if (newScore <= bestScore) {
-        bestScore = newScore;
-      } else {
-        best[st.name][d] = oldVal;
-      }
-    }
-
-    storeSchedule = best;
-    document.getElementById('store-shift-status').innerText =
-      `✅ Đã xếp xong bảng phân ca tuần ${getRangeText(false)} — Tránh 100% các khung ca xin nghỉ màu cam & giữ đúng định biên!`;
-    renderStoreResultTable();
+    return `
+      <div style="display:flex; flex-direction:column; gap:4px; padding:10px 12px; border-radius:8px; background:${(okSpread && okStep) ? 'rgba(16,185,129,0.12)' : 'rgba(245,158,11,0.14)'}; border:1px solid ${(okSpread && okStep) ? 'rgba(16,185,129,0.4)' : 'rgba(245,158,11,0.5)'};">
+        <div style="color:${(okSpread && okStep) ? 'var(--green-light)' : 'var(--gold-light)'};">
+          ${(okSpread && okStep) ? '✅ Đạt chuẩn 100% Rule R4 Cân Bằng Giờ Công' : '⚠️ Cảnh báo lệch giờ công (vượt ngưỡng R4)'} — Tuần ${getRangeText(false)}
+        </div>
+        <div style="font-size:13px; color:var(--text-soft); font-weight:500;">
+          • Cao nhất / Thấp nhất: <b>${maxSt.name} (${maxSt.totalH}h)</b> vs <b>${minSt.name} (${minSt.totalH}h)</b> → Chênh lệch: <b style="color:${okSpread ? '#34d399' : '#fca5a5'};">${spread}h</b> (Chuẩn ≤ 6h)${exemptNote}<br>
+          • Khoảng cách liền kề lớn nhất: <b style="color:${okStep ? '#34d399' : '#fca5a5'};">${maxStep}h</b> ${maxStepPair ? '(' + maxStepPair + ')' : ''} (Chuẩn ≤ 3h)
+        </div>
+      </div>
+    `;
   }
 
   function renderStoreResultTable() {
@@ -2174,6 +2360,7 @@
       }
       const row = storeSchedule[st.name];
       const totalH = row.reduce((acc, c) => acc + tinhGioCa(c), 0);
+      const offCount = row.filter(c => c === 'OFF').length;
       const roleBadge = st.role === 'KHO'
         ? `<span class="role-tag role-kho">KHO</span>`
         : `<span class="role-tag role-tn">THU NGÂN</span>`;
@@ -2183,7 +2370,7 @@
         const isClash = coTrungCaBanMauCam(code, busy);
         let cls = 'shift-select';
         if (isClash) cls += ' ca-busy';
-        else if (code === '1245' || code === '245' || code === '1234' || code === '345') cls += ' ca-gay';
+        else if (code === '1245' || code === '245' || code === '1234' || code === '345' || code === '12') cls += ' ca-gay';
         else if (code === '12345') cls += ' ca-full';
         else if (code === 'OFF') cls += ' ca-off';
 
@@ -2193,7 +2380,7 @@
 
       return `<tr>
         <td class="name-col">${st.name}${roleBadge}</td>
-        <td style="font-family:var(--font-mono); font-weight:700; color:var(--gold-light);">${totalH}h</td>
+        <td style="font-family:var(--font-mono); font-weight:700; color:var(--gold-light);">${totalH}h${offCount >= 2 ? ' <span style="font-size:11px; color:#94a3b8;">(2 OFF)</span>' : ''}</td>
         ${cells}
       </tr>`;
     }).join('');
@@ -2217,6 +2404,11 @@
         ${daySummaries}
       </tr>
     `;
+
+    const statusBox = document.getElementById('store-shift-status');
+    if (statusBox) {
+      statusBox.innerHTML = kiemTraCanBangGioCongHTML();
+    }
   }
 
   // ==================== PHẢN BIỆN AI RIÊNG CHO TAB 1 ====================
@@ -2242,6 +2434,7 @@
     else if (low.includes('245')) shiftCode = '245';
     else if (low.includes('345')) shiftCode = '345';
     else if (low.includes('123') || low.includes('sáng')) shiftCode = '123';
+    else if (low.includes('12')) shiftCode = '12';
     else if (low.includes('45') || low.includes('chiều')) shiftCode = '45';
 
     if (dayIdx === null || !shiftCode) return null;
@@ -2713,7 +2906,7 @@
   // ==================== GIẢI THUẬT TẠO 3 PHƯƠNG ÁN KHÁC BIỆT RÕ RỆT ====================
   function coTheLamCa(caCode, slotType) {
     if (!caCode || caCode === 'OFF') return false;
-    const sang = ['123', '1234', '1245', '245', '12345'].includes(caCode);
+    const sang = ['12', '123', '1234', '1245', '245', '12345'].includes(caCode);
     const chieu = ['45', '345', '1234', '1245', '245', '12345'].includes(caCode);
     if (slotType === 'SANG') return sang;
     if (slotType === 'CHIEU') return chieu;
