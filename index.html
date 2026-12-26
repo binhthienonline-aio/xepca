@@ -1269,6 +1269,33 @@
         <canvas id="busy-preview-canvas"></canvas>
       </div>
 
+      <!-- Ô DÁN VĂN BẢN LỊCH BẬN (COPY/PASTE) -->
+      <div style="margin-top:14px; background:var(--bg-sub); border:1px solid rgba(56,189,248,0.38); border-radius:12px; padding:14px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <div style="font-weight:700; font-size:14.5px; color:var(--blue-light);">📋 Hoặc Dán Văn Bản Lịch Bận (Copy / Paste từ Zalo, Tin Nhắn)</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="danMauLichBan2812()">📝 Nạp mẫu tuần 28/12</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="document.getElementById('busy-paste-input').value=''; document.getElementById('busy-paste-status').innerText='';">✕ Xóa ô dán</button>
+          </div>
+        </div>
+        <textarea id="busy-paste-input" rows="7" style="width:100%; background:var(--bg-input); border:1px solid #334155; border-radius:8px; padding:10px 12px; color:#f8fafc; font-family:var(--font-mono); font-size:13px; line-height:1.5; resize:vertical;" placeholder="Dán nội dung lịch bận vào đây. Ví dụ tuần từ 28/12:
+1. Huy
+29 off 345
+
+2. Nhật
+Ngày 28 off ca 5
+Ngày 29 off ca 12345
+
+3 hiền
+Ngày 28 of 123
+Ngày 30 of 345"></textarea>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:9px;">
+          <button type="button" class="btn btn-blue" onclick="phanTichVaApDungLichBanPaste()">📥 Tự Động Bóc Tách & Áp Dụng Lịch Bận</button>
+          <span style="font-size:12.5px; color:var(--text-muted);">Tự khớp theo <b>ngày bắt đầu tuần</b> ở góc trên (Ví dụ: 28/12 → 03/01)</span>
+        </div>
+        <div id="busy-paste-status" style="margin-top:9px; font-size:13px; line-height:1.5; white-space:pre-line;"></div>
+      </div>
+
       <div style="font-size:13px; color:var(--text-soft); margin-top:12px;">
         Bảng theo dõi <b>Ca Xin Nghỉ (Màu Cam = Bận, không xếp làm ca đó)</b> — bấm trực tiếp vào số <b>1 2 3 4 5</b> để bật/tắt ca xin nghỉ:
       </div>
@@ -1903,7 +1930,36 @@
   ];
 
   let isAdmin = sessionStorage.getItem('dmx7266_admin') === '1';
-  let staffList = JSON.parse(localStorage.getItem('dmx7266_staff_v6')) || JSON.parse(JSON.stringify(DEFAULT_STAFF));
+  let staffList = (() => {
+    try {
+      const loaded = JSON.parse(localStorage.getItem('dmx7266_staff_v6'));
+      if (Array.isArray(loaded) && loaded.length > 0) return loaded;
+    } catch (_) {}
+    return JSON.parse(JSON.stringify(DEFAULT_STAFF));
+  })();
+  // Chống treo web nếu localStorage đã lỡ lưu 2 nhân viên trùng tên
+  (() => {
+    const used = new Set();
+    let fixedCount = 0;
+    staffList = staffList.map((st, idx) => {
+      const rawName = String(st?.name || `NV ${idx + 1}`).trim() || `NV ${idx + 1}`;
+      let finalName = rawName;
+      let key = finalName.toLowerCase();
+      let suffix = 2;
+      while (used.has(key)) {
+        finalName = `${rawName} (${suffix})`;
+        key = finalName.toLowerCase();
+        suffix++;
+        fixedCount++;
+      }
+      used.add(key);
+      return { ...st, id: st?.id || (`nv_${idx}_${Date.now()}`), name: finalName, fullName: finalName };
+    });
+    if (fixedCount > 0) {
+      localStorage.setItem('dmx7266_staff_v6', JSON.stringify(staffList));
+      console.warn(`Đã tự động đổi tên ${fixedCount} nhân viên bị trùng để chống treo web.`);
+    }
+  })();
   let rulesTab1 = JSON.parse(localStorage.getItem('dmx7266_rules_t1_v7')) || JSON.parse(JSON.stringify(DEFAULT_RULES_TAB1));
   // Đảm bảo luôn có đủ R4, R22, R23, R24
   ['R4', 'R22', 'R23', 'R24'].forEach(code => {
@@ -2267,7 +2323,9 @@
   function luuDanhSachNV() { localStorage.setItem('dmx7266_staff_v6', JSON.stringify(staffList)); }
   function thayDoiSoLuongNV(delta) {
     if (delta > 0) {
-      const newName = `NV ${staffList.length + 1}`;
+      let num = staffList.length + 1;
+      while (staffList.some(s => s.name.trim().toLowerCase() === `nv ${num}`)) num++;
+      const newName = `NV ${num}`;
       staffList.push({ id: 'nv_' + Date.now(), name: newName, fullName: newName, role: 'KHO' });
       busyCaMatrix[newName] = Array(7).fill('');
       storeSchedule[newName] = ['123', '45', '1245', '245', '12345', '123', '45'];
@@ -2280,8 +2338,16 @@
     luuDanhSachNV(); renderAllUI(); chayGiaiThuatXepLich();
   }
   function capNhatTenNV(index, newName) {
-    const clean = newName.trim(); if (!clean) return;
-    const oldName = staffList[index].name; if (oldName === clean) return;
+    const clean = String(newName || '').trim().replace(/\s+/g, ' ');
+    if (!clean) { renderStaffManager(); return; }
+    const oldName = staffList[index].name;
+    if (oldName === clean) return;
+    const isDup = staffList.some((st, i) => i !== index && st.name.trim().toLowerCase() === clean.toLowerCase());
+    if (isDup) {
+      alert(`⚠️ Tên "${clean}" đã tồn tại! Để tránh lỗi treo web, vui lòng đặt tên khác (ví dụ: "${clean} 2").`);
+      renderStaffManager();
+      return;
+    }
     busyCaMatrix[clean] = busyCaMatrix[oldName] || Array(7).fill('');
     storeSchedule[clean] = storeSchedule[oldName] || ['123', '45', '1245', '245', '12345', '123', '45'];
     shiftMatrix[clean] = shiftMatrix[oldName] || ['123', '45', '1245', '245', '12345', '123', '45'];
@@ -2343,13 +2409,29 @@
   }
 
   function xuLyAnhCaBanMauCam(event) {
-    const file = event.target.files[0]; if (!file) return;
+    const file = event.target.files && event.target.files[0];
+    const statusEl = document.getElementById('busy-import-status');
+    if (!file) {
+      statusEl.style.color = '#fca5a5';
+      statusEl.innerText = '⚠️ Chưa chọn ảnh nào.';
+      return;
+    }
+    statusEl.style.color = '#38bdf8';
+    statusEl.innerText = `⏳ Đang nạp và quét ảnh "${file.name}"...`;
     const img = new Image();
+    const objUrl = URL.createObjectURL(file);
+    img.onerror = function() {
+      URL.revokeObjectURL(objUrl);
+      statusEl.style.color = '#fca5a5';
+      statusEl.innerText = `❌ Không đọc được ảnh "${file.name}". Ông Chủ thử chọn ảnh JPG/PNG khác nhé.`;
+      event.target.value = '';
+    };
     img.onload = function() {
+      URL.revokeObjectURL(objUrl);
       const canvas = document.getElementById('busy-preview-canvas');
       const ctx = canvas.getContext('2d');
       canvas.width = img.width; canvas.height = img.height; ctx.drawImage(img, 0, 0);
-      const { data, width, height } = ctx.getImageData(0, 0, width, height);
+      const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const isOrangePixel = (x, y) => {
         const i = (y * width + x) * 4, r = data[i], g = data[i+1], b = data[i+2];
         return (r > 205 && g > 165 && g < 238 && b < 205 && (r - b) >= 24 && (r - g) >= 8);
@@ -2398,14 +2480,148 @@
           }
           busyCaMatrix[st.name] = weekBusy;
         }
-        document.getElementById('busy-import-status').innerText = `🟠 Quét ảnh thành công! Đã nhận diện ${detectedCells} ô màu cam xin nghỉ.`;
+        statusEl.style.color = '#34d399';
+        statusEl.innerText = `✅ Đã nạp thành công ảnh "${file.name}"! Nhận diện ${detectedCells} ô màu cam xin nghỉ và đã tự động cập nhật bảng xếp ca.`;
+        renderBusyTable();
+        tuDongXepLichSieuThi(false);
+        if (isAdmin) phanTichDeXuatTab1();
       } else {
-        document.getElementById('busy-import-status').innerText = `⚠️ Ảnh chưa rõ đường kẻ lưới (${caColBounds.length - 1}/42 cột). Bấm trực tiếp vào số 1–5 để đánh dấu!`;
+        statusEl.style.color = '#fb923c';
+        statusEl.innerText = `⚠️ Đã nạp ảnh "${file.name}" nhưng đường kẻ lưới chưa rõ (${Math.max(0, caColBounds.length - 1)}/42 cột, ${dataRowBounds.length}/${staffList.length + 1} hàng). Ông Chủ bấm trực tiếp vào số 1–5 hoặc dùng ô Dán Văn Bản bên dưới nhé!`;
+        renderBusyTable();
       }
       document.getElementById('busy-preview-wrapper').style.display = 'block';
-      renderBusyTable(); if (isAdmin) phanTichDeXuatTab1();
+      event.target.value = '';
     };
-    img.src = URL.createObjectURL(file);
+    img.src = objUrl;
+  }
+
+  // ==================== BÓC TÁCH LỊCH BẬN TỪ VĂN BẢN COPY/PASTE ====================
+  function danMauLichBan2812() {
+    document.getElementById('busy-paste-input').value = `1. Huy
+29 off 345
+
+2. Nhật
+Ngày 28 off ca 5
+Ngày 29 off ca 12345
+
+3 hiền
+Ngày 28 of 123
+Ngày 30 of 345
+
+4 Lượng
+Ngày 28 off 45
+Ngày 30 off 45
+
+5. Cường
+Ngày 28 off 45
+
+6.quyền
+Ngày 29 off ca 345
+
+7. Nhi
+Ngày 28 off 345
+Ngày 30 off 123
+
+Toàn
+Ngày 29 of 45`;
+    document.getElementById('busy-paste-status').style.color = '#38bdf8';
+    document.getElementById('busy-paste-status').innerText = '📝 Đã điền mẫu tuần 28/12. Nếu tuần hiện tại chưa phải từ 28/12, bấm "Tuần sau ▶" đến 28/12 rồi bấm "Tự Động Bóc Tách & Áp Dụng Lịch Bận".';
+  }
+
+  function boDauTiengViet(str) {
+    return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+  }
+
+  function phanTichVaApDungLichBanPaste() {
+    const raw = (document.getElementById('busy-paste-input').value || '').trim();
+    const statusEl = document.getElementById('busy-paste-status');
+    if (!raw) {
+      statusEl.style.color = '#fca5a5';
+      statusEl.innerText = '⚠️ Vui lòng dán nội dung lịch bận vào ô phía trên trước khi bấm.';
+      return;
+    }
+
+    // Tạo map ngày dương lịch (1..31) -> index ngày trong tuần đang chọn (0..6)
+    const startDt = parseISODate(startDateISO);
+    const dayNumToIdx = {};
+    for (let i = 0; i < 7; i++) {
+      const dt = new Date(startDt);
+      dt.setDate(startDt.getDate() + i);
+      dayNumToIdx[dt.getDate()] = i;
+    }
+
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    let currentPersonRaw = null;
+    const appliedLogs = [];
+    const missingStaff = new Set();
+    const outOfWeek = [];
+    let updatedCount = 0;
+
+    // Xóa sạch ca bận cũ của những người xuất hiện trong danh sách paste (chỉ khi dòng hợp lệ)
+    const clearedSet = new Set();
+
+    for (const line of lines) {
+      if (/^(ví dụ|vi du|tuần sau|tuan sau|lịch bận|lich ban)/i.test(line)) continue;
+
+      const offMatch = line.match(/^(?:ng[aà]y\s*)?(\d{1,2})(?:\s*\/\s*\d{1,2})?\s*(?:off|of)\s*(?:ca\s*)?([1-5,\s]+)$/i);
+      if (offMatch && currentPersonRaw) {
+        const dayNum = parseInt(offMatch[1], 10);
+        const caDigits = [...new Set((offMatch[2].match(/[1-5]/g) || []))].sort().join('');
+        if (!caDigits) continue;
+
+        const targetKey = boDauTiengViet(currentPersonRaw);
+        const matchedStaff = staffList.find(st => boDauTiengViet(st.name) === targetKey);
+        if (!matchedStaff) {
+          missingStaff.add(currentPersonRaw);
+          continue;
+        }
+        if (!(dayNum in dayNumToIdx)) {
+          outOfWeek.push(`${matchedStaff.name} (ngày ${dayNum})`);
+          continue;
+        }
+        const dIdx = dayNumToIdx[dayNum];
+        if (!clearedSet.has(matchedStaff.name)) {
+          busyCaMatrix[matchedStaff.name] = Array(7).fill('');
+          clearedSet.add(matchedStaff.name);
+        }
+        const merged = [...new Set((busyCaMatrix[matchedStaff.name][dIdx] + caDigits).split(''))].sort().join('');
+        busyCaMatrix[matchedStaff.name][dIdx] = merged;
+        updatedCount++;
+        appliedLogs.push(`• ${matchedStaff.name}: ${weekDates[dIdx].label} — OFF ca ${merged}`);
+        continue;
+      }
+
+      const cleanName = line.replace(/^\d+\s*[\.\-\)]*\s*/, '').trim();
+      if (cleanName) currentPersonRaw = cleanName;
+    }
+
+    if (updatedCount === 0) {
+      statusEl.style.color = '#fb923c';
+      let msg = '⚠️ Không áp dụng được lượt bận nào.';
+      if (outOfWeek.length > 0) {
+        msg += `\nCác ngày sau không nằm trong tuần đang chọn (${getRangeText(false)}): ${outOfWeek.join(', ')}.\n👉 Ông Chủ chỉnh ngày bắt đầu tuần ở góc trên cho khớp (ví dụ 28/12/2026) rồi bấm lại nhé!`;
+      }
+      if (missingStaff.size > 0) {
+        msg += `\nNhân viên chưa có trong danh sách hiện tại: ${[...missingStaff].join(', ')}.`;
+      }
+      statusEl.innerText = msg;
+      return;
+    }
+
+    renderBusyTable();
+    tuDongXepLichSieuThi(false);
+    if (isAdmin) phanTichDeXuatTab1();
+
+    statusEl.style.color = '#34d399';
+    let summary = `✅ Đã bóc tách & áp dụng ${updatedCount} lượt bận (${clearedSet.size} nhân viên) và tự động xếp lại lịch!\n` + appliedLogs.join('\n');
+    if (missingStaff.size > 0) {
+      summary += `\n⚠️ Bỏ qua (chưa có trong danh sách NV hiện tại): ${[...missingStaff].join(', ')}`;
+    }
+    if (outOfWeek.length > 0) {
+      summary += `\n⚠️ Bỏ qua (ngoài tuần ${getRangeText(false)}): ${outOfWeek.join(', ')}`;
+    }
+    statusEl.innerText = summary;
   }
 
   function luuDinhBienHienTai() {
@@ -3221,7 +3437,7 @@
       const canvas = document.getElementById('preview-canvas');
       const ctx = canvas.getContext('2d');
       canvas.width = img.width; canvas.height = img.height; ctx.drawImage(img, 0, 0);
-      const { data, width, height } = ctx.getImageData(0, 0, width, height);
+      const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const isDark = (x, y) => { const i = (y * width + x) * 4; return (0.299*data[i]+0.587*data[i+1]+0.114*data[i+2]) < 175; };
       const rDark = new Float32Array(height);
       for (let y = 0; y < height; y++) { let d = 0; for (let x = Math.floor(width*0.25); x < width-5; x+=2) if (isDark(x,y)) d++; rDark[y] = d / ((width*0.75)/2); }
@@ -3407,8 +3623,10 @@
     const minOATN = tnNames.length ? Math.floor(4 / tnNames.length) : 0, maxOATN = tnNames.length ? Math.ceil(4 / tnNames.length) : 4;
     const schedule = Array(7).fill(null);
 
+    let btSteps = 0;
+    const MAX_BT_STEPS = 80000;
     function backtrack(dayIdx, currentScore) {
-      if (results.length >= 60) return;
+      if (++btSteps > MAX_BT_STEPS || results.length >= 60) return;
       if (dayIdx === 7) {
         for (const k of khoNames) if (curGH[k] !== targetGH[k] || curOA[k] < minOAKho || curOA[k] > maxOAKho) return;
         for (const t of tnNames) if (curOA[t] < minOATN || curOA[t] > maxOATN) return;
