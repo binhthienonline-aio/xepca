@@ -10,20 +10,20 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --bg-body: #0b111a;
-      --bg-card: #121a26;
-      --bg-sub: #182334;
-      --bg-input: #0d141f;
-      --border: #263549;
-      --text-main: #f8fafc;
-      --text-soft: #cbd5e1;
-      --text-muted: #94a3b8;
+      --bg-body: #080d16;
+      --bg-card: #101927;
+      --bg-sub: #162235;
+      --bg-input: #0b121e;
+      --border: #334a66;
+      --text-main: #ffffff;
+      --text-soft: #e2e8f0;
+      --text-muted: #b0c2d8;
       --gold: #f59e0b;
-      --gold-light: #fbbf24;
+      --gold-light: #fcd34d;
       --blue: #0284c7;
-      --blue-light: #38bdf8;
+      --blue-light: #7dd3fc;
       --green: #10b981;
-      --green-light: #34d399;
+      --green-light: #6ee7b7;
       --orange-busy: #f97316;
       --red: #ef4444;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -38,7 +38,8 @@
       color: var(--text-main);
       line-height: 1.6;
       padding: 18px 14px 72px;
-      font-size: 15px;
+      font-size: 15.5px;
+      font-weight: 500;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
     }
@@ -1114,6 +1115,97 @@
     .verify-card.fail .verify-status { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
     .verify-title { font-weight: 700; font-size: 14.5px; color: #ffffff; }
     .verify-detail { font-size: 13px; color: var(--text-soft); line-height: 1.55; }
+
+    /* === NÂNG CẤP ĐỘ TƯƠNG PHẢN, IN ĐẬM & DỄ ĐỌC === */
+    .header-title { font-size: 21.5px !important; font-weight: 800 !important; color: #fde68a !important; }
+    .header-sub { font-size: 14px !important; font-weight: 600 !important; color: #cbd5e1 !important; }
+    .card-title { font-size: 17px !important; font-weight: 800 !important; color: #ffffff !important; }
+    .step-badge { font-size: 12.5px !important; font-weight: 800 !important; color: #fde68a !important; border-width: 1.5px !important; }
+    th { font-size: 13.5px !important; font-weight: 800 !important; color: #f8fafc !important; background: #1a2840 !important; border-bottom: 2px solid #3c5678 !important; }
+    td { font-weight: 600; color: #f1f5f9; }
+    td.name-col { font-size: 14.5px !important; font-weight: 800 !important; color: #ffffff !important; }
+    .btn { font-weight: 700 !important; letter-spacing: 0.01em; }
+    .role-tag { font-weight: 800 !important; font-size: 11.5px !important; }
+    .demand-input { width: 52px !important; font-size: 15px !important; font-weight: 800 !important; color: #fde68a !important; border: 1.5px solid #476285 !important; }
+    .demand-input:focus { outline: none; border-color: #fbbf24 !important; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35); }
+    .busy-pill { font-weight: 800 !important; color: #cbd5e1 !important; border-color: #415875 !important; }
+    .busy-pill.active { color: #ffffff !important; }
+    .cell-hour-sub { font-size: 11.5px !important; font-weight: 700 !important; color: #cbd5e1 !important; }
+    .upload-title { font-weight: 800 !important; font-size: 15.5px !important; }
+    .upload-desc { font-weight: 600 !important; color: #e2e8f0 !important; }
+    .date-picker-group { color: #86efac !important; font-weight: 700 !important; border-width: 1.5px !important; }
+    .date-picker-group input[type="date"] { font-weight: 800 !important; font-size: 13.5px !important; border: 1.5px solid #476285 !important; }
+    .today-week-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(56, 189, 248, 0.14); border: 1.5px solid rgba(56, 189, 248, 0.5);
+      color: #bae6fd; font-size: 12.5px; font-weight: 700; padding: 5px 11px; border-radius: 8px;
+    }
+
+    /* === BỘ LƯU 5 ĐỊNH BIÊN (CAO ĐIỂM, THẤP ĐIỂM, SỰ KIỆN) === */
+    .demand-presets-panel {
+      background: linear-gradient(135deg, #162338 0%, #101a2b 100%);
+      border: 1.5px solid #3c5678;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+    .demand-presets-title {
+      font-size: 14px; font-weight: 800; color: #fde68a;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .demand-presets-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+    }
+    @media (max-width: 1024px) { .demand-presets-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 640px) { .demand-presets-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 440px) { .demand-presets-grid { grid-template-columns: 1fr; } }
+    .preset-slot-card {
+      background: #0c1421;
+      border: 1.5px solid #334a66;
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex; flex-direction: column; gap: 7px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .preset-slot-card.active {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.12);
+      box-shadow: 0 0 0 1.5px rgba(16, 185, 129, 0.35);
+    }
+    .preset-slot-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: #7dd3fc;
+    }
+    .preset-slot-card.active .preset-slot-head { color: #6ee7b7; }
+    .preset-name-input {
+      width: 100%;
+      background: #131f33;
+      border: 1px solid #3c5678;
+      border-radius: 6px;
+      padding: 5px 7px;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .preset-name-input:focus { outline: none; border-color: #fbbf24; }
+    .preset-slot-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .preset-btn-apply {
+      background: #0284c7; color: #ffffff; border: none; border-radius: 6px;
+      padding: 5px 6px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .preset-btn-apply:hover { background: #0369a1; }
+    .preset-slot-card.active .preset-btn-apply { background: #10b981; color: #052e16; }
+    .preset-btn-save {
+      background: #1e293b; color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 6px; padding: 5px 6px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .preset-btn-save:hover { background: rgba(245, 158, 11, 0.2); }
+    .preset-saved-meta { font-size: 11px; font-weight: 600; color: #b0c2d8; }
+
   </style>
 </head>
 <body>
@@ -1130,11 +1222,13 @@
       <div class="date-picker-group">
         <button class="week-nav-btn" onclick="dichChuyenTuan(-7)">◀ Tuần trước</button>
         <span>Từ:</span>
-        <input type="date" id="start-date" value="2026-12-14" onchange="capNhatNgayBatDau(this.value)" />
+        <input type="date" id="start-date" onchange="capNhatNgayBatDau(this.value)" />
         <span>→ Đến:</span>
-        <input type="date" id="end-date" value="2026-12-20" onchange="capNhatNgayKetThuc(this.value)" />
+        <input type="date" id="end-date" onchange="capNhatNgayKetThuc(this.value)" />
         <button class="week-nav-btn" onclick="dichChuyenTuan(7)">Tuần sau ▶</button>
+        <button class="week-nav-btn" style="background:rgba(16,185,129,0.2); border-color:#10b981; color:#86efac; font-weight:800;" onclick="chonTuanTiepTheoTuDong(true)" title="Tự động tính tuần kế tiếp dựa trên ngày hiện tại">📅 Tuần kế tiếp</button>
       </div>
+      <div class="today-week-badge" id="today-auto-badge">📆 Đang nhận diện ngày hiện tại...</div>
 
       <button class="btn-admin-toggle" id="btn-admin-login" onclick="xuLyNutAdmin()">
         🔐 Admin Đăng Nhập
@@ -1318,7 +1412,16 @@ Ngày 30 of 345"></textarea>
           <button class="btn btn-ghost btn-sm" onclick="datLaiDinhBienMacDinh()">↺ Định biên chuẩn 7266</button>
         </div>
       </div>
-      <div id="demand-save-status" style="font-size:13px; color:var(--green-light); font-weight:600; margin-bottom:8px;"></div>
+      <div id="demand-save-status" style="font-size:13.5px; color:var(--green-light); font-weight:700; margin-bottom:10px;"></div>
+
+      <!-- BỘ LƯU 5 ĐỊNH BIÊN (CAO ĐIỂM / THẤP ĐIỂM / SỰ KIỆN) -->
+      <div class="demand-presets-panel">
+        <div class="demand-presets-title">
+          <span>🗂️ Lưu & Gọi Nhanh 5 Bộ Định Biên (Cao điểm • Thấp điểm • Sự kiện • Lễ Tết)</span>
+          <span id="active-demand-preset-badge" class="rule-code-badge" style="color:#6ee7b7; border-color:#10b981; background:rgba(16,185,129,0.14);">Đang dùng: Định biên 1</span>
+        </div>
+        <div class="demand-presets-grid" id="demand-presets-grid"></div>
+      </div>
 
       <div class="table-wrap">
         <table>
@@ -2051,6 +2154,40 @@ Ngày 30 of 345"></textarea>
     return useArrow ? `${s} -> ${e}` : `${s} - ${e}`;
   }
 
+  function tinhNgayThu2TuanTiepTheo(baseDate) {
+    const now = baseDate ? new Date(baseDate) : new Date();
+    now.setHours(0, 0, 0, 0);
+    // CN (0) -> +1, T2 (1) -> +7, T3 (2) -> +6, ..., T7 (6) -> +2
+    const dow = now.getDay();
+    const daysToNextMonday = ((8 - dow) % 7) || 7;
+    const nextMon = new Date(now);
+    nextMon.setDate(now.getDate() + daysToNextMonday);
+    const nextSun = new Date(nextMon);
+    nextSun.setDate(nextMon.getDate() + 6);
+    return { today: now, nextMon, nextSun };
+  }
+
+  function chonTuanTiepTheoTuDong(shouldRerender = true) {
+    const { today, nextMon, nextSun } = tinhNgayThu2TuanTiepTheo();
+    startDateISO = formatISODate(nextMon);
+    endDateISO = formatISODate(nextSun);
+    const sInp = document.getElementById('start-date');
+    const eInp = document.getElementById('end-date');
+    if (sInp) sInp.value = startDateISO;
+    if (eInp) eInp.value = endDateISO;
+
+    const thuNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    const badge = document.getElementById('today-auto-badge');
+    if (badge) {
+      badge.innerText = `📆 Hôm nay ${thuNames[today.getDay()]} ${formatShortDM(today)} → Tự chọn tuần sau: ${formatShortDM(nextMon)} – ${formatShortDM(nextSun)}`;
+    }
+    dongBoDanhSachNgayTrongTuan();
+    if (shouldRerender) {
+      renderAllUI();
+      if (validSolutions.length > 0) hienThiPhuongAn(selectedSolutionIndex);
+    }
+  }
+
   // ==================== HỆ THỐNG ADMIN ====================
   function xuLyNutAdmin() {
     if (isAdmin) {
@@ -2624,10 +2761,120 @@ Ngày 29 of 45`;
     statusEl.innerText = summary;
   }
 
+  // ==================== QUẢN LÝ 5 BỘ ĐỊNH BIÊN (CAO ĐIỂM / THẤP ĐIỂM / SỰ KIỆN) ====================
+  const DEFAULT_DEMAND_PRESETS = [
+    { id: 1, name: 'Ngày thường (Chuẩn 7266)', matrix: [[4,4,4,4,4,5,5],[4,4,4,4,4,5,6],[3,3,3,3,5,4,4],[4,4,4,4,4,5,6],[4,4,4,4,4,5,6]], updatedAt: 'Mặc định' },
+    { id: 2, name: 'Cao điểm cuối tuần', matrix: [[4,4,4,4,5,6,6],[4,4,4,4,5,6,7],[3,3,3,3,5,5,5],[4,4,4,4,5,6,7],[4,4,4,4,5,6,7]], updatedAt: 'Mặc định' },
+    { id: 3, name: 'Thấp điểm / Vắng khách', matrix: [[3,3,3,3,4,4,5],[3,3,3,3,4,5,5],[2,2,2,2,4,3,4],[3,3,3,3,4,5,5],[3,3,3,3,4,5,5]], updatedAt: 'Mặc định' },
+    { id: 4, name: 'Sự kiện / Khuyến mãi', matrix: [[5,5,5,5,5,6,6],[5,5,5,5,5,6,7],[4,4,4,4,5,5,5],[5,5,5,5,5,6,7],[5,5,5,5,5,6,7]], updatedAt: 'Mặc định' },
+    { id: 5, name: 'Lễ / Tết (Full công suất)', matrix: [[5,5,5,5,6,7,7],[5,5,5,5,6,7,8],[4,4,4,4,5,6,6],[5,5,5,5,6,7,8],[5,5,5,5,6,7,8]], updatedAt: 'Mặc định' }
+  ];
+
+  let demandPresets = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('dmx7266_demand_presets_v1'));
+      if (Array.isArray(saved) && saved.length === 5) return saved;
+    } catch (_) {}
+    return JSON.parse(JSON.stringify(DEFAULT_DEMAND_PRESETS));
+  })();
+  let activeDemandPresetId = parseInt(localStorage.getItem('dmx7266_active_demand_preset') || '1', 10) || 1;
+
+  function luuDemandPresetsStorage() {
+    localStorage.setItem('dmx7266_demand_presets_v1', JSON.stringify(demandPresets));
+    localStorage.setItem('dmx7266_active_demand_preset', String(activeDemandPresetId));
+  }
+
+  function tinhTongLuotCaDinhBien(mat) {
+    if (!Array.isArray(mat)) return 0;
+    return mat.reduce((sum, row) => sum + (Array.isArray(row) ? row.reduce((a, b) => a + (Number(b) || 0), 0) : 0), 0);
+  }
+
+  function renderDemandPresets() {
+    const grid = document.getElementById('demand-presets-grid');
+    if (!grid) return;
+    grid.innerHTML = demandPresets.map((p, idx) => {
+      const isAct = p.id === activeDemandPresetId;
+      const totalSlots = tinhTongLuotCaDinhBien(p.matrix);
+      return `
+        <div class="preset-slot-card ${isAct ? 'active' : ''}">
+          <div class="preset-slot-head">
+            <span>ĐỊNH BIÊN ${p.id}</span>
+            <span>${totalSlots} lượt</span>
+          </div>
+          <input type="text" class="preset-name-input" value="${String(p.name || '').replace(/"/g, '&quot;')}"
+            onchange="doiTenDinhBienPreset(${idx}, this.value)"
+            title="Bấm để đặt lại tên (VD: Sale 2/9, Mùa mưa...)" />
+          <div class="preset-saved-meta">${isAct ? '✅ Đang áp dụng' : 'Lưu: ' + (p.updatedAt || 'Mặc định')}</div>
+          <div class="preset-slot-actions">
+            <button type="button" class="preset-btn-apply" onclick="apDungDinhBienPreset(${idx})">${isAct ? '✓ Đang dùng' : 'Áp dụng'}</button>
+            <button type="button" class="preset-btn-save" onclick="luuVaoDinhBienPreset(${idx})">💾 Lưu</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    const activeObj = demandPresets.find(x => x.id === activeDemandPresetId) || demandPresets[0];
+    const badge = document.getElementById('active-demand-preset-badge');
+    if (badge && activeObj) {
+      badge.innerText = `Đang dùng: Định biên ${activeObj.id} — ${activeObj.name}`;
+    }
+  }
+
+  function doiTenDinhBienPreset(idx, newName) {
+    const clean = String(newName || '').trim();
+    if (!clean) { renderDemandPresets(); return; }
+    demandPresets[idx].name = clean;
+    luuDemandPresetsStorage();
+    renderDemandPresets();
+  }
+
+  function apDungDinhBienPreset(idx) {
+    const p = demandPresets[idx];
+    if (!p || !Array.isArray(p.matrix)) return;
+    demandMatrix = JSON.parse(JSON.stringify(p.matrix));
+    activeDemandPresetId = p.id;
+    localStorage.setItem('dmx7266_demand_v6', JSON.stringify(demandMatrix));
+    luuDemandPresetsStorage();
+    renderDemandTable();
+    renderDemandPresets();
+    const el = document.getElementById('demand-save-status');
+    if (el) {
+      el.style.color = '#6ee7b7';
+      el.innerText = `✅ Đã nạp Định biên ${p.id} ("${p.name}")! Ông Chủ bấm "Tự động xếp lịch siêu thị" để áp dụng ngay.`;
+    }
+  }
+
+  function luuVaoDinhBienPreset(idx) {
+    const p = demandPresets[idx];
+    if (!p) return;
+    p.matrix = JSON.parse(JSON.stringify(demandMatrix));
+    const now = new Date();
+    p.updatedAt = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    activeDemandPresetId = p.id;
+    localStorage.setItem('dmx7266_demand_v6', JSON.stringify(demandMatrix));
+    luuDemandPresetsStorage();
+    renderDemandPresets();
+    const el = document.getElementById('demand-save-status');
+    if (el) {
+      el.style.color = '#fde68a';
+      el.innerText = `💾 Đã lưu bảng quân số hiện tại vào Định biên ${p.id} ("${p.name}")!`;
+    }
+  }
+
   function luuDinhBienHienTai() {
     localStorage.setItem('dmx7266_demand_v6', JSON.stringify(demandMatrix));
+    const idx = demandPresets.findIndex(p => p.id === activeDemandPresetId);
+    if (idx !== -1) {
+      demandPresets[idx].matrix = JSON.parse(JSON.stringify(demandMatrix));
+      const now = new Date();
+      demandPresets[idx].updatedAt = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      luuDemandPresetsStorage();
+      renderDemandPresets();
+    }
     const el = document.getElementById('demand-save-status');
-    if (el) el.innerText = '✅ Đã lưu cấu hình định biên quân số!';
+    if (el) {
+      el.style.color = '#6ee7b7';
+      el.innerText = `✅ Đã lưu cấu hình định biên quân số (Định biên ${activeDemandPresetId})!`;
+    }
     const btn = document.getElementById('btn-save-demand');
     if (btn) { const old = btn.innerText; btn.innerText = '✅ Đã Lưu!'; setTimeout(() => btn.innerText = old, 2000); }
   }
@@ -3371,11 +3618,13 @@ Ngày 29 of 45`;
   }
 
   // ==================== TAB 2 ====================
-  function napDuLieuMau() {
-    startDateISO = '2026-12-14'; endDateISO = '2026-12-20';
-    document.getElementById('start-date').value = startDateISO;
-    document.getElementById('end-date').value = endDateISO;
-    dongBoDanhSachNgayTrongTuan();
+  function napDuLieuMau(keepCurrentWeek = false) {
+    if (!keepCurrentWeek) {
+      startDateISO = '2026-12-14'; endDateISO = '2026-12-20';
+      document.getElementById('start-date').value = startDateISO;
+      document.getElementById('end-date').value = endDateISO;
+      dongBoDanhSachNgayTrongTuan();
+    }
     shiftMatrix = {}; storeSchedule = {};
     staffList.forEach(st => {
       const cleanArr = (DEFAULT_SHIFTS[st.name] || ['123', '45', '1245', '245', '12345', '123', '45']).map(chuanHoaMaCa);
@@ -3537,7 +3786,7 @@ Ngày 29 of 45`;
   }
 
   function renderAllUI() {
-    renderTableHeadersWithDates(); renderStaffManager(); renderBusyTable(); renderDemandTable();
+    renderTableHeadersWithDates(); renderStaffManager(); renderBusyTable(); renderDemandTable(); renderDemandPresets();
     renderStoreResultTable(); renderShiftTable(); renderHistoryAndChips(); renderAdminListsBothTabs();
     renderShiftConfigPanel(); renderChatThreadTab1(); renderActiveConstraintsBar();
   }
@@ -3780,10 +4029,10 @@ Ngày 29 of 45`;
     });
   }
 
-  // Khởi chạy
-  dongBoDanhSachNgayTrongTuan();
+  // Khởi chạy: tự động nhận diện ngày hôm nay và chọn tuần tiếp theo (T2 -> CN)
+  chonTuanTiepTheoTuDong(false);
   napDuLieuCamMau();
-  napDuLieuMau();
+  napDuLieuMau(true);
   capNhatTrangThaiAdminUI();
 </script>
 </body>
