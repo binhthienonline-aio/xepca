@@ -1599,7 +1599,7 @@ Ngày 30 of 345"></textarea>
     <div class="card">
       <div class="card-header">
         <div class="card-title"><span class="step-badge">BƯỚC 2</span> Cân Bằng Công Bằng 2–3 Tuần & Chạy Thuật Toán</div>
-        <div style="font-family:var(--font-mono); font-size:12.5px; color:var(--blue-light);">14 Buổi GH + 14 Buổi Zalo OA</div>
+        <div id="tab2-cycle-badge" style="font-family:var(--font-mono); font-size:12.5px; color:var(--blue-light);">v6.0 • 14 GH + 14 OA (10 thường + 4 CT)</div>
       </div>
 
       <div class="history-banner">
@@ -1609,10 +1609,27 @@ Ngày 30 of 345"></textarea>
             Chưa có dữ liệu tuần trước. Sau khi chốt lịch tuần này, bấm <b>"Lưu Lịch Tuần Này"</b> để tuần sau AI tự xếp bù cân bằng.
           </div>
         </div>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-blue btn-sm" onclick="luuLichTuanNay()">💾 Lưu Lịch Tuần Này</button>
+          <button class="btn btn-ghost btn-sm" onclick="taiLichSuTuCloud()">☁️ Tải Cloud</button>
+          <button class="btn btn-green btn-sm" onclick="dongBoLichSuLenCloud()">☁️ Lưu Cloud</button>
           <button class="btn btn-danger btn-sm" onclick="xoaLichSuTuan()">Xóa sổ</button>
         </div>
+      </div>
+
+      <div style="margin-bottom:14px; padding:12px; border-radius:10px; background:rgba(15,23,42,0.55); border:1px solid rgba(59,130,246,0.3);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+          <div style="font-size:13.5px; font-weight:700; color:var(--gold-light);">🧺 Chế độ chia ca Fanpage / Zalo OA (Động theo Tổng NV N)</div>
+          <select id="oa-mode-select" class="shift-select" style="width:auto; min-width:260px; font-weight:700;" onchange="doiCheDoOaV6(this.value)">
+            <option value="EQUAL_ALL">Hai Rổ Ngang Quyền (N NV • 10 thường + 4 CT)</option>
+            <option value="SPLIT_ROLE">Tách Vai Trò Cũ (Kho T2–T6 • Thu Ngân T7–CN)</option>
+          </select>
+        </div>
+        <label style="display:inline-flex; align-items:center; gap:7px; font-size:12.5px; color:var(--text-soft); cursor:pointer;">
+          <input type="checkbox" id="oa-tn-morning-opt" onchange="doiTuyChonTnSangCt(this.checked)" />
+          OA-5: Tùy chọn mềm — Thu ngân dính ca cuối tuần thì ưu tiên xếp ca Sáng (tránh kẹt quầy Chiều)
+        </label>
+        <div id="oa-cycle-info" style="font-size:12.5px; color:var(--green-light); margin-top:6px; font-weight:600;"></div>
       </div>
 
       <div style="margin-bottom:14px;">
@@ -1671,7 +1688,10 @@ Ngày 30 of 345"></textarea>
       <div class="line-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <span style="font-weight:700; color:var(--gold-light); font-size:14.5px;">📋 Bản Tin Copy Gửi Nhóm LINE</span>
-          <button class="btn btn-gold btn-sm" id="btn-copy-line" onclick="copyBanTinLine()">📄 Copy Bản Tin Line</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-green btn-sm" id="btn-export-gsheet-t2" onclick="xuatGoogleSheetTab2()">📊 Xuất Sheet Tab 2</button>
+            <button class="btn btn-gold btn-sm" id="btn-copy-line" onclick="copyBanTinLine()">📄 Copy Bản Tin Line</button>
+          </div>
         </div>
         <pre class="line-pre" id="line-output"></pre>
       </div>
@@ -1900,7 +1920,21 @@ Ngày 30 of 345"></textarea>
       const mergedConfig = getData.config || {};
       mergedConfig.shiftDefinitions = shiftConfig;
       mergedConfig.shiftHours = shiftConfig.map(s => Number(s.hours));
-      mergedConfig.rules = rulesTab1.map(r => ({ id: r.code, code: r.code, title: r.code, desc: r.text, active: r.active, value: r.active ? 'Bật' : 'Tắt' }));
+      mergedConfig.version = '6.0';
+      mergedConfig.totalStaffTarget = staffList.length;
+      mergedConfig.oaConfig = {
+        mode: oaMode,
+        tnPreferMorningWeekend: tnPreferMorningWeekend,
+        totalStaffOverride: staffList.length,
+        weeklySlots: 14,
+        weekdaySlots: 10,
+        weekendSlots: 4,
+        cycleInfo: calcOaCycleInfoV6(staffList.length)
+      };
+      mergedConfig.rules = [
+        ...rulesTab1.map(r => ({ id: r.code, tab: 'Tab 1', code: r.code, title: r.code, desc: r.text, active: r.active, value: r.active ? 'Bật' : 'Tắt' })),
+        ...rulesTab2.map(r => ({ id: r.code, tab: 'Tab 2', code: r.code, title: r.code, desc: r.text, active: r.active, value: r.active ? 'Bật' : 'Tắt' }))
+      ];
 
       const saveRes = await fetch(url, {
         method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2027,10 +2061,17 @@ Ngày 30 of 345"></textarea>
   ];
 
   const DEFAULT_RULES_TAB2 = [
-    { id: 'gh1', code: 'GH-1', text: 'Ưu tiên nhân sự ca gãy (1245 / 245) đi giao hàng trọn ngày (sáng + chiều) để liền mạch tuyến.', active: true },
-    { id: 'gh2', code: 'GH-2', text: 'Cân bằng công bằng tổng lượt Giao hàng & Zalo OA xoay vòng 2–3 tuần liên tiếp.', active: true },
-    { id: 'oa1', code: 'ZALO-OA', text: 'T2–T6 nhóm Kho trực Zalo OA (10b), T7–CN nhóm Thu Ngân trực (4b) & 0 trùng ca giao hàng.', active: true }
+    { id: 'gh1', code: 'GH-1', text: 'Ưu tiên nhân sự Kho làm ca gãy (1245 / 245) nhận giao hàng cả Sáng + Chiều để liền mạch tuyến.', active: true },
+    { id: 'gh2', code: 'GH-2', text: 'Cân bằng 14 buổi GH/tuần theo K NV Kho: base = floor(14/K), xoay vòng giảm tải qua lịch sử nhiều tuần.', active: true },
+    { id: 'oa1', code: 'OA-1', text: 'Fanpage/Zalo OA Hai Rổ ngang quyền N NV: 10 ca thường (T2–T6) + 4 ca cuối tuần (T7–CN). Chu kỳ N chẵn = N/2 tuần, N lẻ = N tuần.', active: true },
+    { id: 'oa2', code: 'OA-2', text: 'Chống đè ca cuối tuần: tối đa 1 ca CT/người/tuần; ưu tiên nghỉ trắng CT ít nhất max(1, floor(N/4)-1) tuần sau.', active: true },
+    { id: 'oa3', code: 'OA-3', text: 'Khớp 100% ca làm Tab 1 & 0 trùng việc (không vừa giao hàng vừa trực Fanpage/OA cùng buổi).', active: true },
+    { id: 'oa4', code: 'OA-4', text: 'SLA: Đăng bài trước 9h30; giao ca Sáng 14h00, tổng kết tối 20h30; phản hồi < 5 phút; đổi ca báo trước 12h T6.', active: true },
+    { id: 'oa5', code: 'OA-5', text: 'Tùy chọn mềm: Thu ngân dính ca cuối tuần được ưu tiên ca Sáng tránh kẹt quầy Chiều (mặc định tắt).', active: false }
   ];
+
+  let oaMode = localStorage.getItem('dmx7266_oa_mode_v6') || 'EQUAL_ALL';
+  let tnPreferMorningWeekend = localStorage.getItem('dmx7266_oa_tn_morning_v6') === '1';
 
   let isAdmin = sessionStorage.getItem('dmx7266_admin') === '1';
   let staffList = (() => {
@@ -3735,34 +3776,200 @@ Ngày 29 of 45`;
   }
   function suaCaThuCong(name, dayIdx, val) { shiftMatrix[name][dayIdx] = val; renderShiftTable(); chayGiaiThuatXepLich(); }
 
+  function calcOaCycleInfoV6(n) {
+    const N = Math.max(1, parseInt(n, 10) || 10);
+    const cycleWeeks = (N % 2 === 0) ? (N / 2) : N;
+    const totalCycleSlots = cycleWeeks * 14;
+    return {
+      totalStaff: N,
+      cycleWeeks,
+      totalCycleSlots,
+      perPersonTotal: Math.round(totalCycleSlots / N),
+      perPersonWeekday: Math.round((cycleWeeks * 10) / N),
+      perPersonWeekend: Math.round((cycleWeeks * 4) / N),
+      weeklyBase: Math.floor(14 / N),
+      weeklyRem: 14 % N,
+      weekdayBase: Math.floor(10 / N),
+      weekdayRem: 10 % N,
+      weekendBase: Math.floor(4 / N),
+      weekendRem: 4 % N,
+      cooldownWeeks: N >= 8 ? Math.max(1, Math.floor(N / 4) - 1) : 0
+    };
+  }
+
+  function doiCheDoOaV6(mode) {
+    oaMode = mode === 'SPLIT_ROLE' ? 'SPLIT_ROLE' : 'EQUAL_ALL';
+    localStorage.setItem('dmx7266_oa_mode_v6', oaMode);
+    renderHistoryAndChips();
+    chayGiaiThuatXepLich();
+  }
+
+  function doiTuyChonTnSangCt(checked) {
+    tnPreferMorningWeekend = !!checked;
+    localStorage.setItem('dmx7266_oa_tn_morning_v6', tnPreferMorningWeekend ? '1' : '0');
+    chayGiaiThuatXepLich();
+  }
+
   function layLichSuTuan() { return JSON.parse(localStorage.getItem('dmx7266_history_v6')) || []; }
   function luuLichTuanNay() {
     if (!validSolutions.length) { alert('⚠️ Chưa có lịch hợp lệ để lưu!'); return; }
     const sol = validSolutions[selectedSolutionIndex], hist = layLichSuTuan(), wk = getRangeText(false);
     const filtered = hist.filter(h => h.week !== wk);
-    filtered.push({ week: wk, savedAt: new Date().toLocaleDateString('vi-VN'), ghCounts: sol.ghCounts, oaCounts: sol.oaCounts });
-    while (filtered.length > 3) filtered.shift();
+    const weekendStaff = Object.entries(sol.oaWeCounts || {}).filter(([, v]) => v > 0).map(([k]) => k);
+    filtered.push({
+      week: wk,
+      savedAt: new Date().toLocaleDateString('vi-VN'),
+      totalStaff: staffList.length,
+      oaMode,
+      weekendStaff,
+      ghCounts: sol.ghCounts || {},
+      oaCounts: sol.oaCounts || {},
+      oaWkCounts: sol.oaWkCounts || {},
+      oaWeCounts: sol.oaWeCounts || {}
+    });
+    while (filtered.length > 24) filtered.shift();
     localStorage.setItem('dmx7266_history_v6', JSON.stringify(filtered));
     renderHistoryAndChips(); if (isAdmin) phanTichDeXuatTab2();
-    alert(`✅ Đã lưu lịch tuần ${wk} vào sổ cân bằng 2–3 tuần!`);
+    alert(`✅ Đã lưu lịch tuần ${wk} (${staffList.length} NV • T7–CN OA: ${weekendStaff.join(', ')}) vào sổ cân bằng v6.0!`);
   }
-  function xoaLichSuTuan() { localStorage.removeItem('dmx7266_history_v6'); renderHistoryAndChips(); chayGiaiThuatXepLich(); if (isAdmin) phanTichDeXuatTab2(); }
+  function xoaLichSuTuan() {
+    if (!confirm('Xóa toàn bộ sổ lịch sử cân bằng trên máy này?')) return;
+    localStorage.removeItem('dmx7266_history_v6'); renderHistoryAndChips(); chayGiaiThuatXepLich(); if (isAdmin) phanTichDeXuatTab2();
+  }
+
+  async function taiLichSuTuCloud() {
+    const url = (localStorage.getItem('dmx7266_gas_url') || '').trim();
+    if (!url) { alert('⚠️ Ông Chủ dán link Web App Apps Script (/exec) ở mục Đồng Bộ Cloud (Tab 1) trước nhé!'); return; }
+    try {
+      const res = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'getOaHistory' })
+      });
+      const data = await res.json();
+      if (data.status === 'OK' && Array.isArray(data.history)) {
+        localStorage.setItem('dmx7266_history_v6', JSON.stringify(data.history));
+        renderHistoryAndChips(); chayGiaiThuatXepLich();
+        alert(`✅ Đã tải ${data.history.length} tuần lịch sử Fanpage/Zalo OA từ Google Sheet!`);
+      } else {
+        alert('❌ ' + (data.message || 'Không tải được lịch sử Cloud.'));
+      }
+    } catch (e) {
+      alert('❌ Lỗi kết nối Cloud: ' + e.message);
+    }
+  }
+
+  async function dongBoLichSuLenCloud() {
+    const url = (localStorage.getItem('dmx7266_gas_url') || '').trim();
+    if (!url) { alert('⚠️ Ông Chủ dán link Web App Apps Script (/exec) ở mục Đồng Bộ Cloud (Tab 1) trước nhé!'); return; }
+    const email = prompt('Nhập Email Admin xác thực:', 'binhthien.online@gmail.com');
+    const pin = prompt('Nhập Mã PIN Admin (6 số):', '');
+    if (!email || !pin) return;
+    try {
+      const res = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'saveOaHistory', email, pin, history: layLichSuTuan() })
+      });
+      const data = await res.json();
+      if (data.status === 'OK') alert('✅ ' + (data.message || 'Đã đồng bộ lịch sử lên Cloud!'));
+      else alert('❌ ' + (data.message || 'Đồng bộ thất bại.'));
+    } catch (e) {
+      alert('❌ Lỗi kết nối Cloud: ' + e.message);
+    }
+  }
+
+  async function xuatGoogleSheetTab2() {
+    if (!validSolutions.length) { alert('⚠️ Chưa có lịch hợp lệ để xuất!'); return; }
+    const url = (localStorage.getItem('dmx7266_gas_url') || '').trim();
+    if (!url) { alert('⚠️ Ông Chủ dán link Web App Apps Script (/exec) ở mục Đồng Bộ Cloud (Tab 1) trước nhé!'); return; }
+    const btn = document.getElementById('btn-export-gsheet-t2');
+    const oldText = btn.innerText; btn.innerText = '⏳ Đang xuất...';
+    const sol = validSolutions[selectedSolutionIndex];
+    const info = calcOaCycleInfoV6(staffList.length);
+    const payload = {
+      weekRange: getRangeText(false),
+      totalStaff: staffList.length,
+      oaMode,
+      cycleLabel: `Chu kỳ ${info.cycleWeeks} tuần (${info.perPersonTotal} ca/người: ${info.perPersonWeekday} thường + ${info.perPersonWeekend} CT)`,
+      schedule: sol.schedule.map((d, idx) => ({ ...d, date: weekDates[idx]?.dm || '' })),
+      staffSummary: staffList.map(s => ({
+        name: s.name,
+        role: s.role,
+        gh: sol.ghCounts?.[s.name] || 0,
+        oaWk: sol.oaWkCounts?.[s.name] || 0,
+        oaWe: sol.oaWeCounts?.[s.name] || 0,
+        oaTotal: sol.oaCounts?.[s.name] || 0
+      })),
+      lineText: document.getElementById('line-output').innerText
+    };
+    try {
+      const res = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'exportTab2Schedule', payload })
+      });
+      const data = await res.json();
+      if (data.status === 'OK') {
+        btn.innerText = '✅ Đã xuất Sheet!';
+        if (data.sheetUrl && confirm('✅ Đã xuất lịch Tab 2 ra Google Sheet! Mở xem ngay?')) {
+          window.open(data.sheetUrl, '_blank');
+        }
+      } else {
+        alert('❌ Lỗi xuất Sheet Tab 2: ' + (data.message || 'Không rõ'));
+      }
+    } catch (e) {
+      alert('❌ Lỗi kết nối Google Sheet: ' + e.message);
+    }
+    setTimeout(() => { btn.innerText = oldText; }, 2500);
+  }
+
+  function layThongKeLichSuOa() {
+    const hist = layLichSuTuan();
+    const hWk = {}, hWe = {}, hTot = {};
+    staffList.forEach(s => { hWk[s.name] = 0; hWe[s.name] = 0; hTot[s.name] = 0; });
+    hist.forEach(h => {
+      Object.entries(h.oaCounts || {}).forEach(([k, v]) => { hTot[k] = (hTot[k] || 0) + v; });
+      if (h.oaWkCounts) {
+        Object.entries(h.oaWkCounts).forEach(([k, v]) => { hWk[k] = (hWk[k] || 0) + v; });
+      }
+      if (h.oaWeCounts) {
+        Object.entries(h.oaWeCounts).forEach(([k, v]) => { hWe[k] = (hWe[k] || 0) + v; });
+      }
+    });
+    const lastEntry = hist.length ? hist[hist.length - 1] : null;
+    const lastWeSet = new Set(Array.isArray(lastEntry?.weekendStaff) ? lastEntry.weekendStaff : []);
+    return { hist, hWk, hWe, hTot, lastWeSet };
+  }
 
   function renderHistoryAndChips() {
-    const hist = layLichSuTuan();
+    const { hist, hWk, hWe, hTot, lastWeSet } = layThongKeLichSuOa();
     document.getElementById('history-count').innerText = hist.length;
     const khoStaff = staffList.filter(s => s.role === 'KHO');
-    if (hist.length > 0) {
-      const tGH = {}, tOA = {}; staffList.forEach(s => { tGH[s.name] = 0; tOA[s.name] = 0; });
-      hist.forEach(h => {
-        Object.entries(h.ghCounts || {}).forEach(([k, v]) => tGH[k] = (tGH[k] || 0) + v);
-        Object.entries(h.oaCounts || {}).forEach(([k, v]) => tOA[k] = (tOA[k] || 0) + v);
-      });
-      document.getElementById('history-detail').innerHTML = `Lũy kế ${hist.length} tuần gần nhất: <b>${khoStaff.map(s => `${s.name}: ${tGH[s.name]} GH / ${tOA[s.name]} OA`).join(' • ')}</b>.`;
-    } else {
-      document.getElementById('history-detail').innerHTML = `Chưa có dữ liệu tuần trước. Sau khi chốt lịch tuần này, bấm <b>"Lưu Lịch Tuần Này"</b> để tuần sau AI tự xếp bù cân bằng.`;
+    const N = staffList.length;
+    const info = calcOaCycleInfoV6(N);
+
+    const modeSel = document.getElementById('oa-mode-select');
+    if (modeSel) modeSel.value = oaMode;
+    const tnOpt = document.getElementById('oa-tn-morning-opt');
+    if (tnOpt) tnOpt.checked = tnPreferMorningWeekend;
+    const badge = document.getElementById('tab2-cycle-badge');
+    if (badge) badge.innerText = `v6.0 • N=${N} NV • 14 GH + 14 OA (${oaMode === 'EQUAL_ALL' ? '10 thường + 4 CT' : 'Kho/TN cũ'})`;
+    const cycleEl = document.getElementById('oa-cycle-info');
+    if (cycleEl) {
+      cycleEl.innerHTML = oaMode === 'EQUAL_ALL'
+        ? `📐 Chu kỳ tự tính cho <b>N=${N} NV</b>: <b>${info.cycleWeeks} tuần</b> (${info.totalCycleSlots} ca) → mỗi người đúng <b>${info.perPersonTotal} ca</b> (<b>${info.perPersonWeekday} thường + ${info.perPersonWeekend} CT</b>). Tuần lẻ: ${info.weeklyRem} người ${info.weeklyBase + 1} ca, ${N - info.weeklyRem} người ${info.weeklyBase} ca. Nghỉ trắng CT xen kẽ: <b>${info.cooldownWeeks} tuần</b>.`
+        : `ℹ️ Đang dùng chế độ cũ: Kho trực T2–T6 (10 ca), Thu ngân trực T7–CN (4 ca).`;
     }
-    const K = khoStaff.length, baseQ = Math.floor(14 / K), extra = 14 % K, redC = K - extra;
+
+    if (hist.length > 0) {
+      const tGH = {}; staffList.forEach(s => { tGH[s.name] = 0; });
+      hist.forEach(h => Object.entries(h.ghCounts || {}).forEach(([k, v]) => tGH[k] = (tGH[k] || 0) + v));
+      const detailStaff = oaMode === 'EQUAL_ALL' ? staffList : khoStaff;
+      document.getElementById('history-detail').innerHTML =
+        `Lũy kế ${hist.length} tuần: <b>${detailStaff.map(s => `${s.name}: ${tGH[s.name] || 0} GH / ${hTot[s.name] || 0} OA (${hWk[s.name] || 0}Th+${hWe[s.name] || 0}CT)`).join(' • ')}</b>` +
+        (lastWeSet.size ? `<br><span style="color:var(--gold-light);">Nghỉ trắng CT tuần này ưu tiên cho: <b>${Array.from(lastWeSet).join(', ')}</b></span>` : '');
+    } else {
+      document.getElementById('history-detail').innerHTML = `Chưa có dữ liệu tuần trước. Sau khi chốt lịch tuần này, bấm <b>"Lưu Lịch Tuần Này"</b> (hoặc <b>Lưu Cloud</b>) để tuần sau AI tự xoay vòng Hai Rổ cân bằng.`;
+    }
+    const K = Math.max(1, khoStaff.length), baseQ = Math.floor(14 / K), extra = 14 % K, redC = K - extra;
     reducedLoadNames = reducedLoadNames.filter(n => khoStaff.some(s => s.name === n));
     while (reducedLoadNames.length > redC) reducedLoadNames.pop();
     if (reducedLoadNames.length < redC) {
@@ -3817,45 +4024,278 @@ Ngày 29 of 45`;
     return diff;
   }
 
+  function computeOaQuotasV6(names, hWk, hWe, lastWeSet) {
+    const N = names.length;
+    const totBase = Math.floor(14 / N);
+    const totCap = totBase + (14 % N ? 1 : 0);
+    const weBase = Math.floor(4 / N);
+    const weRem = 4 % N;
+    const wkBase = Math.floor(10 / N);
+    const wkRem = 10 % N;
+    const idxs = names.map((_, i) => i);
+    let wkAssign, weAssign;
+
+    if (N <= 10) {
+      weAssign = Array(N).fill(weBase);
+      const weOrder = [...idxs].sort((a, b) =>
+        ((lastWeSet.has(names[a]) ? 1 : 0) - (lastWeSet.has(names[b]) ? 1 : 0)) ||
+        ((hWe[names[a]] || 0) - (hWe[names[b]] || 0)) ||
+        ((hWk[names[a]] || 0) - (hWk[names[b]] || 0)) ||
+        (a - b)
+      );
+      weOrder.slice(0, weRem).forEach(i => { weAssign[i] += 1; });
+
+      wkAssign = Array(N).fill(wkBase);
+      const extraOrder = idxs.filter(i => wkAssign[i] + weAssign[i] < totCap).sort((a, b) =>
+        ((hWk[names[a]] || 0) - (hWk[names[b]] || 0)) ||
+        (weAssign[a] - weAssign[b]) ||
+        (a - b)
+      );
+      extraOrder.slice(0, wkRem).forEach(i => { wkAssign[i] += 1; });
+    } else {
+      const exemptCnt = Math.min(N - 10, 4);
+      const avail = [...idxs].sort((a, b) =>
+        ((lastWeSet.has(names[a]) ? 1 : 0) - (lastWeSet.has(names[b]) ? 1 : 0)) ||
+        ((hWe[names[a]] || 0) - (hWe[names[b]] || 0)) ||
+        ((hWk[names[b]] || 0) - (hWk[names[a]] || 0)) ||
+        (a - b)
+      );
+      const exempt = new Set(avail.slice(0, exemptCnt));
+      wkAssign = idxs.map(i => exempt.has(i) ? 0 : 1);
+      if (N > 14) {
+        wkAssign = Array(N).fill(0);
+        [...idxs].sort((a, b) => ((hWk[names[a]] || 0) - (hWk[names[b]] || 0)) || (a - b))
+          .slice(0, 10).forEach(i => { wkAssign[i] = 1; });
+      }
+      weAssign = idxs.map(i => exempt.has(i) ? 1 : 0);
+      const remWe = 4 - weAssign.reduce((a, b) => a + b, 0);
+      if (remWe > 0) {
+        idxs.filter(i => weAssign[i] === 0).sort((a, b) =>
+          ((lastWeSet.has(names[a]) ? 1 : 0) - (lastWeSet.has(names[b]) ? 1 : 0)) ||
+          ((hWe[names[a]] || 0) - (hWe[names[b]] || 0)) ||
+          ((hWk[names[a]] || 0) - (hWk[names[b]] || 0)) ||
+          (a - b)
+        ).slice(0, remWe).forEach(i => { weAssign[i] = 1; });
+      }
+    }
+
+    const tWk = {}, tWe = {}, tTot = {};
+    names.forEach((n, i) => {
+      tWk[n] = wkAssign[i];
+      tWe[n] = weAssign[i];
+      tTot[n] = wkAssign[i] + weAssign[i];
+    });
+    return { tWk, tWe, tTot };
+  }
+
+  function tinhDemOaTheoLoai(scheduleArr) {
+    const nGH = {}, nOA = {}, nWk = {}, nWe = {};
+    staffList.forEach(s => { nGH[s.name] = 0; nOA[s.name] = 0; nWk[s.name] = 0; nWe[s.name] = 0; });
+    scheduleArr.forEach((d, idx) => {
+      if (nGH[d.ghSang] !== undefined) nGH[d.ghSang]++;
+      if (nGH[d.ghChieu] !== undefined) nGH[d.ghChieu]++;
+      if (nOA[d.oaSang] !== undefined) nOA[d.oaSang]++;
+      if (nOA[d.oaChieu] !== undefined) nOA[d.oaChieu]++;
+      if (idx < 5) {
+        if (nWk[d.oaSang] !== undefined) nWk[d.oaSang]++;
+        if (nWk[d.oaChieu] !== undefined) nWk[d.oaChieu]++;
+      } else {
+        if (nWe[d.oaSang] !== undefined) nWe[d.oaSang]++;
+        if (nWe[d.oaChieu] !== undefined) nWe[d.oaChieu]++;
+      }
+    });
+    return { ghCounts: nGH, oaCounts: nOA, oaWkCounts: nWk, oaWeCounts: nWe };
+  }
+
+  function giaiBaiToanHaiRoV6(khoStaff, targetGH, strategyMode) {
+    const allNames = staffList.map(s => s.name);
+    const khoNames = khoStaff.map(s => s.name);
+    const tnSet = new Set(staffList.filter(s => s.role === 'THU_NGAN').map(s => s.name));
+    const N = allNames.length;
+    const { hWk, hWe, lastWeSet } = layThongKeLichSuOa();
+    const { tWk, tWe, tTot } = computeOaQuotasV6(allNames, hWk, hWe, lastWeSet);
+
+    const ghPool = DAYS.map((_, d) => [
+      khoNames.filter(n => coTheLamCa(shiftMatrix[n]?.[d], 'SANG') && !viPhamRangBuocPhanBien(d, 'GH', 'SANG', n)),
+      khoNames.filter(n => coTheLamCa(shiftMatrix[n]?.[d], 'CHIEU') && !viPhamRangBuocPhanBien(d, 'GH', 'CHIEU', n))
+    ]);
+    const oaPool = DAYS.map((_, d) => [
+      allNames.filter(n => coTheLamCa(shiftMatrix[n]?.[d], 'SANG') && !viPhamRangBuocPhanBien(d, 'OA', 'SANG', n)),
+      allNames.filter(n => coTheLamCa(shiftMatrix[n]?.[d], 'CHIEU') && !viPhamRangBuocPhanBien(d, 'OA', 'CHIEU', n))
+    ]);
+
+    for (let d = 0; d < 7; d++) {
+      if (!ghPool[d][0].length || !ghPool[d][1].length || !oaPool[d][0].length || !oaPool[d][1].length) return null;
+    }
+
+    function evalScore(sc) {
+      let pen = 0;
+      const ghC = {}, oaWk = {}, oaWe = {};
+      khoNames.forEach(n => ghC[n] = 0);
+      allNames.forEach(n => { oaWk[n] = 0; oaWe[n] = 0; });
+      for (let d = 0; d < 7; d++) {
+        const [gs, gc, os, oc] = sc[d];
+        if (!coTheLamCa(shiftMatrix[gs]?.[d], 'SANG')) pen += 50000;
+        if (!coTheLamCa(shiftMatrix[gc]?.[d], 'CHIEU')) pen += 50000;
+        if (!coTheLamCa(shiftMatrix[os]?.[d], 'SANG')) pen += 50000;
+        if (!coTheLamCa(shiftMatrix[oc]?.[d], 'CHIEU')) pen += 50000;
+        if (gs === os) pen += 40000;
+        if (gc === oc) pen += 40000;
+        if (viPhamRangBuocPhanBien(d, 'GH', 'SANG', gs)) pen += 35000;
+        if (viPhamRangBuocPhanBien(d, 'GH', 'CHIEU', gc)) pen += 35000;
+        if (viPhamRangBuocPhanBien(d, 'OA', 'SANG', os)) pen += 35000;
+        if (viPhamRangBuocPhanBien(d, 'OA', 'CHIEU', oc)) pen += 35000;
+
+        ghC[gs] = (ghC[gs] || 0) + 1;
+        ghC[gc] = (ghC[gc] || 0) + 1;
+        if (d < 5) {
+          oaWk[os]++; oaWk[oc]++;
+          if (os === oc) pen += (strategyMode === 2 ? 1200 : 400);
+        } else {
+          oaWe[os]++; oaWe[oc]++;
+          if (os === oc) pen += 8000;
+          if (tnPreferMorningWeekend && tnSet.has(oc)) pen += 300;
+          if (tnPreferMorningWeekend && tnSet.has(os)) pen -= 80;
+        }
+        if (strategyMode === 0) {
+          if (gs === gc && SPLIT_SHIFTS.includes(shiftMatrix[gs]?.[d])) pen -= 90;
+          else if (gs !== gc) pen += 25;
+        } else if (strategyMode === 1) {
+          if (gs !== gc) pen -= 80;
+          else pen += 40;
+        } else {
+          if (gs === gc && d % 2 === 0) pen -= 50;
+          if (os !== oc) pen -= 45;
+        }
+      }
+      khoNames.forEach(n => { pen += Math.abs((ghC[n] || 0) - (targetGH[n] || 0)) * 6000; });
+      allNames.forEach(n => {
+        pen += Math.abs(oaWk[n] - tWk[n]) * 3500;
+        pen += Math.abs(oaWe[n] - tWe[n]) * 4500;
+        pen += Math.abs((oaWk[n] + oaWe[n]) - tTot[n]) * 4000;
+        if (N >= 4 && oaWe[n] > 1) pen += (oaWe[n] - 1) * 18000;
+        if (N >= 8 && oaWe[n] > 0 && lastWeSet.has(n)) pen += 2200;
+      });
+      return pen;
+    }
+
+    let bestSc = null, bestPen = 1e12;
+    const ITERS = 10000;
+    for (let restart = 0; restart < 2; restart++) {
+      const sc = DAYS.map((_, d) => {
+        const gs = ghPool[d][0][Math.floor(Math.random() * ghPool[d][0].length)];
+        const gc = ghPool[d][1][Math.floor(Math.random() * ghPool[d][1].length)];
+        const oSOpts = oaPool[d][0].filter(p => p !== gs);
+        const oCOpts = oaPool[d][1].filter(p => p !== gc);
+        const os = (oSOpts.length ? oSOpts : oaPool[d][0])[Math.floor(Math.random() * (oSOpts.length || oaPool[d][0].length))];
+        const oc = (oCOpts.length ? oCOpts : oaPool[d][1])[Math.floor(Math.random() * (oCOpts.length || oaPool[d][1].length))];
+        return [gs, gc, os, oc];
+      });
+      let curPen = evalScore(sc);
+      for (let it = 0; it < ITERS; it++) {
+        const temp = Math.max(8, 1800 * (1 - it / ITERS));
+        const d = Math.floor(Math.random() * 7);
+        const mv = Math.random();
+        const oldD = sc[d].slice();
+        if (mv < 0.45) {
+          const sidx = Math.floor(Math.random() * 4);
+          const pool = sidx < 2 ? ghPool[d][sidx % 2] : oaPool[d][sidx % 2];
+          sc[d][sidx] = pool[Math.floor(Math.random() * pool.length)];
+          const np = evalScore(sc);
+          if (np <= curPen || Math.random() < Math.exp(-(np - curPen) / temp)) curPen = np;
+          else sc[d] = oldD;
+        } else if (mv < 0.85) {
+          const d2 = Math.floor(Math.random() * 7);
+          const sidx = Math.floor(Math.random() * 4);
+          const pool1 = sidx < 2 ? ghPool[d][sidx % 2] : oaPool[d][sidx % 2];
+          const pool2 = sidx < 2 ? ghPool[d2][sidx % 2] : oaPool[d2][sidx % 2];
+          const p1 = sc[d][sidx], p2 = sc[d2][sidx];
+          if (pool1.includes(p2) && pool2.includes(p1)) {
+            const oldD2 = sc[d2].slice();
+            sc[d][sidx] = p2; sc[d2][sidx] = p1;
+            const np = evalScore(sc);
+            if (np <= curPen || Math.random() < Math.exp(-(np - curPen) / temp)) curPen = np;
+            else { sc[d] = oldD; sc[d2] = oldD2; }
+          }
+        } else {
+          if (oaPool[d][0].includes(sc[d][3]) && oaPool[d][1].includes(sc[d][2])) {
+            const tmp = sc[d][2]; sc[d][2] = sc[d][3]; sc[d][3] = tmp;
+            const np = evalScore(sc);
+            if (np <= curPen) curPen = np;
+            else sc[d] = oldD;
+          }
+        }
+        if (curPen < bestPen) {
+          bestPen = curPen;
+          bestSc = sc.map(r => r.slice());
+        }
+      }
+    }
+    if (!bestSc || bestPen >= 20000) return null;
+    const schedObj = bestSc.map((r, d) => ({ day: DAYS[d], ghSang: r[0], ghChieu: r[1], oaSang: r[2], oaChieu: r[3] }));
+    const counts = tinhDemOaTheoLoai(schedObj);
+    return { schedule: schedObj, ...counts, score: -bestPen, targetOA: { tWk, tWe, tTot } };
+  }
+
   function chayGiaiThuatXepLich() {
     const khoStaff = staffList.filter(s => s.role === 'KHO');
     const tnStaff = staffList.filter(s => s.role === 'THU_NGAN');
-    const K = khoStaff.length, baseGH = Math.floor(14 / K), targetGH = {};
+    const K = Math.max(1, khoStaff.length), baseGH = Math.floor(14 / K), targetGH = {};
     khoStaff.forEach(s => targetGH[s.name] = reducedLoadNames.includes(s.name) ? baseGH : baseGH + 1);
 
-    const strategies = [
-      { mode: 0, title: 'Cách 1 (Ưu tiên Ca Gãy Giao Cả Ngày)', desc: '🎯 <b>Chiến lược Cách 1:</b> Ưu tiên tối đa nhân sự làm ca gãy (1245 / 245) nhận giao hàng trọn ngày.' },
-      { mode: 1, title: 'Cách 2 (Xoay Vòng Đảo Tuyến Sáng – Chiều)', desc: '🔄 <b>Chiến lược Cách 2:</b> Chia đôi buổi Sáng/Chiều giữa các nhân sự Kho để giảm tải chạy xe liên tục.' },
-      { mode: 2, title: 'Cách 3 (Tối Ưu Trực Zalo OA & Đổi Cụm Ngày)', desc: '⚖️ <b>Chiến lược Cách 3:</b> Tách riêng ca sáng/chiều trực Zalo OA và hoán đổi cụm ngày giao hàng.' }
+    const strategies = oaMode === 'EQUAL_ALL' ? [
+      { mode: 0, title: 'Cách 1 (Hai Rổ • Ca Gãy Giao Trọn Ngày)', desc: '🧺 <b>Hai Rổ Ngang Quyền v6.0:</b> 10 ca thường (T2–T6) + 4 ca cuối tuần (T7–CN) chia đều cả N NV. Ưu tiên ca gãy giao hàng trọn ngày.' },
+      { mode: 1, title: 'Cách 2 (Hai Rổ • Đảo Tuyến Sáng – Chiều)', desc: '🔄 <b>Hai Rổ Ngang Quyền v6.0:</b> Chia đôi buổi giao hàng Sáng/Chiều giữa các NV Kho để giảm tải chạy xe liên tục.' },
+      { mode: 2, title: 'Cách 3 (Hai Rổ • Tách Ca OA Ngày Thường)', desc: '⚖️ <b>Hai Rổ Ngang Quyền v6.0:</b> Tối đa tách người trực OA Sáng/Chiều khác nhau và tránh đè ca cuối tuần.' }
+    ] : [
+      { mode: 0, title: 'Cách 1 (Ưu tiên Ca Gãy Giao Cả Ngày)', desc: '🎯 <b>Chế độ cũ:</b> Kho trực T2–T6, Thu Ngân trực T7–CN. Ưu tiên ca gãy giao hàng trọn ngày.' },
+      { mode: 1, title: 'Cách 2 (Xoay Vòng Đảo Tuyến Sáng – Chiều)', desc: '🔄 <b>Chế độ cũ:</b> Chia đôi buổi Sáng/Chiều giữa các nhân sự Kho.' },
+      { mode: 2, title: 'Cách 3 (Tối Ưu Trực Zalo OA & Đổi Cụm Ngày)', desc: '⚖️ <b>Chế độ cũ:</b> Tách riêng ca sáng/chiều trực Zalo OA.' }
     ];
+
     const distinctSolutions = [];
     for (const stg of strategies) {
-      let pool = giaiBaiToanTheoChienLuoc(khoStaff, tnStaff, targetGH, 1, stg.mode);
-      if (!pool.length) pool = giaiBaiToanTheoChienLuoc(khoStaff, tnStaff, targetGH, 2, stg.mode);
-      if (!pool.length) continue;
-      pool.sort((a, b) => b.score - a.score);
-      let chosen = pool.find(c => distinctSolutions.every(p => tinhKhoangCachHaiLich(p, c) >= 6))
-                || pool.find(c => distinctSolutions.every(p => tinhKhoangCachHaiLich(p, c) >= 2))
-                || (!distinctSolutions.length ? pool[0] : null);
-      if (chosen) { chosen.strategyTitle = stg.title; chosen.strategyDesc = stg.desc; distinctSolutions.push(chosen); }
+      if (oaMode === 'EQUAL_ALL') {
+        const chosen = giaiBaiToanHaiRoV6(khoStaff, targetGH, stg.mode);
+        if (chosen) {
+          chosen.strategyTitle = stg.title;
+          chosen.strategyDesc = stg.desc;
+          distinctSolutions.push(chosen);
+        }
+      } else {
+        let pool = giaiBaiToanTheoChienLuoc(khoStaff, tnStaff, targetGH, 1, stg.mode);
+        if (!pool.length) pool = giaiBaiToanTheoChienLuoc(khoStaff, tnStaff, targetGH, 2, stg.mode);
+        if (!pool.length) continue;
+        pool.sort((a, b) => b.score - a.score);
+        let chosen = pool.find(c => distinctSolutions.every(p => tinhKhoangCachHaiLich(p, c) >= 6))
+                  || pool.find(c => distinctSolutions.every(p => tinhKhoangCachHaiLich(p, c) >= 2))
+                  || (!distinctSolutions.length ? pool[0] : null);
+        if (chosen) {
+          const extraCounts = tinhDemOaTheoLoai(chosen.schedule);
+          chosen.oaWkCounts = extraCounts.oaWkCounts;
+          chosen.oaWeCounts = extraCounts.oaWeCounts;
+          chosen.strategyTitle = stg.title; chosen.strategyDesc = stg.desc;
+          distinctSolutions.push(chosen);
+        }
+      }
     }
 
     const noticeEl = document.getElementById('solution-notice'), countBadge = document.getElementById('solution-count-badge');
     if (!distinctSolutions.length) {
       validSolutions = []; countBadge.innerText = '0 phương án'; countBadge.style.color = '#fca5a5';
-      noticeEl.style.color = '#fca5a5'; noticeEl.innerHTML = '❌ Không tìm thấy phương án thỏa mãn 100% điều kiện hiện tại.';
+      noticeEl.style.color = '#fca5a5'; noticeEl.innerHTML = '❌ Không tìm thấy phương án thỏa mãn 100% điều kiện hiện tại (kiểm tra lại ô nghỉ/OFF hoặc điều chỉnh phản biện).';
       document.getElementById('option-tabs').innerHTML = ''; document.getElementById('opt-strategy-desc').style.display = 'none';
       document.getElementById('line-output').innerText = 'Chưa có dữ liệu lịch hợp lệ.'; renderVerificationCards(null); return;
     }
     document.getElementById('opt-strategy-desc').style.display = 'block';
-    validSolutions = distinctSolutions.length < 3 ? [distinctSolutions[0]] : distinctSolutions;
+    validSolutions = distinctSolutions;
     selectedSolutionIndex = 0;
     countBadge.innerText = `${validSolutions.length} phương án chuẩn`;
-    countBadge.style.color = validSolutions.length === 3 ? 'var(--green-light)' : 'var(--gold-light)';
+    countBadge.style.color = validSolutions.length >= 2 ? 'var(--green-light)' : 'var(--gold-light)';
     noticeEl.style.color = countBadge.style.color;
-    noticeEl.innerHTML = validSolutions.length === 3
-      ? '✅ Đã tìm thấy <b>3 phương án khác biệt rõ rệt & chuẩn 100%</b>:'
-      : '⚠️ Hiển thị <b>1 cách chuẩn xác nhất</b> phù hợp ca hiện tại:';
+    noticeEl.innerHTML = oaMode === 'EQUAL_ALL'
+      ? `✅ Đã xếp <b>${validSolutions.length} phương án Hai Rổ v6.0</b> (ngang quyền cả <b>${staffList.length} NV</b> • 10 ca thường + 4 ca cuối tuần):`
+      : `✅ Đã xếp <b>${validSolutions.length} phương án</b> (chế độ cũ tách Kho/Thu Ngân):`;
     renderSolutionTabs(); hienThiPhuongAn(0);
   }
 
@@ -3935,12 +4375,17 @@ Ngày 29 of 45`;
     const sol = validSolutions[idx]; if (!sol) return;
     document.getElementById('opt-strategy-desc').innerHTML = sol.strategyDesc || '';
     const activeDays = sol.schedule.filter((_, dIdx) => weekDates[dIdx]?.active !== false);
+    const weList = Object.entries(sol.oaWeCounts || {}).filter(([, v]) => v > 0).map(([k]) => k);
+    const info = calcOaCycleInfoV6(staffList.length);
+    const modeNote = oaMode === 'EQUAL_ALL'
+      ? `\n---\nQuy ước trực Fanpage / Zalo OA (Hai Rổ ngang quyền ${staffList.length} NV):\nTách 10 ca thường (T2-T6) và 4 ca cuối tuần (T7-CN), chu kỳ ${info.cycleWeeks} tuần cân bằng tuyệt đối.\nĐăng bài trước 9h30, bàn giao ca Sáng 14h00, tổng kết tối 20h30, phản hồi dưới 5 phút.\nĐổi ca ngang hàng báo nhóm trước 12h trưa T6. Tuần này trực cuối tuần: ${weList.join(', ')} (tuần sau ưu tiên nghỉ trắng cuối tuần).`
+      : '';
     document.getElementById('line-output').innerText = [
       `🚗Lịch GIAO HÀNG từ ngày ${getRangeText(false)}`, ``,
       ...activeDays.map(d => formatDongNgayLine(d.day, d.ghSang, d.ghChieu)), `---`,
       `❤️‍🔥Lịch đăng bài & hỗ trợ Fanpage / Zalo OA`, `từ ngày ${getRangeText(true)}`, ``,
       ...activeDays.map(d => formatDongNgayLine(d.day, d.oaSang, d.oaChieu))
-    ].join('\n');
+    ].join('\n') + modeNote;
     renderManualOverrideTable(sol); renderVerificationCards(sol);
   }
   function renderManualOverrideTable(sol) {
@@ -3949,7 +4394,7 @@ Ngày 29 of 45`;
     document.getElementById('manual-override-head').innerHTML = `<th style="text-align:left;">Hạng Mục</th>` + weekDates.map(w => `<th>${w.dayName}<br><span style="font-size:11px; color:var(--text-muted);">${w.dm}</span></th>`).join('');
     document.getElementById('manual-override-body').innerHTML = [
       { key: 'ghSang', label: '🚚 Giao Hàng Sáng' }, { key: 'ghChieu', label: '🚚 Giao Hàng Chiều' },
-      { key: 'oaSang', label: '💬 Zalo OA Sáng' }, { key: 'oaChieu', label: '💬 Zalo OA Chiều' }
+      { key: 'oaSang', label: '💬 Fanpage/OA Sáng' }, { key: 'oaChieu', label: '💬 Fanpage/OA Chiều' }
     ].map(rc => `<tr><td class="name-col">${rc.label}</td>${sol.schedule.map((d, dIdx) =>
       `<td><select class="shift-select" onchange="chinhTayLichAdmin(${dIdx}, '${rc.key}', this.value)">${allNames.map(n => `<option value="${n}" ${n === d[rc.key] ? 'selected' : ''}>${n}</option>`).join('')}</select></td>`
     ).join('')}</tr>`).join('');
@@ -3957,9 +4402,12 @@ Ngày 29 of 45`;
   function chinhTayLichAdmin(dayIdx, key, person) {
     const sol = validSolutions[selectedSolutionIndex]; if (!sol) return;
     sol.schedule[dayIdx][key] = person;
-    const nGH = {}, nOA = {}; staffList.forEach(s => { nGH[s.name] = 0; nOA[s.name] = 0; });
-    sol.schedule.forEach(d => { nGH[d.ghSang]++; nGH[d.ghChieu]++; nOA[d.oaSang]++; nOA[d.oaChieu]++; });
-    sol.ghCounts = nGH; sol.oaCounts = nOA; hienThiPhuongAn(selectedSolutionIndex);
+    const counts = tinhDemOaTheoLoai(sol.schedule);
+    sol.ghCounts = counts.ghCounts;
+    sol.oaCounts = counts.oaCounts;
+    sol.oaWkCounts = counts.oaWkCounts;
+    sol.oaWeCounts = counts.oaWeCounts;
+    hienThiPhuongAn(selectedSolutionIndex);
   }
   function renderVerificationCards(sol) {
     const grid = document.getElementById('verify-grid');
@@ -3974,13 +4422,23 @@ Ngày 29 of 45`;
       if (d.ghChieu === d.oaChieu) overlapErr.push(`${d.day} Chiều (${d.ghChieu})`);
     });
     const khoNames = staffList.filter(s => s.role === 'KHO').map(s => s.name);
+    const oaCheckNames = oaMode === 'EQUAL_ALL' ? staffList.map(s => s.name) : khoNames;
     const ghDiff = Math.max(...khoNames.map(n => sol.ghCounts[n] || 0)) - Math.min(...khoNames.map(n => sol.ghCounts[n] || 0));
-    const oaDiff = Math.max(...khoNames.map(n => sol.oaCounts[n] || 0)) - Math.min(...khoNames.map(n => sol.oaCounts[n] || 0));
-    const isBal = ghDiff <= 1 && oaDiff <= 2;
+    const oaDiff = Math.max(...oaCheckNames.map(n => sol.oaCounts[n] || 0)) - Math.min(...oaCheckNames.map(n => sol.oaCounts[n] || 0));
+    const weVals = oaCheckNames.map(n => (sol.oaWeCounts && sol.oaWeCounts[n]) || 0);
+    const maxWe = Math.max(...weVals);
+    const { lastWeSet } = layThongKeLichSuOa();
+    const consecWe = staffList.length >= 8
+      ? oaCheckNames.filter(n => ((sol.oaWeCounts && sol.oaWeCounts[n]) || 0) > 0 && lastWeSet.has(n))
+      : [];
+    const isBal = ghDiff <= 1 && oaDiff <= (oaMode === 'EQUAL_ALL' ? 1 : 2) && (oaMode !== 'EQUAL_ALL' || maxWe <= 1);
+    const oaSummaryHtml = oaMode === 'EQUAL_ALL'
+      ? oaCheckNames.map(n => `${n} ${sol.oaCounts[n] || 0}b (${(sol.oaWkCounts?.[n] || 0)}Th/${(sol.oaWeCounts?.[n] || 0)}CT)`).join(' • ')
+      : khoNames.map(n => `${n} ${sol.oaCounts[n] || 0}b`).join(' • ');
     grid.innerHTML = `
       <div class="verify-card ${!shiftErr.length ? 'pass' : 'fail'}"><span class="verify-status">${!shiftErr.length ? '✅ CHUẨN 100%' : '❌ LỖI CA'}</span><div class="verify-title">1. Khớp 100% lịch phân ca</div><div class="verify-detail">${!shiftErr.length ? 'Khớp tuyệt đối từng buổi Sáng/Chiều.' : 'Lệch: ' + shiftErr.join(', ')}</div></div>
-      <div class="verify-card ${isBal ? 'pass' : 'fail'}"><span class="verify-status">${isBal ? '✅ ĐÃ CHIA ĐỀU' : '⚠️ CHÊNH LỆCH'}</span><div class="verify-title">2. Chia đều GH & Zalo OA</div><div class="verify-detail">GH: <b>${khoNames.map(n => `${n} ${sol.ghCounts[n]}b`).join(' • ')}</b><br>OA: <b>${khoNames.map(n => `${n} ${sol.oaCounts[n]}b`).join(' • ')}</b></div></div>
-      <div class="verify-card ${!overlapErr.length ? 'pass' : 'fail'}"><span class="verify-status">${!overlapErr.length ? '✅ 0 TRÙNG CA' : '❌ TRÙNG VIỆC'}</span><div class="verify-title">3. Không trùng 2 việc cùng ca</div><div class="verify-detail">${!overlapErr.length ? 'Không có ai vừa giao hàng vừa trực Zalo OA cùng ca.' : 'Trùng: ' + overlapErr.join(', ')}</div></div>
+      <div class="verify-card ${isBal && !consecWe.length ? 'pass' : 'fail'}"><span class="verify-status">${isBal && !consecWe.length ? '✅ ĐÃ CHIA ĐỀU' : (consecWe.length ? '⚠️ ĐÈ CUỐI TUẦN' : '⚠️ CHÊNH LỆCH')}</span><div class="verify-title">2. Chia đều GH & Fanpage/OA ${oaMode === 'EQUAL_ALL' ? '(Hai Rổ)' : ''}</div><div class="verify-detail">GH: <b>${khoNames.map(n => `${n} ${sol.ghCounts[n] || 0}b`).join(' • ')}</b><br>OA: <b>${oaSummaryHtml}</b>${consecWe.length ? `<br><span style="color:#fca5a5;">Trùng CT tuần trước: ${consecWe.join(', ')}</span>` : ''}</div></div>
+      <div class="verify-card ${!overlapErr.length ? 'pass' : 'fail'}"><span class="verify-status">${!overlapErr.length ? '✅ 0 TRÙNG CA' : '❌ TRÙNG VIỆC'}</span><div class="verify-title">3. Không trùng 2 việc cùng ca</div><div class="verify-detail">${!overlapErr.length ? 'Không có ai vừa giao hàng vừa trực Fanpage/Zalo OA cùng ca.' : 'Trùng: ' + overlapErr.join(', ')}</div></div>
     `;
   }
 
